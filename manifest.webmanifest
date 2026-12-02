@@ -1,0 +1,15 @@
+{
+  "name": "图书自动排版",
+  "short_name": "图书排版",
+  "description": "把书稿自动排成书页，导出 PDF。可离线使用。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eeedea",
+  "theme_color": "#c8321f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

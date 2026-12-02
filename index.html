@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>图书自动排版</title>
+<meta name="theme-color" content="#c8321f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="图书排版">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@400;700&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<style>
+/* VOICE: 安静、讲究的排字工作台，一次只做一件事
+   IDEA: 一本书的“版式单”：顶上是书的名片，下面是一张张分好类的版式卡片，书页收在一个按钮后面，随时翻开
+   PICTURE: 书的名片——真实的首页缩略图配书名与页数；点开是整本书的对开预览
+   COLOUR and TYPE: 浅石灰底、白卡片、墨黑，朱红只给印章、主按钮、当前分区和滑块；思源宋体标题，思源黑体界面
+   LAYOUT: 居中单栏 760px；吸顶顶栏与分区标签；右下角悬浮“翻书”按钮；预览是全屏书桌 */
+:root{color-scheme:light dark;--bg:light-dark(#eeedea,#141312);--card:light-dark(#fff,#1f1e1c);--ink:light-dark(#191817,#edece8);--mut:light-dark(#6d6962,#a39f98);--line:light-dark(#e6e3dd,#302e2a);--field:light-dark(#f7f6f3,#191816);--red:#c8321f;--redink:light-dark(#b02a19,#ff8f7a);--soft:light-dark(#fbefec,#2b1d1a);--sh:0 1px 2px rgba(0,0,0,.05),0 6px 24px rgba(0,0,0,.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+body.lock{overflow:hidden}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-top:env(safe-area-inset-top)}
+.bar1{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px max(16px,env(safe-area-inset-left))}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px/1.2 "Noto Serif SC",serif;flex:1;white-space:nowrap}
+.seal{width:30px;height:30px;border-radius:6px;background:var(--red);color:#fff;display:grid;place-items:center;font:700 16px "Noto Serif SC",serif;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 0 0 4px var(--red)}
+.tabs{max-width:760px;margin:0 auto;padding:0 16px 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;min-height:54px;border:0;border-radius:14px;background:transparent;color:var(--mut);font:500 13px/1 inherit;font-family:inherit;padding:6px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:background .2s,color .2s}
+.tabs button svg{width:22px;height:22px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.tabs button[aria-selected=true] svg{color:var(--red)}
+.wrap{max-width:760px;margin:0 auto;padding:6px 16px 120px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:22px clamp(18px,4vw,28px);margin-bottom:14px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px 26px;align-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--card) 55%,color-mix(in srgb,var(--red) 7%,var(--card)))}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--red) 22%,transparent);pointer-events:none}
+.steps{grid-column:1/-1;list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative;z-index:1}
+.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--field);border:1px solid var(--line);cursor:pointer;transition:border-color .2s,transform .2s}
+.steps li:hover{border-color:var(--mut);transform:translateY(-1px)}
+.steps b{grid-row:span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1.5px solid var(--line);font:600 14px/1 inherit;color:var(--mut)}
+.steps span{font-size:14px;font-weight:500}.steps small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps li.done b{background:var(--red);border-color:var(--red);color:#fff}
+.steps li.now{border-color:var(--red)}
+.thumb{width:116px;border:0;padding:0;background:#fff;cursor:pointer;border-radius:2px 5px 5px 2px;box-shadow:0 1px 2px rgba(0,0,0,.2),0 14px 30px rgba(0,0,0,.2),inset 0 0 0 1px rgba(0,0,0,.04);position:relative;transform:perspective(600px) rotateY(-9deg);transform-origin:left center;transition:transform .35s;z-index:1}
+.thumb:hover{transform:perspective(600px) rotateY(-2deg)}
+.thumb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.18) 45%,rgba(0,0,0,.08));z-index:1;border-radius:2px 0 0 2px}
+.thumb canvas{display:block;width:100%;height:auto;border-radius:2px}
+.thumb span{position:absolute;inset:auto 6px 6px;font-size:12px;background:rgba(20,19,18,.78);color:#fff;border-radius:999px;padding:3px 0;text-align:center}
+.hero h2{margin:0;font:700 clamp(24px,5vw,34px)/1.15 "Noto Serif SC",serif;text-wrap:balance;overflow-wrap:anywhere}
+.hero .by{color:var(--mut);margin:6px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--field);border:1px solid var(--line);white-space:nowrap}
+.card h3{font:700 17px/1.3 "Noto Serif SC",serif;margin:0 0 3px}
+.card .sub{font-size:14px;color:var(--mut);margin:0 0 6px}
+label.f{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
+input[type=text],input[type=number],select,textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+textarea{height:340px;resize:vertical;line-height:1.75}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.rng{margin:16px 0 2px}
+.rng .h{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--mut)}
+.rng output{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:32px;accent-color:var(--red);margin:0}
+.sw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin-top:8px}
+.sw label{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;width:42px;height:24px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked{background:var(--red)}.sw input:checked::after{transform:translateX(18px)}
+.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.presets button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font-family:inherit;cursor:pointer;min-height:44px}
+.presets button:hover{border-color:var(--mut)}.presets button.on{border-color:var(--red);background:var(--soft)}
+.presets b{font-size:14px;font-weight:500}.presets small{font-size:11.5px;color:var(--mut)}
+.pv{display:block;width:44px;height:54px;background:#fff;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.18);margin-bottom:4px;background-image:repeating-linear-gradient(#fff 0 calc(var(--g) - var(--h)),#9b968e calc(var(--g) - var(--h)) var(--g));background-size:30px 34px;background-position:7px 9px;background-repeat:no-repeat}
+@media(max-width:600px){.presets{grid-template-columns:repeat(2,minmax(0,1fr))}.steps small{display:none}.steps li{padding:9px 7px;column-gap:6px}.steps b{width:22px;height:22px;font-size:12px}.steps span{font-size:13px;white-space:nowrap}}
+.seg{display:flex;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:8px;background:none;color:var(--mut);font:15px inherit;font-family:inherit;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.b{font:500 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;text-decoration:none}
+.b:hover{border-color:var(--mut)}
+.b.pri{background:var(--red);border-color:var(--red);color:#fff}.b.pri:hover{filter:brightness(.93)}
+.b:disabled{opacity:.5;cursor:default}
+.b svg{width:18px;height:18px;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px dashed color-mix(in srgb,var(--mut) 60%,transparent);border-radius:14px;padding:26px 16px;text-align:center;cursor:pointer;background:var(--field);transition:background .2s,border-color .2s}
+.drop.on,.drop:hover{border-color:var(--red);background:var(--soft)}
+.drop svg{width:34px;height:34px;color:var(--red);margin-bottom:4px}
+.drop strong{font-size:16px;font-weight:500}
+.drop small{font-size:13px;color:var(--mut)}
+.drop input{display:none}
+.msg{font-size:14px;color:var(--ink);min-height:0;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--field);border:1px solid var(--line);line-height:1.65}.msg.err{color:var(--redink);background:var(--soft);border-color:transparent}
+.msg:empty{display:none}
+details{font-size:14px;color:var(--mut);margin-top:12px}
+summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+details code{background:var(--field);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.prog{height:6px;border-radius:3px;background:var(--field);overflow:hidden;margin-top:14px;display:none}
+.prog i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 20px 0 16px;border-radius:999px;border:0;background:#1d1c1a;color:#fff;font:500 15px inherit;font-family:inherit;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.fab svg{width:22px;height:22px}
+.fab em{font-style:normal;font-size:13px;background:var(--red);border-radius:999px;padding:2px 8px}
+/* 预览书桌 */
+.viewer{position:fixed;inset:0;z-index:20;background:#2b2a27;display:flex;flex-direction:column;color:#eee}
+.viewer[hidden]{display:none}
+.vbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#1f1e1c;border-bottom:1px solid #3a3834}
+.vbar .t{flex:1;font:600 16px "Noto Serif SC",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbar .b{background:#2f2e2b;border-color:#45433e;color:#eee;min-height:40px;padding:0 14px}
+.vbar select{width:auto;max-width:180px;min-height:40px;background-color:#2f2e2b;border-color:#45433e;color:#eee;padding:6px 32px 6px 12px;font-size:15px}
+.vbar input[type=range]{width:110px}
+.vbar .seg{background:#2f2e2b;border-color:#45433e}.vbar .seg button{min-height:34px;color:#bbb;padding:0 12px}.vbar .seg button.on{background:#4a4843;color:#fff}
+.vscroll{flex:1;overflow-y:auto;padding:28px 14px calc(60px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.pages{display:grid;grid-template-columns:repeat(2,var(--pw,230px));justify-content:center;row-gap:30px}
+.pages.one{grid-template-columns:var(--pw,230px)}
+.pg{margin:0;position:relative;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3),0 12px 30px rgba(0,0,0,.35)}
+.pages:not(.one) .pg:first-child{grid-column:2}
+.pg canvas{display:block;width:100%;height:100%}
+.pages:not(.one) .pg::before{content:"";position:absolute;top:0;bottom:0;width:8%;pointer-events:none}
+.pages:not(.one) .pg.r::before{left:0;background:linear-gradient(90deg,rgba(0,0,0,.14),transparent)}
+.pages:not(.one) .pg.v::before{right:0;background:linear-gradient(270deg,rgba(0,0,0,.14),transparent)}
+.pg figcaption{position:absolute;top:100%;left:0;right:0;text-align:center;font-size:12px;color:#9a968f;padding-top:5px}
+@media(max-width:600px){.hero{grid-template-columns:92px minmax(0,1fr);gap:16px}.thumb{width:92px}.brand span.n{display:none}.sw{grid-template-columns:minmax(0,1fr)}.vbar input[type=range]{width:80px}.hide-s{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar1">
+    <div class="brand"><span class="seal">排</span><span class="n">图书自动排版</span></div>
+    <button class="b" id="openv" aria-label="预览书页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6.5C9.8 5 7 4.6 3.5 5v13c3.5-.4 6.3 0 8.5 1.5 2.2-1.5 5-1.9 8.5-1.5V5C17 4.6 14.2 5 12 6.5Z"/><path d="M12 6.5v13"/></svg>预览</button>
+    <button class="b pri" id="go">生成 PDF</button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-t="file" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>文件</span></button>
+    <button role="tab" data-t="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 7h8v10H8z" stroke-dasharray="2 2"/></svg><span>页面</span></button>
+    <button role="tab" data-t="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>文字</span></button>
+    <button role="tab" data-t="struct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h10M7 15h10M7 19h7"/></svg><span>结构</span></button>
+    <button role="tab" data-t="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>导出</span></button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="card hero">
+    <button class="thumb" id="thumb" aria-label="打开预览"><canvas id="tcv"></canvas><span>点开翻书</span></button>
+    <div><h2 id="hTitle">一条街的生意</h2><div class="by" id="hBy">佚名</div><div class="chips" id="chips"><span>正在准备字体…</span></div></div>
+    <ol class="steps" id="steps">
+      <li data-go="file"><b>1</b><span>导入稿件</span><small id="st1">拖入 Word、PDF 等</small></li>
+      <li data-go="text"><b>2</b><span>调整版式</span><small>开本、字号、标题</small></li>
+      <li data-go="out"><b>3</b><span>生成 PDF</span><small id="st3">一键下载</small></li>
+    </ol>
+  </section>
+
+  <div id="p-file">
+    <section class="card">
+      <h3>导入文件</h3><p class="sub">读出文字后自动排成书页；多个文件按顺序合并。</p>
+      <label class="drop" id="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg><strong>拖入文件，或点这里选择</strong><small>PDF · Word · TXT · Markdown · EPUB · HTML · ODT · RTF</small><input id="file" type="file" multiple accept=".pdf,.docx,.doc,.txt,.md,.markdown,.epub,.html,.htm,.xhtml,.odt,.rtf"></label>
+      <div class="msg" id="msg" role="status"></div>
+    </section>
+    <section class="card">
+      <h3>书稿</h3><p class="sub">可以直接在这里修改，书页会跟着更新。</p>
+      <div class="two">
+        <div><label class="f" for="title">书名</label><input id="title" type="text" value="一条街的生意"></div>
+        <div><label class="f" for="author">作者</label><input id="author" type="text" value="佚名"></div>
+      </div>
+      <label class="f" for="txt">正文</label>
+      <textarea id="txt" spellcheck="false"></textarea>
+      <div class="row"><button class="b" id="s2t">简 → 繁</button><button class="b" id="t2s">繁 → 简</button><button class="b" id="tidy">整理稿件</button><button class="b" id="clr">清空</button></div>
+      <details><summary>书稿标记说明 · 已放入示例稿件，可直接替换</summary>
+        <p><code>#</code> 章标题，另起一页 · <code>##</code> 节标题 · <code>###</code> 小标题 · <code>&gt;</code> 引文 · <code>---</code> 强制分页 · <code>***</code> 分隔符。一行一段。从 Word 复制粘贴进来的稿件，可以点“整理稿件”，把开头的书名、作者和原有目录移走。没有标记时，“第一章”“前言”“后记”等行会被自动识别为章。</p>
+      </details>
+    </section>
+    <section class="card">
+      <h3>扉页与版权页</h3><p class="sub">导入 Word 时会自动从稿件开头识别填好，也可以手动修改。</p>
+      <div class="two">
+        <div><label class="f" for="series">丛书名</label><input id="series" type="text" placeholder="可不填"></div>
+        <div><label class="f" for="sub">副标题</label><input id="sub" type="text" placeholder="可不填"></div>
+      </div>
+      <label class="f" for="pub">出版社</label><input id="pub" type="text" placeholder="可不填">
+      <label class="f" for="copy">版权页文字（排在扉页背面，一行一条）</label>
+      <textarea id="copy" spellcheck="false" style="height:150px" placeholder="例如：图书在版编目（CIP）数据、书号、定价等，可不填"></textarea>
+      <label class="f">封面图</label>
+      <div class="row" style="margin-top:0;align-items:center">
+        <label class="b" style="cursor:pointer">上传封面图<input id="cvfile" type="file" accept="image/*" hidden></label>
+        <label class="b" style="cursor:pointer">上传封底图<input id="bkfile" type="file" accept="image/*" hidden></label>
+        <span id="bkbox" hidden style="display:inline-flex;align-items:center;gap:10px"><img id="bkimg" alt="封底预览" style="height:64px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25)"><button class="b" id="bkdel">移除封底</button></span>
+        <span id="cvbox" hidden style="display:inline-flex;align-items:center;gap:10px"><img id="cvimg" alt="封面预览" style="height:64px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25)"><button class="b" id="cvdel">移除</button></span>
+      </div>
+    </section>
+  </div>
+
+  <div id="p-page" hidden>
+    <section class="card">
+      <h3>页面大小</h3><p class="sub">选常用开本，或填入自己的尺寸。</p>
+      <label class="f" for="size">开本</label><select id="size"></select>
+      <div class="two">
+        <div><label class="f" for="pw">宽（毫米）</label><input id="pw" type="number" inputmode="decimal" min="50" max="420" step="1"></div>
+        <div><label class="f" for="ph">高（毫米）</label><input id="ph" type="number" inputmode="decimal" min="50" max="420" step="1"></div>
+      </div>
+    </section>
+    <section class="card">
+      <h3>页边距</h3><p class="sub">内侧是装订的一边，通常比外侧宽一点。</p>
+      <div id="c-margin"></div>
+    </section>
+  </div>
+
+  <div id="p-text" hidden>
+    <section class="card">
+      <h3>字体</h3>
+      <label class="f" for="font">正文字体</label><select id="font"></select>
+    </section>
+    <section class="card">
+      <h3>一键套用</h3><p class="sub">先选一个接近的样式，再用下面的滑块细调。</p>
+      <div class="presets" id="presets">
+        <button data-p="std"><i class="pv" style="--g:5px;--h:2px"></i><b>标准</b><small>大多数书</small></button>
+        <button data-p="air"><i class="pv" style="--g:7px;--h:2.4px"></i><b>宽松易读</b><small>散文、成长</small></button>
+        <button data-p="tight"><i class="pv" style="--g:3.6px;--h:1.8px"></i><b>紧凑省页</b><small>厚书、资料</small></button>
+        <button data-p="big"><i class="pv" style="--g:7px;--h:3.2px"></i><b>大字版</b><small>长辈阅读</small></button>
+      </div>
+    </section>
+    <section class="card">
+      <h3>字号与间距</h3><p class="sub">拖动滑块微调，点“预览”看效果。</p>
+      <div id="c-text"></div>
+      <label class="f" for="ind">段首缩进</label><select id="ind"><option value="2">2 字</option><option value="1">1 字</option><option value="0">不缩进</option></select>
+      <div class="sw"><label>两端对齐<input id="just" type="checkbox" checked></label></div>
+    </section>
+  </div>
+
+  <div id="p-struct" hidden>
+    <section class="card">
+      <h3>章节标题</h3>
+      <div id="c-head"></div>
+      <label class="f" for="h1a">章标题对齐</label><select id="h1a"><option value="c">居中</option><option value="l">靠左</option></select>
+      <div class="sw"><label>篇、部分标题单独占一页<input id="partpg" type="checkbox"></label><label>每章从右页起（会留空白页）<input id="odd" type="checkbox"></label><label>自动识别“第X章”<input id="auto" type="checkbox" checked></label></div>
+    </section>
+    <section class="card">
+      <h3>书的组成</h3>
+      <div class="sw"><label>封面图<input id="cover" type="checkbox" checked></label><label>扉页<input id="tp" type="checkbox" checked></label><label>版权页<input id="cp" type="checkbox" checked></label><label>自动目录<input id="toc" type="checkbox" checked></label><label>目录含节标题<input id="toc2" type="checkbox"></label></div>
+    </section>
+    <section class="card">
+      <h3>页眉与页码</h3>
+      <div class="sw"><label>页眉<input id="hdr" type="checkbox" checked></label><label>页码<input id="pno" type="checkbox" checked></label></div>
+      <label class="f" for="pnp">页码位置</label><select id="pnp"><option value="c">底部居中</option><option value="o">底部外侧</option><option value="t">顶部外侧</option></select>
+    </section>
+  </div>
+
+  <div id="p-out" hidden>
+    <section class="card">
+      <h3>生成 PDF</h3><p class="sub">每一页都是高清图像，和预览完全一致；文字不能选中或搜索。</p>
+      <label class="f" for="dpi">清晰度</label>
+      <select id="dpi"><option value="150">150 dpi · 手机阅读，文件小</option><option value="220" selected>220 dpi · 通用</option><option value="300">300 dpi · 送印刷</option></select>
+      <div class="row"><button class="b pri" id="go2">生成 PDF</button><button class="b" id="save" hidden>下载 PDF</button></div>
+      <div class="prog" id="prog"><i></i></div>
+      <div class="msg" id="msg2" role="status"></div>
+    </section>
+    <section class="card">
+      <h3>导出书稿</h3><p class="sub">把整理好的文字（包括从 PDF、Word 转出来的）另存一份。</p>
+      <div class="row"><button class="b" id="exmd">Markdown（.md）</button><button class="b" id="extxt">纯文本（.txt）</button></div>
+      <div class="msg" id="msg3" role="status"></div>
+    </section>
+    <section class="card">
+      <h3>恢复默认</h3><p class="sub">只重置版式设置，书稿保持不变。</p>
+      <div class="row"><button class="b" id="reset">恢复默认版式</button></div>
+    </section>
+  </div>
+</main>
+
+<button class="fab" id="fab" aria-label="预览书页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6.5C9.8 5 7 4.6 3.5 5v13c3.5-.4 6.3 0 8.5 1.5 2.2-1.5 5-1.9 8.5-1.5V5C17 4.6 14.2 5 12 6.5Z"/><path d="M12 6.5v13"/></svg>翻书<em id="fabn">…</em></button>
+
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="书页预览">
+  <div class="vbar">
+    <button class="b" id="closev" aria-label="关闭预览"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>关闭</button>
+    <div class="t" id="vt">预览</div>
+    <select id="jump" aria-label="跳到章节"></select>
+    <div class="seg" id="mode"><button data-m="2" class="on">对开</button><button data-m="1">单页</button></div>
+    <input id="zoom" type="range" min="140" max="560" step="10" value="260" aria-label="缩放" class="hide-s">
+  </div>
+  <div class="vscroll" id="vscroll"><div class="pages" id="desk"></div></div>
+</div>
+<input id="spread" type="checkbox" checked hidden>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const MM=72/25.4;
+const SIZES={'A5（148×210）':[148,210],'大32开（140×203）':[140,203],'32开（130×184）':[130,184],'小16开（170×240）':[170,240],'B5（176×250）':[176,250],'16开（185×260）':[185,260],'A4（210×297）':[210,297],'正方形（190×190）':[190,190]};
+const FONTS={'宋体 · 简体':'Noto Serif SC','黑体 · 简体':'Noto Sans SC','宋体 · 繁體':'Noto Serif TC','黑体 · 繁體':'Noto Sans TC','霞鹜文楷 · 繁體':'LXGW WenKai TC'};
+const SWAP={'宋体 · 简体':'宋体 · 繁體','黑体 · 简体':'黑体 · 繁體','宋体 · 繁體':'宋体 · 简体','黑体 · 繁體':'黑体 · 简体'};
+const RNG={
+  'c-margin':[['mt','上',5,50,1,20,'毫米'],['mb','下',5,50,1,20,'毫米'],['mi','内侧（订口）',5,50,1,20,'毫米'],['mo','外侧',5,50,1,16,'毫米']],
+  'c-text':[['fs','字号',7,16,.5,10.5,'pt'],['lh','行距',1.2,2.6,.05,1.8,'倍'],['ls','字距',-5,20,1,0,'%'],['ps','段落间距',0,1,.1,0,'行']],
+  'c-head':[['h1s','章标题大小',1.2,3,.1,1.9,'倍'],['h1t','章首页留白',0,40,1,14,'%'],['h2s','节标题大小',1,2,.05,1.3,'倍']]};
+for(const[box,list]of Object.entries(RNG))$(box).innerHTML=list.map(([id,l,mi,ma,st,v,u])=>`<div class="rng"><div class="h"><label for="${id}">${l}</label><output id="${id}-o"></output></div><input id="${id}" type="range" min="${mi}" max="${ma}" step="${st}" value="${v}" data-u="${u}"></div>`).join('');
+$('size').innerHTML=[...Object.keys(SIZES),'自定义'].map(k=>`<option>${k}</option>`).join('');
+$('font').innerHTML=Object.keys(FONTS).map(k=>`<option>${k}</option>`).join('');
+const NS=new Set([...'，。、；：？！”’）》」』】〕〉…—·％%,.;:?!)]}']);
+const NE=new Set([...'“‘（《「『【〔〈([{']);
+const CH=/^(第[0-9０-９零〇一二三四五六七八九十百千两]+(?:部分|[章篇部卷回讲講辑輯])|[上中下][篇编編卷部]|前言|序言|序章|自序|代序|引言|引子|导论|導論|导言|導言|楔子|写在前面|寫在前面|写在最后|寫在最後|卷首语|卷首語|开篇|開篇|结语|結語|结束语|結束語|尾声|尾聲|后记|後記|跋|致谢|致謝|鸣谢|鳴謝|附录[一二三四五六七八九十0-9]*|附錄[一二三四五六七八九十0-9]*|参考文献|參考文獻|序)(\s|　|：|:|$)/;
+const TOK=/[A-Za-z0-9À-ɏ@#&_'’\-.,%\/:+]+|[^\S　]+|[\s\S]/gu;
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+const LIB0={mammoth:CDN+'mammoth/1.6.0/mammoth.browser.min.js',jspdf:CDN+'jspdf/2.5.1/jspdf.umd.min.js',pdf:CDN+'pdf.js/3.11.174/pdf.min.js',pdfw:CDN+'pdf.js/3.11.174/pdf.worker.min.js',zip:CDN+'jszip/3.10.1/jszip.min.js',occ:'https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js'};
+const LIB=LIB0;
+
+const SAMPLE=`# 前言
+这是一份示例稿件，用来展示排版效果。把你自己的书稿拖进来——PDF、Word、TXT 都可以——书会自动重新排好，点右上角的“预览”或右下角的“翻书”就能翻看。
+在“页面”“文字”“结构”几个分区里拖动滑块，可以微调开本、页边距、字号、行距和标题样式。
+# 第一章　一条街的早晨
+## 六点钟的蒸笼
+天还没亮透，街口那家包子铺的蒸笼已经冒了半个钟头的热气。老板姓周，在这条街上做了十一年，从一个蒸笼做到六个，从夫妻两个人做到雇了三个帮工。他说，早餐生意的秘密不在馅料，而在时间：六点到八点这两个钟头，决定了一天的营业额能不能过线。
+他算过一笔账。一笼包子十二个，成本大约九块钱，卖出去是二十四块。早高峰两个钟头能出四十笼，剩下的时间加起来也不过二十笼。所以他宁可凌晨四点起床和面，也绝不让第一笼包子晚于六点出锅。
+“晚十分钟，上班的人就去了隔壁。”他说这话的时候，手上没停，一个包子捏十八个褶，三秒钟一个。
+## 第二个摊位
+包子铺对面原来是一家修自行车的铺子。2019 年老师傅退休，铺面空了半年，后来被一对年轻夫妻租下，改成了咖啡外带窗口。街坊们一开始并不看好：这条街上的人，谁会花十几块钱买一杯咖啡？
+结果出乎意料。他们把价格定在 9.9 元，只做三款，早上七点开门，正好接住从包子铺出来、往公交站走的那一拨人。半年以后，两家店主索性商量好，买包子加咖啡的套餐便宜两块钱。
+> 一条街上的生意，很少是孤立的。人流从哪里来、往哪里去，决定了每一家店的命运。
+这种默契没有写进任何合同，却比合同更牢靠。周老板说，他现在会在蒸笼旁边挂一块小牌子，写着“对面有咖啡”。
+***
+### 一张手写的价目表
+咖啡窗口的价目表是手写的，贴在玻璃上，字迹有点歪。老板娘说，她试过打印的版本，但客人反而不爱看。手写的东西让人觉得，这家店背后是一个具体的人。
+# 第二章　中午以后
+## 午市的另一种逻辑
+早餐靠速度，午饭靠复购。街中段的快餐店每天中午卖出两百多份盒饭，其中七成是熟客。老板在收银台后面贴了一张表，记着附近几栋写字楼的会议日，哪天人多、哪天人少，心里有数。
+她最怕的不是生意差，而是备料不准。菜备多了，晚上只能倒掉；备少了，十二点半就卖光，熟客扑空一次，下周可能就不来了。为了这件事，她坚持每天上午十点前给附近的几家公司打一圈电话，问一问今天有没有人订餐。
+## 下午三点的空当
+下午三点到五点，是整条街最安静的时候。有人利用这段时间送外卖单，有人进货，有人干脆关门睡一觉。也有人把这两个钟头变成了新的生意：快餐店的厨房在这段时间给隔壁奶茶店代做小料，每个月多出四千多块收入。
+小生意的利润往往就藏在这些空当里。设备是现成的，人手是现成的，只差一个愿意多想一步的老板。
+# 后记
+这是示例稿件的最后一页。换上你自己的书稿，调好版式，满意以后点“生成 PDF”就可以下载。`;
+
+/* ---------- 设置 ---------- */
+const CTRL=['title','author','series','sub','pub','copy','cover','cp','size','pw','ph','mt','mb','mi','mo','font','fs','lh','ls','ps','ind','just','h1s','h1t','h2s','h1a','partpg','odd','auto','tp','toc','toc2','hdr','pno','pnp','dpi','zoom','spread'];
+const DEF={};for(const id of CTRL){const el=$(id);DEF[id]=el.type==='checkbox'?el.checked:el.value}
+DEF.pw='148';DEF.ph='210';
+function setVal(id,v){const el=$(id);if(!el)return;el.type==='checkbox'?el.checked=!!v:el.value=v}
+function syncOut(){for(const list of Object.values(RNG))for(const[id]of list){const el=$(id);$(id+'-o').textContent=(+el.value)+' '+el.dataset.u}}
+function syncSize(){const s=SIZES[$('size').value];if(s){$('pw').value=s[0];$('ph').value=s[1]}}
+const loaded={};
+/* 随网页附带的思源宋体、思源黑体（常用字），离线也能排版；繁体名称共用同一套字形 */
+const FONTFILE={'Noto Serif SC':'noto-serif-sc','Noto Serif TC':'noto-serif-sc','Noto Sans SC':'noto-sans-sc','Noto Sans TC':'noto-sans-sc'},FONTDONE={};
+window.BOOKFONT=(fam,wt,b64)=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const names=fam.includes('Serif')?['Noto Serif SC','Noto Serif TC']:['Noto Sans SC','Noto Sans TC'];
+  window.__fontwait=(window.__fontwait||[]).concat(names.map(n=>{const ff=new FontFace(n,u.buffer.slice(0),{weight:String(wt)});document.fonts.add(ff);return ff.load().catch(()=>{})}))};
+function localFont(fam){const f=FONTFILE[fam];if(!f)return Promise.resolve();
+  return FONTDONE[f]||(FONTDONE[f]=Promise.all([400,700].map(w=>tag(`fonts/${f}-${w}.js`).catch(()=>{}))).then(()=>Promise.all(window.__fontwait||[])))}
+const tag=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.appendChild(s)});
+/* 先用随网页附带的本地组件（离线可用），没有再从网上取 */
+const LOCAL={[LIB.zip]:'vendor/jszip.min.js',[LIB.pdf]:'vendor/pdf.js',[LIB.pdfw]:'vendor/pdf.worker.js'};
+function load(src){return loaded[src]||(loaded[src]=(LOCAL[src]?tag(LOCAL[src]).catch(()=>tag(src)):tag(src)).catch(e=>{delete loaded[src];throw e}))}
+let fresh=true;
+try{const v4=localStorage.getItem('bookset-v4'),st=JSON.parse(v4||localStorage.getItem('bookset-v3')||localStorage.getItem('bookset-v2')||'null');if(st){fresh=false;$('txt').value=st.txt||'';for(const id of CTRL)if(id in st.f&&(v4||id!=='odd'))setVal(id,st.f[id])}}catch(e){}
+if(fresh&&innerWidth<700)$('spread').checked=false;
+if(!$('txt').value.trim())$('txt').value=SAMPLE;
+if(!$('pw').value)syncSize();
+syncOut();
+function persist(){try{const f={};for(const id of CTRL){const el=$(id);f[id]=el.type==='checkbox'?el.checked:el.value}localStorage.setItem('bookset-v4',JSON.stringify({txt:$('txt').value,f}))}catch(e){}}
+const num=(id,lo,hi,d)=>{const v=+$(id).value;return isFinite(v)&&v>=lo&&v<=hi?v:d};
+function readS(){return{title:$('title').value.trim(),author:$('author').value.trim(),series:$('series').value.trim(),sub:$('sub').value.trim(),pub:$('pub').value.trim(),copy:$('copy').value,cover:$('cover').checked,cp:$('cp').checked,w:num('pw',50,420,148),h:num('ph',50,420,210),fam:FONTS[$('font').value]||'Noto Serif SC',
+  fs:num('fs',6,20,10.5),lh:num('lh',1,3,1.8),ls:num('ls',-10,30,0)/100,ps:num('ps',0,2,0),ind:num('ind',0,4,2),just:$('just').checked,
+  mt:num('mt',3,60,20),mb:num('mb',3,60,20),mi:num('mi',3,60,20),mo:num('mo',3,60,16),h1s:num('h1s',1,4,1.9),h1t:num('h1t',0,60,14)/100,h2s:num('h2s',1,3,1.3),h1a:$('h1a').value,
+  odd:$('odd').checked,partpg:$('partpg').checked,auto:$('auto').checked,tp:$('tp').checked,toc:$('toc').checked,toc2:$('toc2').checked,hdr:$('hdr').checked,pno:$('pno').checked,pnp:$('pnp').value}}
+
+/* ---------- 排版引擎 ---------- */
+const plain=s=>String(s).replace(/\*\*/g,'');
+const PART=/^(上|中|下)\s*[篇编編卷部]|^第[0-9０-９一二三四五六七八九十百]+[部卷辑輯编編]|^卷[一二三四五六七八九十0-9]/;
+const CAP=/^(图|圖|表|插图|插圖)\s*[0-9０-９一二三四五六七八九十]+([-—–.．·][0-9０-９]+)?[\s　:：]/;
+const NOTE=/^(资料|資料|来源|來源|数据来源|數據來源|資料來源|资料来源|注|註|说明|說明)[：:]/;
+const BARE=/^(第[^\s　]{1,6}(部分|[章篇部卷回讲講辑輯])|[上中下][篇编編卷部])$/;
+function parse(t,S){
+  const lines=t.replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean),out=[];let kick=null;
+  const headish=l=>/^#\s/.test(l)||(S.auto&&plain(l).length<=40&&CH.test(plain(l)));
+  for(let i=0;i<lines.length;i++){const l=lines[i];let m,b;
+    if(/^(-{3,}|={3,})$/.test(l)){out.push({t:'br'});continue}
+    if(/^(\*\s*){3,}$/.test(l)){out.push({t:'orn'});continue}
+    if(l[0]==='|'){const rows=[];while(i<lines.length&&lines[i][0]==='|'){const r=lines[i];if(!/^\|[\s\-:|]+\|?$/.test(r))rows.push(r.replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim()));i++}i--;if(rows.length)out.push({t:'tb',rows});continue}
+    if(m=l.match(/^!\[[^\]]*\]\((img:[\w-]+)\)$/)){out.push({t:'img',id:m[1].slice(4)});continue}
+    if(/^[■□◆◇●○★☆※＊*·•▪◼\s　]{1,9}$/.test(l)&&!/^(\*\s*){3,}$/.test(l)){if(!(lines[i+1]&&headish(lines[i+1])))out.push({t:'orn'});continue}
+    const prv=out[out.length-1];
+    if(m=l.match(/^(#{1,6})\s*(.+)$/))b={t:'h'+Math.min(3,m[1].length),s:plain(m[2]).trim()};
+    else if(CAP.test(plain(l))&&plain(l).length<=60)b={t:'cap',s:plain(l).trim()};
+    else if(prv&&(NOTE.test(plain(l))&&/^(cap|img|tb|note)$/.test(prv.t)||prv.t==='cap'&&plain(l).length<=50&&!CAP.test(plain(l))&&!headish(l)))b={t:'note',s:plain(l).trim()};
+    else if(l[0]==='>'||l[0]==='＞')b={t:'q',s:l.slice(1).trim()};
+    else if(m=l.match(/^[-•●·]\s+(.+)$/))b={t:'li',s:m[1]};
+    else if(m=l.match(/^(\d{1,3})[.)]\s+(.+)$/))b={t:'li',s:m[2],n:m[1]};
+    else if(S.auto&&plain(l).length<=40&&CH.test(plain(l)))b={t:'h1',s:plain(l).trim()};
+    else if(/^\*\*[^*]+\*\*$/.test(l)&&/[\u4e00-\u9fffA-Za-z]/.test(l)&&plain(l).trim().length<=30&&!/[。！？；，、：:]$/.test(plain(l).trim()))b={t:'h2',s:plain(l).trim()};
+    else b={t:'p',s:l.replace(/^[　 ]+/,'')};
+    if(b.t==='p'&&/^\d{1,3}$/.test(plain(b.s).trim())&&lines[i+1]&&headish(lines[i+1])){kick=plain(b.s).trim();continue}
+    if(b.t==='h1'){b.part=PART.test(b.s);if(kick){b.k=kick;kick=null}}
+    const p=out[out.length-1];
+    if(p&&p.t==='h1'&&!p.merged&&(b.t==='p'||b.t==='h1'||b.t==='h2')&&BARE.test(p.s)){const ps=plain(b.s).trim();
+      if(ps.length<=25&&!/[。！？，；：]$/.test(ps)&&!CH.test(ps)){p.s+='　'+ps;p.merged=1;p.part=PART.test(p.s);continue}}
+    if(p&&p.t==='h1'&&!p.sub&&(b.t==='p'||b.t==='h1'||b.t==='h2')){const ps=plain(b.s).trim();
+      if(b.t==='p'&&(p.part?ps.length<=40:ps.length<=24&&!/[。！？，；：…”」』）)]$/.test(ps))){p.sub=ps;continue}}
+    out.push(b)}
+  return out.filter(b=>b.t==='br'||b.t==='orn'||b.t==='tb'||b.t==='img'||b.s)}
+
+const mc=document.createElement('canvas').getContext('2d');const wc=new Map();let LS=0;
+function tw(s,fam,wt){const k=fam+wt+s;let w=wc.get(k);if(w===undefined){mc.font=`${wt} 100px "${fam}", serif`;w=mc.measureText(s).width/100;wc.set(k,w)}return w}
+function wrap(str,W,fam,wt,sz,ind,align){
+  const toks=[];
+  for(const seg of String(str).split(/(\*\*[^*]+?\*\*)/)){if(!seg)continue;const b=/^\*\*[^*]+\*\*$/.test(seg),s=b?seg.slice(2,-2):seg.replace(/\*\*/g,'');for(const raw of (s.match(TOK)||[]))toks.push({raw,b})}
+  const lines=[];let cur=[],cw=0,first=true;
+  const lim=()=>W-(first?ind:0),sp=s=>/^[^\S　]+$/.test(s),mk=(s,b)=>({s,b,w:tw(s,fam,b?700:wt)*sz+(s===' '?0:LS*sz)}),sum=a=>a.reduce((n,t)=>n+t.w,0);
+  const flush=last=>{
+    while(cur.length&&cur[cur.length-1].s===' ')cur.pop();
+    if(!cur.length)return;
+    const l=first?ind:0,avail=lim(),nat=sum(cur),lt=cur[cur.length-1];
+    const hang=NS.has(lt.s)&&nat>avail+.01?lt.w:0;
+    let gap=0,x=l;
+    if(align==='j'&&!last&&cur.length>1)gap=Math.max(0,(avail+hang-nat)/(cur.length-1));
+    if(align==='c')x=l+(W-nat)/2;
+    for(const t of cur){t.x=x;x+=t.w+gap}
+    lines.push({toks:cur.map(t=>({s:t.s,x:t.x,b:t.b})),end:lt.x+lt.w});cur=[];cw=0;first=false};
+  for(let i=0;i<toks.length;i++){
+    const raw=toks[i].raw;if(sp(raw)&&!cur.length)continue;
+    const t=mk(sp(raw)?' ':raw,toks[i].b);
+    if(cw+t.w<=lim()+.01||!cur.length){cur.push(t);cw+=t.w;continue}
+    let carry;
+    if(NS.has(raw)){
+      if(cw+t.w<=lim()+sz*1.01&&!NS.has((toks[i+1]||{}).raw)){cur.push(t);flush(false);continue}
+      carry=[t];while(cur.length>1&&NS.has(cur[cur.length-1].s))carry.unshift(cur.pop());
+      if(cur.length>1)carry.unshift(cur.pop());
+    }else{carry=t.s===' '?[]:[t];while(cur.length>1&&NE.has(cur[cur.length-1].s))carry.unshift(cur.pop())}
+    flush(false);cur=carry;cw=sum(carry)}
+  flush(true);return lines}
+function fit(s,fam,sz,max){if(tw(s,fam,400)*sz<=max)return s;let a=[...s];while(a.length>1&&tw(a.join('')+'…',fam,400)*sz>max)a.pop();return a.join('')+'…'}
+
+function build(S,blocks){
+  LS=S.ls;
+  const PW=S.w*MM,PH=S.h*MM,top=S.mt*MM,bot=PH-S.mb*MM,inn=S.mi*MM,out=S.mo*MM,TW=Math.max(40,PW-inn-out),fs=S.fs,L=fs*S.lh,fam=S.fam;
+  const FC={},F=(wt,sz)=>FC[wt+'/'+sz]||(FC[wt+'/'+sz]=`${wt} ${sz}px "${fam}", serif`),X=i=>i%2?out:inn,AL=S.just?'j':'l';
+  const Sec=()=>{const o={pages:[],pg:null,y:0,chap:''};
+    o.np=k=>{o.pg={ops:[],kind:k||'body',chap:o.chap};o.pages.push(o.pg);o.y=top;return o.pg};
+    o.need=h=>{if(!o.pg||o.y+h>bot+.5)o.np()};
+    o.put=(lines,sz,wt,c,lh,dx)=>{for(const ln of lines){o.need(lh);const x=X(o.pages.length-1)+(dx||0);for(const t of ln.toks)o.pg.ops.push({k:'t',x:x+t.x,y:o.y+lh/2,s:t.s,f:F(t.b?700:wt,sz),c});o.y+=lh}};
+    o.rule=(y,w)=>{const x=X(o.pages.length-1);o.pg.ops.push({k:'l',x1:x,x2:x+TW,y,w,c:'#222'})};
+    return o};
+  const B=Sec(),toc=[];
+  const table=rows=>{
+    const nc=Math.max(...rows.map(r=>r.length)),sz=fs*.86,pad=fs*.5,lh=sz*1.5;
+    /* 列宽：先保证每列最短不可断开的内容（如“1959年”“时间”）放得下，再按内容多少分配剩余宽度 */
+    const nat=Array(nc).fill(sz*2+pad*2),mn=Array(nc).fill(sz*2+pad*2);
+    rows.forEach((r,ri)=>r.forEach((c,i)=>{const t=plain(c),wt=ri===0?700:400,full=tw(t,fam,wt)*sz+pad*2+[...t].length*LS*sz;
+      const unb=[...t].length<=6?full:Math.max(0,...(t.match(/[A-Za-z0-9.,%\/:+\-]+[年月日元万亿个%]?/g)||[]).map(x=>tw(x,fam,wt)*sz))+pad*2+sz;
+      nat[i]=Math.max(nat[i],full);mn[i]=Math.max(mn[i],Math.min(unb,TW*.45))}));
+    let cw;const sn=nat.reduce((a,w)=>a+w,0),sm=mn.reduce((a,w)=>a+w,0);
+    if(sn<=TW)cw=nat.map(w=>w+(TW-sn)*w/sn);
+    else if(sm>=TW)cw=mn.map(w=>w*TW/sm);
+    else{const ex=nat.map((w,i)=>w-mn[i]),se=ex.reduce((a,w)=>a+w,0)||1;cw=mn.map((w,i)=>w+(TW-sm)*ex[i]/se)}
+    const row=(r,head)=>{const cells=cw.map((w,i)=>wrap(r[i]||'',w-pad*2,fam,head?700:400,sz,0,'l'));return{cells,h:Math.max(1,...cells.map(c=>c.length))*lh+pad*1.4}};
+    const draw=(R,head)=>{let x=X(B.pages.length-1);R.cells.forEach((ls,i)=>{ls.forEach((ln,j)=>{for(const t of ln.toks)B.pg.ops.push({k:'t',x:x+pad+t.x,y:B.y+pad*.7+lh*j+lh/2,s:t.s,f:F(head||t.b?700:400,sz),c:'#111'})});x+=cw[i]});B.y+=R.h;if(head)B.rule(B.y,.5)};
+    const H=row(rows[0],true);
+    if(B.pg&&B.y>top+1)B.y+=L*.5;
+    B.need(H.h+lh*2);B.rule(B.y,1);draw(H,true);
+    for(const r of rows.slice(1)){const R=row(r,false);if(B.y+R.h>bot+.5){B.rule(B.y,1);B.np();B.rule(B.y,1);draw(H,true)}draw(R,false)}
+    B.rule(B.y,1);B.y+=L*.6};
+  for(const b of blocks){
+    if(b.t==='br'){if(B.pg&&B.pg.ops.length)B.np();continue}
+    if(b.t==='h1'){
+      const join=!b.part&&!S.partpg&&B.pg&&B.pg.part&&B.y<top+(bot-top)*.55;
+      if(join){B.y+=L*2.2;B.chap=b.s;B.pg.chap=b.s;
+        const c=S.h1a==='c',x0=X(B.pages.length-1),cx=c?x0+TW/2:x0,al=c?'c':'l',sz=fs*S.h1s;
+        if(b.k){B.pg.ops.push({k:'t',x:cx,y:B.y+fs*.8,s:b.k,f:F(400,fs*1.6),c:'#9a958d',a:al});B.y+=fs*2.8}
+        B.put(wrap(b.s,c?TW*.86:TW,fam,700,sz,0,al),sz,700,'#111',sz*1.45,c?TW*.07:0);
+        if(b.sub){B.y+=fs*.9;const ss=fs*1.12;B.put(wrap(b.sub,c?TW*.86:TW,fam,400,ss,0,al),ss,400,'#555',ss*1.5,c?TW*.07:0)}
+        B.y+=L*2.2;B.pg.part=0;toc.push({s:b.s,lv:1,p:B.pages.length});continue}
+      if(!B.pg||B.pg.ops.length)B.np();
+      if(S.odd&&(B.pages.length-1)%2){B.pg.kind='blank';B.np()}
+      B.chap=b.s;B.pg.chap=b.s;B.pg.kind='open';B.pg.part=b.part?1:0;
+      const c=S.h1a==='c'||b.part,x0=X(B.pages.length-1),cx=c?x0+TW/2:x0,dx=c?TW*.07:0,ww=c?TW*.86:TW,al=c?'c':'l';
+      B.y=top+(bot-top)*(b.part?Math.max(.28,S.h1t):S.h1t);
+      if(b.k){B.pg.ops.push({k:'t',x:cx,y:B.y+fs*.8,s:b.k,f:F(400,fs*1.6),c:'#9a958d',a:al});B.y+=fs*2.8}
+      const sz=fs*S.h1s*(b.part?1.12:1);
+      B.put(wrap(b.s,ww,fam,700,sz,0,al),sz,700,'#111',sz*1.45,dx);
+      const x1=c?cx-fs*1.4:x0;B.pg.ops.push({k:'l',x1,x2:x1+fs*2.8,y:B.y+fs*.8,w:.8,c:'#222'});
+      if(b.sub){B.y+=fs*1.9;const ss=fs*1.12;B.put(wrap(b.sub,ww,fam,400,ss,0,al),ss,400,'#555',ss*1.5,dx)}
+      B.y+=L*(b.part?3:2.6);toc.push({s:b.s,lv:b.part?0:1,p:B.pages.length});
+      if(b.part&&S.partpg)B.pg.solo=1;continue}
+    if(b.t==='h2'||b.t==='h3'){
+      const two=b.t==='h2',sz=fs*(two?S.h2s:Math.max(1,(S.h2s+1)/2.2)),lh=sz*1.55,ls=wrap(b.s,TW,fam,700,sz,0,'l');
+      const before=B.pg&&B.y>top+1?L*(two?1:.5):0;
+      if(!B.pg||B.y+before+ls.length*lh+L*2>bot)B.np();else B.y+=before;
+      B.put(ls,sz,700,'#111',lh,0);B.y+=L*(two?.4:.15);
+      if(two&&S.toc2)toc.push({s:b.s,lv:2,p:B.pages.length});continue}
+    if(b.t==='tb'){table(b.rows);continue}
+    if(b.t==='img'){const im=IMGS[b.id]&&IMGS[b.id].el;if(!im||!im.naturalWidth)continue;
+      const r=im.naturalHeight/im.naturalWidth;let w=TW,h=w*r;const mh=(bot-top)*.62;if(h>mh){h=mh;w=h/r}
+      const nx=blocks[blocks.indexOf(b)+1],capH=nx&&nx.t==='cap'?L*2.2:0;
+      if(B.pg&&B.y>top+1)B.y+=L*.6;if(!B.pg||B.y+h+capH>bot+.5)B.np();
+      B.pg.ops.push({k:'img',id:b.id,x:X(B.pages.length-1)+(TW-w)/2,y:B.y,w,h});B.pg.hasImg=1;B.y+=h+L*.5;continue}
+    if(b.t==='cap'){const sz=fs*.86,nx=blocks[blocks.indexOf(b)+1];const ls=wrap(b.s,TW*.9,fam,700,sz,0,'c');
+      const pv=blocks[blocks.indexOf(b)-1];if(!(pv&&pv.t==='img')&&B.pg&&B.y>top+1)B.y+=L*.5;
+      B.need(ls.length*sz*1.6+(nx&&nx.t==='tb'?L*3:0));B.put(ls,sz,700,'#222',sz*1.6,TW*.05);B.y+=L*.2;continue}
+    if(b.t==='note'){const sz=fs*.78;B.put(wrap(b.s,TW,fam,400,sz,0,'l'),sz,400,'#666',sz*1.6,0);B.y+=L*.4;continue}
+    if(b.t==='li'){const ind=fs*2;B.need(L);B.pg.ops.push({k:'t',x:X(B.pages.length-1)+ind*.5,y:B.y+L/2,s:b.n?b.n+'.':'•',f:F(400,fs),c:'#111',a:'c'});B.put(wrap(b.s,TW-ind,fam,400,fs,0,AL),fs,400,'#111',L,ind);continue}
+    if(b.t==='q'){const sz=fs*.95;if(B.pg)B.y+=L*.3;B.put(wrap(b.s,TW-fs*4,fam,400,sz,0,AL),sz,400,'#444',L*.95,fs*2);B.y+=L*.3;continue}
+    if(b.t==='orn'){B.need(L*2);if(B.y>top)B.y+=L*.5;B.pg.ops.push({k:'t',x:X(B.pages.length-1)+TW/2,y:B.y+L/2,s:'＊　＊　＊',f:F(400,fs*.9),c:'#555',a:'c'});B.y+=L*1.5;continue}
+    B.put(wrap(b.s,TW,fam,400,fs,S.ind*fs*(1+S.ls),AL),fs,400,'#111',L,0);
+    if(S.ps&&B.pg&&B.y>top)B.y+=L*S.ps}
+  if(!B.pages.length)B.np();
+  B.pages.forEach((p,i)=>{if(p.kind==='blank'||p.kind==='back')return;const x=X(i),rec=i%2===0,ns=fs*.85,s=String(i+1);
+    if(S.pno){if(S.pnp==='c')p.ops.push({k:'t',x:x+TW/2,y:PH-S.mb*MM*.5,s,f:F(400,ns),c:'#333',a:'c'});
+      else{const y=S.pnp==='t'?top-fs*1.7:PH-S.mb*MM*.5;if(S.pnp!=='t'||p.kind!=='open')p.ops.push({k:'t',x:rec?x+TW:x,y,s,f:F(400,ns),c:'#333',a:rec?'r':'l'})}}
+    if(S.hdr&&p.kind!=='open'){const t=i%2?S.title:(p.chap||S.title);if(t){const hs=fs*.8;p.ops.push({k:'t',x:x+TW/2,y:top-fs*1.7,s:fit(t,fam,hs,TW*.7),f:F(400,hs),c:'#555',a:'c'},{k:'l',x1:x,x2:x+TW,y:top-fs*.8,w:.4,c:'#999'})}}});
+  const T=Sec();
+  if(S.toc&&toc.length){T.np();const ts=fs*1.6,hasPart=toc.some(e=>e.lv===0);T.y=top+(bot-top)*.06;
+    T.pg.ops.push({k:'t',x:X(0)+TW/2,y:T.y+ts,s:'目　录',f:F(700,ts),c:'#111',a:'c'});T.y+=ts*2+L*1.2;
+    for(const e of toc){const sz=e.lv===2?fs*.92:fs,wt=e.lv===0?700:400,ind=e.lv===0?0:e.lv===1?(hasPart?fs*1.5:0):(hasPart?fs*3.5:fs*2),n=String(e.p),nw=tw(n,fam,400)*sz,lh=L*1.05;
+      const ls=wrap(e.s,TW-ind-nw-fs*3,fam,wt,sz,0,'l');if(!ls.length)continue;
+      if(e.lv<2&&T.y>top+L*4)T.y+=L*(e.lv===0?.8:.3);
+      T.put(ls,sz,wt,'#111',lh,ind);
+      const x=X(T.pages.length-1),yy=T.y-lh/2;
+      T.pg.ops.push({k:'d',x1:x+ind+ls[ls.length-1].end+fs*.5,x2:x+TW-nw-fs*.5,y:yy},{k:'t',x:x+TW,y:yy,s:n,f:F(400,sz),c:'#111',a:'r'})}
+    T.pages.forEach(p=>p.kind='toc')}
+  const front=[];
+  if(S.cover&&COVER)front.push({ops:[{k:'img',img:COVER}],kind:'cover'},{ops:[],kind:'blank'});
+  if(S.tp){const p={ops:[],kind:'title'},sz=fs*2.6,cx=inn+TW/2;let y=PH*.3;
+    if(S.series)p.ops.push({k:'t',x:cx,y:PH*.3-sz*1.6,s:fit(S.series,fam,fs,TW),f:F(400,fs),c:'#777',a:'c'});
+    for(const ln of wrap(S.title||'未命名',TW*.9,fam,700,sz,0,'c')){for(const t of ln.toks)p.ops.push({k:'t',x:inn+TW*.05+t.x,y,s:t.s,f:F(700,sz),c:'#111'});y+=sz*1.4}
+    if(S.sub){y+=fs*.4;for(const ln of wrap(S.sub,TW*.9,fam,400,fs*1.15,0,'c')){for(const t of ln.toks)p.ops.push({k:'t',x:inn+TW*.05+t.x,y,s:t.s,f:F(400,fs*1.15),c:'#444'});y+=fs*1.8}}
+    if(S.author)p.ops.push({k:'t',x:cx,y:y+fs*3,s:S.author,f:F(400,fs*1.2),c:'#333',a:'c'});
+    if(S.pub)p.ops.push({k:'t',x:cx,y:bot-fs,s:S.pub,f:F(400,fs*1.05),c:'#333',a:'c'});
+    const cl=S.cp?S.copy.split('\n').map(s=>s.trim()).filter(Boolean):[],cp={ops:[],kind:cl.length?'copy':'blank'};
+    if(cl.length){const cs=fs*.78,lh=cs*1.75,ws=cl.map(s=>wrap(s,TW,fam,400,cs,0,'l'));let yy=Math.max(top,bot-ws.reduce((a,w)=>a+Math.max(1,w.length),0)*lh);
+      for(const w of ws)for(const ln of w){for(const t of ln.toks)cp.ops.push({k:'t',x:out+t.x,y:yy+lh/2,s:t.s,f:F(t.b?700:400,cs),c:'#333'});yy+=lh}}
+    front.push(p,cp)}
+  front.push(...T.pages);if(front.length%2)front.push({ops:[],kind:'blank'});
+  if(S.cover&&BACK){if(B.pages.length%2===0)B.pages.push({ops:[],kind:'blank'});B.pages.push({ops:[{k:'img',img:BACK}],kind:'back'})}
+  return{PW,PH,pages:front.concat(B.pages),front:front.length,body:B.pages.length,toc}}
+
+const advC=document.createElement('canvas').getContext('2d'),advM=new Map();
+function adv(f,ch){const key=f+'|'+ch;let w=advM.get(key);if(w===undefined){const px=parseFloat(f.match(/([\d.]+)px/)[1]);advC.font=f.replace(/([\d.]+)px/,'100px');w=advC.measureText(ch).width/100*px;advM.set(key,w)}return w}
+function drawPage(cv,p,k){cv.width=Math.round(book.PW*k);cv.height=Math.round(book.PH*k);const c=cv.getContext('2d');
+  c.setTransform(k,0,0,k,0,0);c.fillStyle='#fff';c.fillRect(0,0,book.PW,book.PH);c.textBaseline='middle';
+  for(const o of p.ops){
+    if(o.k==='t'){/* 按实际像素字号、逐字定位来画：小字号时浏览器会把字宽取整，整串画会叠字 */
+      c.save();c.setTransform(1,0,0,1,0,0);c.font=o.f.replace(/([\d.]+)px/,(m,v)=>(v*k).toFixed(2)+'px');c.fillStyle=o.c||'#111';
+      const ch=[...o.s];if(ch.length<2){c.textAlign=o.a==='c'?'center':o.a==='r'?'right':'left';c.fillText(o.s,o.x*k,o.y*k)}
+      else{const ws=ch.map(x=>adv(o.f,x)),tot=ws.reduce((a,b)=>a+b,0);let x=o.a==='c'?o.x-tot/2:o.a==='r'?o.x-tot:o.x;c.textAlign='left';
+        for(let j=0;j<ch.length;j++){c.fillText(ch[j],x*k,o.y*k);x+=ws[j]}}
+      c.restore()}
+    else if(o.k==='img'&&o.id){const im=IMGS[o.id]&&IMGS[o.id].el;if(im&&im.naturalWidth)c.drawImage(im,o.x,o.y,o.w,o.h);else{c.fillStyle='#eee';c.fillRect(o.x,o.y,o.w,o.h)}}
+    else if(o.k==='img'){const im=o.img,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(iw&&ih){const s=Math.max(book.PW/iw,book.PH/ih);c.drawImage(im,(book.PW-iw*s)/2,(book.PH-ih*s)/2,iw*s,ih*s)}}
+    else{c.beginPath();c.strokeStyle=o.c||'#777';c.lineWidth=o.k==='d'?.7:o.w||.5;c.lineCap=o.k==='d'?'round':'butt';c.setLineDash(o.k==='d'?[.01,2.6]:[]);c.moveTo(o.x1,o.y);c.lineTo(o.x2,o.y);c.stroke()}}
+  c.setLineDash([])}
+
+
+/* ---------- 名片与预览 ---------- */
+let book=null,S=readS(),run=0,fontKey='',pdf=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const f=e.target;io.unobserve(f);const p=book&&book.pages[+f.dataset.i];if(p)drawPage(f.firstChild,p,f.clientWidth/book.PW*(devicePixelRatio||1))}},{root:$('vscroll'),rootMargin:'800px 0px'});
+function label(i){if(i>=book.front)return String(i-book.front+1);const k=book.pages[i].kind;return k==='title'?'扉页':k==='toc'?'目录':k==='cover'?'封面':k==='copy'?'版权页':k==='back'?'封底':''}
+const isOpen=()=>!$('viewer').hidden;
+function preview(){if(!book||!isOpen())return;const d=$('desk'),sp=$('spread').checked,avail=$('vscroll').clientWidth-28,w=Math.max(100,Math.min(+$('zoom').value,Math.floor(sp?avail/2:avail)));
+  d.classList.toggle('one',!sp);d.style.setProperty('--pw',w+'px');io.disconnect();
+  d.innerHTML=book.pages.map((p,i)=>`<figure class="pg ${i%2?'v':'r'}" data-i="${i}" style="height:${(w*book.PH/book.PW).toFixed(1)}px"><canvas></canvas><figcaption>${label(i)}</figcaption></figure>`).join('');
+  d.querySelectorAll('.pg').forEach(f=>io.observe(f));
+  for(const b of $('mode').children)b.classList.toggle('on',(b.dataset.m==='2')===sp)}
+function fillJump(){const opts=[['0','从头开始']];{const ti=book.pages.findIndex(p=>p.kind==='toc');if(ti>-1)opts.push([String(ti),'目录'])}for(const e of book.toc)if(e.lv<2)opts.push([String(book.front+e.p-1),(e.lv===1&&book.toc.some(x=>x.lv===0)?'　':'')+e.s]);
+  $('jump').innerHTML=opts.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('')}
+function hero(){try{steps()}catch(e){}const k=(112/book.PW)*(devicePixelRatio||1)*1.2,i=S.tp?0:book.front;drawPage($('tcv'),book.pages[Math.min(i,book.pages.length-1)],k);
+  $('hTitle').textContent=S.title||'未命名';$('hBy').textContent=[S.sub,S.author].filter(Boolean).join(' · ')||'　';
+  const n=$('txt').value.replace(/\s|^[#>].*$/gm,'').length;
+  $('chips').innerHTML=[`${S.w} × ${S.h} 毫米`,`共 ${book.pages.length} 页`,`正文 ${book.body} 页`,`约 ${n.toLocaleString('zh-CN')} 字`].map(t=>`<span>${esc(t)}</span>`).join('');
+  $('fabn').textContent=book.pages.length+' 页';$('vt').textContent=(S.title||'预览')+' · '+book.pages.length+' 页'}
+async function render(){const my=++run;S=readS();const text=$('txt').value;
+  const chars=[...new Set(text+S.title+S.author+S.sub+S.series+S.pub+S.copy+'目录＊…•0123456789')].join('');const key=S.fam+'|'+chars.length;
+  if(key!==fontKey){$('chips').innerHTML='<span>正在加载字体…</span>';
+    await Promise.race([localFont(S.fam),new Promise(r=>setTimeout(r,20000))]).catch(()=>{});
+    try{await Promise.race([Promise.all([document.fonts.load(`400 20px "${S.fam}"`,chars),document.fonts.load(`700 20px "${S.fam}"`,chars)]),new Promise(r=>setTimeout(r,15000))])}catch(e){}
+    wc.clear();advM.clear();fontKey=key}
+  if(my!==run)return;
+  book=build(S,parse(text,S));hero();fillJump();preview();
+  pdf=null;$('save').hidden=true;persist()}
+let tm;const schedule=()=>{clearTimeout(tm);tm=setTimeout(render,$('txt').value.length>60000?700:250)};
+for(const id of CTRL){if(['dpi','zoom','spread'].includes(id))continue;const el=$(id);el.addEventListener(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input',()=>{
+  if(id==='size')syncSize();if(id==='pw'||id==='ph')$('size').value='自定义';if(el.type==='range')syncOut();schedule()})}
+$('txt').addEventListener('input',schedule);
+$('zoom').addEventListener('input',()=>{preview();persist()});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('spread').checked=b.dataset.m==='2';preview();persist()});
+$('dpi').addEventListener('change',()=>{pdf=null;$('save').hidden=true;persist()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(preview,200)});
+let lastFocus=null;
+function openV(){if(!book)return;lastFocus=document.activeElement;$('viewer').hidden=false;document.body.classList.add('lock');preview();$('vscroll').scrollTop=0;$('closev').focus()}
+function closeV(){$('viewer').hidden=true;document.body.classList.remove('lock');io.disconnect();$('desk').innerHTML='';if(lastFocus)lastFocus.focus()}
+for(const id of ['openv','fab','thumb'])$(id).addEventListener('click',openV);
+$('closev').addEventListener('click',closeV);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen())closeV()});
+$('jump').addEventListener('change',()=>{const f=$('desk').querySelector(`[data-i="${$('jump').value}"]`);if(f)f.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+
+/* ---------- 分区标签 ---------- */
+const tabs=[...document.querySelectorAll('.tabs button')];
+function showTab(t){for(const b of tabs){const on=b.dataset.t===t;b.setAttribute('aria-selected',on);$('p-'+b.dataset.t).hidden=!on}try{location.hash!=='#'+t&&history.replaceState(null,'','#'+t)}catch(e){}}
+tabs.forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.t);scrollTo({top:0})}));
+/* 三步引导 */
+for(const li of document.querySelectorAll('#steps li'))li.addEventListener('click',()=>{showTab(li.dataset.go);const p=$('p-'+li.dataset.go);if(p)p.scrollIntoView({behavior:'smooth',block:'start'})});
+function steps(){const t=$('txt').value.trim(),own=t&&!t.startsWith('# 前言\n这是一份示例稿件');const li=document.querySelectorAll('#steps li');
+  li[0].classList.toggle('done',!!own);$('st1').textContent=own?'已载入稿件':'拖入 Word、PDF 等';
+  li[1].classList.toggle('done',!!own);li[2].classList.toggle('done',!!pdf);$('st3').textContent=pdf?'已生成，可下载':'一键下载';
+  li.forEach((x,i)=>x.classList.toggle('now',!x.classList.contains('done')&&[...li].slice(0,i).every(y=>y.classList.contains('done'))))}
+/* 一键套用样式 */
+const PRESET={std:{fs:10.5,lh:1.8,ls:0,ps:0,mt:20,mb:20,mi:20,mo:16},air:{fs:11.5,lh:2,ls:3,ps:0,mt:22,mb:22,mi:22,mo:18},tight:{fs:10,lh:1.6,ls:0,ps:0,mt:16,mb:16,mi:18,mo:14},big:{fs:13,lh:1.9,ls:2,ps:0,mt:22,mb:22,mi:22,mo:18}};
+function markPreset(){for(const b of document.querySelectorAll('#presets button')){const p=PRESET[b.dataset.p];b.classList.toggle('on',Object.entries(p).every(([k,v])=>Math.abs(+$(k).value-v)<1e-6))}}
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{for(const[k,v]of Object.entries(PRESET[b.dataset.p]))$(k).value=v;syncOut();markPreset();schedule()});
+for(const id of ['fs','lh','ls','ps','mt','mb','mi','mo'])$(id).addEventListener('input',markPreset);
+markPreset();
+{const h=location.hash.slice(1);if(['file','page','text','struct','out'].includes(h))showTab(h)}
+
+/* ---------- 文件导入 ---------- */
+const msg=(id,t)=>{const e=$(id);e.textContent=t;e.classList.toggle('err',/失败|未能|不能|无法|错误|不够|取消/.test(t))};
+const cleanTxt=s=>s.replace(/\*\*(\s*)\*\*/g,'$1').replace(/[\r\n]+/g,' ').replace(/[  ]{2,}/g,' ').replace(/^\s+|\s+$/g,'');
+function inl(n){let s='';for(const c of n.childNodes){if(c.nodeType===3)s+=c.nodeValue;else if(c.nodeType===1){const t=c.tagName;
+  if(t==='BR')s+=' ';else if(t==='SUP'||t==='SCRIPT'||t==='STYLE')continue;else if(t==='STRONG'||t==='B'){const x=inl(c);s+=x.trim()?'**'+x.trim()+'**':x}else s+=inl(c)}}return s}
+let IMGSEQ=0;
+function html2txt(h){const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,style,nav,head').forEach(n=>n.remove());
+  let cover=null,seen=false;const out=[],imgs={};
+  const OK=/^data:image\/(png|jpe?g|gif|webp|bmp);base64,/i;
+  /* 第一张出现在正文前的图当封面；正文里的图原位保留；全书最后、后面没有文字的整页图当封底 */
+  const img=im=>{const src=im.getAttribute('src')||'';if(!OK.test(src))return;if(!seen&&!cover){cover=src;return}const id='i'+(++IMGSEQ);imgs[id]=src;out.push(`![图](img:${id})`)};
+  const walk=el=>{for(const n of el.children){const t=n.tagName;
+    if(t==='TABLE'){const rows=[...n.querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>plain(cleanTxt(inl(td))).replace(/\|/g,'｜')));
+      const r2=rows.filter(r=>r.some(Boolean));if(r2.length){out.push(...r2.map(r=>'| '+r.join(' | ')+' |'));seen=true}continue}
+    if(t==='UL'||t==='OL'){let k=1;for(const li of n.children){if(li.tagName!=='LI')continue;const s=cleanTxt(inl(li));if(s){out.push((t==='OL'?(k++)+'. ':'- ')+s);seen=true}}continue}
+    if(t==='IMG'){img(n);continue}
+    if(/^H[1-6]$/.test(t)||t==='P'||t==='PRE'||t==='LI'||t==='DT'||t==='DD'){
+      const s=cleanTxt(inl(n)),ims=[...n.querySelectorAll('img')];
+      if(s){seen=true;
+        if(t==='H1')out.push('# '+plain(s));else if(t==='H2')out.push('## '+plain(s));else if(t[0]==='H')out.push('### '+plain(s));
+        else if(n.closest('blockquote'))out.push('> '+s);else out.push(s)}
+      ims.forEach(img);continue}
+    walk(n)}};
+  walk(d.body);
+  let back=null;const last=out[out.length-1],m=last&&last.match(/^!\[图\]\(img:(i\d+)\)$/);
+  if(m){const id=m[1];back=imgs[id];delete imgs[id];out.pop()}
+  if(!out.length)return{text:(d.body.textContent||'').trim(),cover,back,imgs};
+  return{text:out.join('\n'),cover,back,imgs}}
+function decode(buf){const u=new Uint8Array(buf);let t=new TextDecoder('utf-8').decode(u);const bad=s=>(s.match(/\uFFFD/g)||[]).length;
+  if(bad(t)>2)for(const enc of ['gb18030','big5']){try{const t2=new TextDecoder(enc).decode(u);if(bad(t2)<bad(t))t=t2}catch(e){}}
+  return t.replace(/^﻿/,'')}
+async function pdfText(buf,name){await load(LIB.pdfw);await load(LIB.pdf);const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=LIB.pdfw;
+  const doc=await lib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;const all=[];
+  const CJ=/[⺀-鿿　-〿＀-￯豈-﫿]/,cj=c=>CJ.test(c||'');
+  for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p),PHt=pg.view[3]-pg.view[1],tc=await pg.getTextContent();const rows=[];
+    for(const it of tc.items){if(!it.str||!it.str.trim())continue;const y=it.transform[5],h=Math.abs(it.transform[3])||it.height||10;
+      /* 同一行：按两者中较小的字号判断，免得大号装饰数字把上下的小字吞进同一行 */
+      let r=rows.find(r=>Math.abs(r.y-y)<Math.min(h,r.hmin)*.5);if(!r){r={y,h,hmin:h,items:[]};rows.push(r)}
+      r.items.push({x:it.transform[4],s:it.str,w:it.width,h});r.h=Math.max(r.h,h);r.hmin=Math.min(r.hmin,h)}
+    rows.sort((a,b)=>b.y-a.y);
+    for(const r of rows){r.items.sort((a,b)=>a.x-b.x);let s='',ex=null,ph=0;
+      for(const it of r.items){let t=it.s.replace(/\s+$/,'');
+        /* 字距拉开的标题（如“写 在 前 面”）去掉字间空格 */
+        if(/^\S( \S)+$/.test(t.trim())&&[...t.replace(/ /g,'')].every(c=>cj(c)))t=t.replace(/ /g,'');
+        t=t.replace(/([⺀-鿿＀-￯]) (?=[⺀-鿿＀-￯])/g,'$1');
+        if(s&&ex!==null){const gap=it.x-ex,mh=Math.min(ph,it.h),A=s.slice(-1),B=t.trim()[0];
+          if(gap>=mh*.6)s+=(cj(A)||cj(B))?'　':' ';else if(gap>mh*.15&&!cj(A)&&!cj(B))s+=' '}
+        s+=t;ex=it.x+it.w;ph=it.h}
+      s=s.replace(/^\s+|\s+$/g,'');if(s)all.push({s,x:r.items[0].x,r:ex,h:r.h,p,yr:r.y/PHt})}
+    msg('msg',`正在读取《${name}》第 ${p} / ${doc.numPages} 页`);if(p%5===0)await new Promise(r=>setTimeout(r,0))}
+  if(!all.length)throw new Error('scan');
+  const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[Math.floor(b.length/2)]||0};
+  const bh0=med(all.map(l=>l.h)),cnt={};for(const l of all)cnt[l.s]=(cnt[l.s]||0)+1;
+  /* 去掉页眉、页脚、页码和章首页的大号装饰数字 */
+  const lines=all.filter(l=>!(l.yr>.92&&l.h<bh0*.95)&&!(l.yr<.08)&&!/^[-—\s]*[0-9ivxlcIVXLC]+[-—\s]*$/.test(l.s)&&!/^第\s*\d+\s*页/.test(l.s)&&!(doc.numPages>3&&l.h<bh0*.95&&cnt[l.s]>=Math.max(3,doc.numPages*.3))&&!(/^\d{1,3}$/.test(l.s)&&l.h>bh0*2));
+  const bh=med(lines.map(l=>l.h)),left=med(lines.map(l=>l.x)),right=[...lines.map(l=>l.r)].sort((a,b)=>a-b)[Math.floor(lines.length*.9)]||0;
+  const res=[];let cur='',open=false;
+  const push=()=>{if(cur)res.push(cur);cur='';open=false};
+  for(const l of lines){let t=l.s.replace(/^[▪■●◆◇□◦‣•·]\s*/,m=>'- ');
+    const head=l.h>bh*1.45?'# ':l.h>bh*1.15?'## ':'';
+    if(head){push();res.push(head+t);continue}
+    if(t.startsWith('- ')){push();cur=t;open=true}
+    else if(open&&l.x<=left+bh*1.2&&!/[。！？!?：:”」』…]$/.test(cur)){cur+=(/[A-Za-z0-9,.;:]$/.test(cur)&&/^[A-Za-z0-9]/.test(t)?' ':'')+t}else{push();cur=t;open=true}
+    if(l.r<right-bh*2)push()}
+  push();
+  return{text:res.join('\n'),cover:null}}
+async function zipOf(buf){await load(LIB.zip);return window.JSZip.loadAsync(buf)}
+const xml=s=>new DOMParser().parseFromString(s,'application/xml'),tags=(d,n)=>[...d.getElementsByTagNameNS('*',n)];
+async function epubText(buf){const z=await zipOf(buf);const opfPath=tags(xml(await z.file('META-INF/container.xml').async('string')),'rootfile')[0].getAttribute('full-path');
+  const opf=xml(await z.file(opfPath).async('string')),base=opfPath.includes('/')?opfPath.replace(/[^/]+$/,''):'',man={};
+  for(const i of tags(opf,'item'))man[i.getAttribute('id')]=i.getAttribute('href');
+  const parts=[];for(const r of tags(opf,'itemref')){const href=man[r.getAttribute('idref')];if(!href)continue;const f=z.file(decodeURIComponent(base+href).replace(/[^/]+\/\.\.\//g,''));if(f)parts.push(html2txt(await f.async('string')).text)}
+  return{text:parts.filter(Boolean).join('\n'),cover:null}}
+async function odtText(buf){const z=await zipOf(buf);const d=xml(await z.file('content.xml').async('string'));
+  const tx=e=>{let o='';for(const n of e.childNodes){if(n.nodeType===3){o+=n.data;continue}if(n.nodeType!==1)continue;const ln=n.localName;
+      if(ln==='tab')o+='\t';else if(ln==='s')o+=' '.repeat(+n.getAttribute('text:c')||1);else if(ln==='line-break')o+='\n';else if(ln==='note'||ln==='annotation')continue;else o+=tx(n)}return o};
+  const out=[];
+  const walk=el=>{for(const n of el.children){const ln=n.localName;
+    if(ln==='h'){const t=tx(n).trim();if(t)out.push('#'.repeat(Math.min(3,+n.getAttribute('text:outline-level')||1))+' '+t)}
+    else if(ln==='p'){for(const t of tx(n).split('\n'))if(t.trim())out.push(t.replace(/\s+$/,''))}
+    else if(ln==='list'){for(const li of n.children){if(li.localName!=='list-item'&&li.localName!=='list-header')continue;
+      for(const c of li.children){if(c.localName==='list')walk({children:[c]});else{const t=tx(c).replace(/\s+/g,' ').trim();if(t)out.push('- '+t)}}}}
+    else if(ln==='table'){for(const r of tags(n,'table-row')){const cells=[...r.children].filter(c=>c.localName==='table-cell').map(c=>[...c.children].map(tx).join(' ').replace(/\s+/g,' ').trim().replace(/\|/g,'｜'));
+      if(cells.some(Boolean))out.push('| '+cells.join(' | ')+' |')}}
+    else if(ln!=='tracked-changes'&&ln!=='sequence-decls'&&ln!=='variable-decls')walk(n)}};
+  const body=tags(d,'text').find(e=>e.namespaceURI&&e.namespaceURI.includes('office'))||d.documentElement;walk(body);
+  return{text:out.join('\n'),cover:null}}
+function rtfText(r){r=r.replace(/(\\[a-z]+-?\d*)\r?\n/gi,'$1 ').replace(/\r?\n/g,'').replace(/\\(cell|row)\b ?/g,(m,w)=>w==='row'?'\\par ':' ');for(const g of ['\\fonttbl','\\colortbl','\\stylesheet','\\info','\\*','\\pict','\\header','\\footer']){let i;while((i=r.indexOf('{'+g))>-1){let d=0,j=i;for(;j<r.length;j++){if(r[j]==='\\'){j++;continue}if(r[j]==='{')d++;else if(r[j]==='}'&&--d===0)break}r=r.slice(0,i)+r.slice(j+1)}}
+  r=r.replace(/\\u(-?\d+) ?(\\'[0-9a-f]{2}|\?)?/gi,(m,n)=>String.fromCharCode(n<0?+n+65536:+n));
+  r=r.replace(/(\\'[0-9a-f]{2})+/gi,m=>{const b=new Uint8Array(m.match(/[0-9a-f]{2}/gi).map(h=>parseInt(h,16)));try{return new TextDecoder('gb18030').decode(b)}catch(e){return''}});
+  return r.replace(/\\(par|line)\b ?/g,'\n').replace(/\\tab\b ?/g,'\t').replace(/\\[a-z]+-?\d* ?/gi,'').replace(/\\([{}\\])/g,'$1').replace(/[{}]/g,'').split('\n').map(s=>s.trim()).filter(Boolean).join('\n')}
+/* 不依赖网络的 Word（.docx）读取：把 document.xml 转成简单 HTML，交给 html2txt 处理 */
+async function docxToHtml(buf){
+  const z=await window.JSZip.loadAsync(buf),rd=async p=>{const f=z.file(p);return f?f.async('string'):''};
+  const X=s=>new DOMParser().parseFromString(s,'application/xml'),W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const doc=X(await rd('word/document.xml')),sty=X((await rd('word/styles.xml'))||'<x/>'),num=X((await rd('word/numbering.xml'))||'<x/>'),rel=X((await rd('word/_rels/document.xml.rels'))||'<x/>');
+  const at=(e,n)=>e&&(e.getAttributeNS(W,n)||e.getAttribute('w:'+n));
+  const kids=(e,n)=>[...e.children].filter(c=>c.localName===n),kid=(e,n)=>e&&[...e.children].find(c=>c.localName===n);
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  /* 样式名：标题 1～6 → h1～h6 */
+  const sname={};for(const s of sty.getElementsByTagNameNS('*','style')){const n=kid(s,'name');sname[at(s,'styleId')]=(at(n,'val')||'').toLowerCase()}
+  const hlev=id=>{const n=sname[id]||'';const m=n.match(/^heading\s*([1-6])$/)||n.match(/^标题\s*([1-6])$/);return m?+m[1]:0};
+  /* 编号格式：项目符号还是数字 */
+  const absFmt={},numAbs={};
+  for(const a of num.getElementsByTagNameNS('*','abstractNum')){const lv={};for(const l of kids(a,'lvl'))lv[at(l,'ilvl')]=at(kid(l,'numFmt'),'val');absFmt[at(a,'abstractNumId')]=lv}
+  for(const n of num.getElementsByTagNameNS('*','num'))numAbs[at(n,'numId')]=at(kid(n,'abstractNumId'),'val');
+  const rels={};for(const r of rel.getElementsByTagNameNS('*','Relationship'))rels[r.getAttribute('Id')]=r.getAttribute('Target');
+  const mime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',bmp:'image/bmp',webp:'image/webp'};
+  const img=async id=>{let t=rels[id];if(!t)return'';t=t.replace(/^\//,'');const p=t.startsWith('word/')?t:'word/'+t.replace(/^\.\.\//,'');
+    const ext=(p.split('.').pop()||'').toLowerCase();if(!mime[ext]||!z.file(p))return'';return`<img src="data:${mime[ext]};base64,${await z.file(p).async('base64')}">`};
+  const on=e=>e&&!/^(0|false|off)$/i.test(at(e,'val')||'');
+  /* 段落里的文字、加粗、换行、图片 */
+  const runs=async(el,acc)=>{for(const c of el.children){const n=c.localName;
+    if(n==='r'){const pr=kid(c,'rPr'),b=on(kid(pr,'b'));let s='';
+      for(const t of c.children){const m=t.localName;if(m==='t')s+=esc(t.textContent);else if(m==='tab'||m==='ptab')s+='\t';else if(m==='br'||m==='cr'){if(at(t,'type')!=='page')s+='<br>'}
+        else if(m==='noBreakHyphen')s+='-';else if(m==='sym'){const ch=parseInt(at(t,'char')||'',16);if(ch)s+=String.fromCharCode(ch>=0xF000?ch-0xF000:ch)}
+        else if(m==='drawing'||m==='pict'||m==='object'||m==='AlternateContent'){for(const bl of[...t.getElementsByTagNameNS('*','blip'),...t.getElementsByTagNameNS('*','imagedata')]){const id=bl.getAttribute('r:embed')||bl.getAttribute('r:id')||[...bl.attributes].find(a=>/(embed|id)$/.test(a.name))?.value;if(id){acc.img+=await img(id);break}}}}
+      if(s)acc.h+=b&&s.replace(/<br>|\t|\s/g,'')?`<strong>${s}</strong>`:s}
+    else if(n==='hyperlink'||n==='smartTag'||n==='ins'||n==='sdt'||n==='sdtContent'||n==='fldSimple'||n==='customXml'||n==='moveTo')await runs(c,acc)}};
+  const out=[];let list=null;
+  const para=async p=>{const pr=kid(p,'pPr'),sid=at(kid(pr,'pStyle'),'val'),acc={h:'',img:''};await runs(p,acc);
+    const h=acc.h.replace(/<\/strong><strong>/g,''),lv=hlev(sid),np=kid(pr,'numPr');
+    if(np&&!lv&&h.trim()){const fmt=(absFmt[numAbs[at(kid(np,'numId'),'val')]]||{})[at(kid(np,'ilvl'),'val')||'0']||'bullet',tag=fmt==='bullet'||fmt==='none'?'ul':'ol';
+      if(!list||list.tag!==tag){if(list)out.push(`</${list.tag}>`);list={tag};out.push(`<${tag}>`)}out.push(`<li>${h}</li>`+acc.img);return}
+    if(list){out.push(`</${list.tag}>`);list=null}
+    out.push(lv?`<h${lv}>${h}</h${lv}>`:`<p>${h}</p>`);if(acc.img)out.push(`<p>${acc.img}</p>`)};
+  const block=async el=>{for(const c of el.children){const n=c.localName;
+    if(n==='p')await para(c);
+    else if(n==='tbl'){if(list){out.push(`</${list.tag}>`);list=null}const rows=[];
+      for(const tr of kids(c,'tr')){
+        const cells=[];for(const tc of kids(tr,'tc')){const a={h:'',img:''};for(const p of tc.getElementsByTagNameNS(W,'p')){if(a.h)a.h+=' ';await runs(p,a)}cells.push(`<td>${a.h}</td>`)}rows.push(`<tr>${cells.join('')}</tr>`)}
+      out.push(`<table>${rows.join('')}</table>`)}
+    else if(n==='sdt'||n==='sdtContent'||n==='customXml'||n==='ins')await block(c)}};
+  const body=doc.getElementsByTagNameNS(W,'body')[0];if(body)await block(body);if(list)out.push(`</${list.tag}>`);
+  return out.join('')}
+
+async function readFile(f){const ext=(f.name.split('.').pop()||'').toLowerCase(),buf=await f.arrayBuffer();
+  if(ext==='pdf')return pdfText(buf,f.name);
+  if(ext==='docx'){try{await load(LIB.zip);return html2txt(await docxToHtml(buf.slice(0)))}catch(e){await load(LIB.mammoth);const r=await window.mammoth.convertToHtml({arrayBuffer:buf});return html2txt(r.value)}}
+  if(ext==='doc')throw new Error('doc');
+  if(ext==='epub')return epubText(buf);
+  if(ext==='odt')return odtText(buf);
+  const t=decode(buf);
+  if(/^x?html?$/.test(ext))return html2txt(t);
+  if(ext==='rtf')return{text:rtfText(t),cover:null};
+  if(ext==='md'||ext==='markdown')return{text:unwrap(mdClean(t)),cover:null};
+  return{text:unwrap(t),cover:null}}
+/* Markdown：去掉图片、链接地址、属性标记和转义符 */
+function mdClean(t){return t.replace(/\r/g,'').replace(/!\[[^\]]*\]\([^)]*\)(\{[^}]*\})?/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1')
+  .replace(/\s*\{[#.][^}\n]*\}/g,'').replace(/\\\n/g,'\n').replace(/\\([\\`*_{}\[\]()#+\-.!|>~"'<])/g,'$1').replace(/^\s*(:::|```).*$/gm,'')}
+/* 按固定宽度换行的稿件（空行分段、段内硬换行）：把段内的行接起来 */
+function unwrap(t){t=t.replace(/\r/g,'');const lines=t.split('\n'),blank=lines.filter(l=>!l.trim()).length;
+  if(blank<lines.length*.15)return t;
+  const blocks=t.split(/\n[ \t　]*\n/),multi=blocks.filter(b=>b.trim().split('\n').length>1).length;
+  if(multi<blocks.length*.2)return t;
+  const mark=/^\s*([#>|]|[-*•●·]\s|\d{1,3}[.)]\s|-{3,}$|\*{3,}$)/;
+  return blocks.map(b=>{const ls=b.split('\n').filter(l=>l.trim());if(ls.length<2||ls.some(l=>mark.test(l))&&!ls.every(l=>/^\s*>/.test(l)))return ls.join('\n');
+    return ls.map(l=>l.trim().replace(/^>\s*/,'')).reduce((a,l)=>a+(/[A-Za-z0-9,.;:!?]$/.test(a)&&/^[A-Za-z0-9]/.test(l)?' ':'')+l,ls[0].trim().startsWith('>')?'> ':'')}).join('\n')}
+
+/* 整理稿件：封面信息 → 扉页，版权信息 → 版权页，原有目录去掉，多余的标签去掉 */
+const SUR='王李张張刘劉陈陳杨楊黄黃赵趙吴吳周徐孙孫马馬朱胡郭何高林罗羅郑鄭梁谢謝宋唐许許韩韓冯馮邓鄧曹彭曾肖萧蕭田董袁潘于蒋蔣蔡余杜叶葉程苏蘇魏吕呂丁任沈姚卢盧姜崔钟鍾谭譚陆陸汪范金石廖贾賈夏韦韋付方白邹鄒孟熊秦邱江尹薛闫閻段雷侯龙龍史陶黎贺賀顾顧毛郝龚龔邵万萬钱錢严嚴覃武戴莫孔向汤湯欧歐';
+const P=s=>plain(s).trim();
+const isHead=s=>{s=P(s);return s[0]==='#'||(s.length<=40&&CH.test(s))};
+const PG=/(\t+|\s{2,}|[.·…．_—\-]{2,}\s*)[0-9ivxlcIVXLC]{1,4}$/;
+const COPY=/^(图书在版编目|圖書在版編目|CIP|版权所有|版權所有|书\s*名|書\s*名|著\s*者|作\s*者\s*\t|出版发行|出版發行|责任编辑|責任編輯|印\s*刷|开\s*本|開\s*本|字\s*数|字\s*數|版\s*次|书\s*号|書\s*號|ISBN|定\s*价|定\s*價|印\s*张|印\s*数)/i;
+const KB={'787×1092':{16:[185,260],32:[130,184]},'850×1168':{16:[210,285],32:[140,203]},'889×1194':{16:[210,285],32:[148,210]},'880×1230':{16:[210,297],32:[150,230]},'890×1240':{16:[210,297],32:[152,230]},'720×1000':{16:[170,240],32:[120,170]}};
+function kaiben(s){const m=s.replace(/\s/g,'').match(/(\d{3,4})(?:mm)?[×xX*＊](\d{3,4})(?:mm)?.*?1\/(\d{2})/i);if(!m)return null;const k=KB[m[1]+'×'+m[2]];return k&&k[+m[3]]||null}
+const SER=/(卷[一二三四五六七八九十0-9]+$|第[一二三四五六七八九十0-9]+卷|系列|丛书|叢書|文库|文庫|套书|套書|[Vv]ol\.?\s*\d)/;
+const EDI=/^(.{0,14}第[一二三四五六七八九十0-9]+版|[〇○一二三四五六七八九十0-9]{4}\s*年.{0,10}版|版次|印次)/,LANG=/^(简体|繁體|繁体|簡體|簡体)?中文版$|^(简体|繁體|繁体|簡體)版$/;
+function parseFront(fm,info){
+  {const seen=new Set();fm=fm.filter(s=>{const p=P(s).replace(/^#+\s*/,'');if(!p||/^[■□◆◇●○★☆※＊*·•▪◼\s　\-—_=~]+$/.test(p)||seen.has(p))return false;seen.add(p);return true})}
+  const ci=fm.findIndex(s=>COPY.test(P(s))||EDI.test(P(s))||/\t/.test(s));
+  const cover=ci<0?fm:fm.slice(0,ci),copy=ci<0?[]:fm.slice(ci);
+  if(copy.length){info.copy=copy.map(s=>P(s).replace(/\t+/g,'　　'));
+    for(const s of copy){const p=P(s);let m;
+      if(m=p.match(/^[书書]\s*名[\t　\s:：]*(.+)$/))info.cipTitle=m[1].trim();
+      if(m=p.match(/^(著\s*者|作\s*者)[\t　\s:：]*(.+)$/))info.cipAuthor=m[2].trim();
+      if(m=p.match(/^[开開]\s*本[\t　\s:：]*(.+)$/))info.size=kaiben(m[1])}}
+  const ti=cover.findIndex(s=>/^(#+\s*)?\*\*[^*]+\*\*$/.test(s.trim())||/^#\s/.test(s.trim()));const rest=[];
+  cover.forEach((raw,i)=>{const s=P(raw).replace(/^#+\s*/,'');let m;
+    if(LANG.test(s)){(info.lang=info.lang||[]).push(s);return}
+    if(!info.pub&&/(出版社|出版公司|出版集团|出版集團|书局|書局|Press|Publishing)/i.test(s)){info.pub=s;return}
+    if(!info.author&&(m=s.match(/^(作\s*者|著\s*者|编\s*著|主\s*编|撰\s*稿|by)\s*[：:\s]\s*(.+)$/i))){info.author=m[2].trim();return}
+    if(!info.author&&(m=s.match(/^(.{1,16}?)[\s　]*[（(]?\s*(著|编著|主编|撰|编|译|編著|主編|譯)\s*[）)]?$/))){info.author=m[1].trim();return}
+    if(ti>-1){if(i<ti){info.series=(info.series?info.series+'　':'')+s;return}if(i===ti){info.title=s;return}if(!info.sub){info.sub=s;return}}
+    else{if(!info.series&&!info.title&&SER.test(s)&&cover.length>1){info.series=s;return}
+      if(!info.author&&cover.length===1&&/^[一-鿿]{2,3}$/.test(s)&&SUR.includes(s[0])){info.author=s;return}
+      if(!info.title){info.title=s.replace(/^[《「『]|[》」』]$/g,'');return}
+      if(!info.author&&/^[一-鿿·•]{2,5}$/.test(s)&&SUR.includes(s[0])){info.author=s;return}
+      if(!info.sub){info.sub=s;return}}
+    rest.push(s)});
+  if(!info.title&&info.cipTitle)info.title=info.cipTitle;
+  if(!info.author&&info.cipAuthor)info.author=info.cipAuthor;
+  const red=x=>info.title&&x.includes(info.title)&&(!info.sub||x.includes(info.sub));
+  const rest2=rest.filter(x=>!red(x));if(rest2.length)info.drop=rest2;
+  if(info.lang&&info.copy)info.copy.unshift(info.lang[0])}
+function cleanImport(t){const info={};
+  let L=t.replace(/\r/g,'').split('\n').map(s=>s.replace(/\s+$/,'')).filter(s=>s.trim()&&!/^(\[\]|\[(image|图片|圖片|img)\]|!\[[^\]]*\]\((?!img:)[^)]*\))$/i.test(s.trim()));
+  const norm=s=>P(s).replace(/^#+\s*/,'').replace(PG,'').replace(/[\s\t.·…．_—\-]*([0-9]{1,4}|[ivxlcIVXLC]{1,6})$/,'').replace(/\s+/g,'');
+  const dq=s=>P(s).replace(/^#+\s*/,'').replace(/[.·…．_]{3,}/g,'…'),tocLine=s=>{const p=dq(s);return p.length<=70&&(PG.test(p)||/…\s*([0-9]{1,4}|[ivxlcIVXLC]{1,6})?$/.test(p)&&p.replace(/….*$/,'').trim().length>0)};
+  const PN=/[\s\t.·…．_—\-]*([0-9]{1,4}|[ivxlcIVXLC]{1,6})$/,tocLoose=s=>{const p=dq(s);return p.length<=70&&PN.test(p)&&p.replace(PN,'').trim().length>0};
+  /* 1. 稿件里原有的目录 */
+  const ti=L.findIndex((s,i)=>i<500&&/^(#+\s*)?(目\s*[录錄]|contents|table of contents)$/i.test(P(s)));
+  const tocAny=x=>x!=null&&(tocLine(x)||tocLoose(x)),isEntry=x=>{const p=dq(x);return p.length<=70&&(tocAny(x)||isHead(p.replace(/….*$/,'').replace(PN,'')))};
+  if(ti>-1){
+    /* 先找正文里和目录第一条同名的标题：目录到它前面为止 */
+    let k=-1;const f=norm(L[ti+1]||'');
+    if(f)for(let m=ti+2;m<Math.min(L.length,ti+800);m++)if(norm(L[m])===f&&!tocAny(L[m])){k=m;break}
+    if(k>0){const seg=L.slice(ti+1,k),bad=seg.filter(x=>!isEntry(x)).length;if(bad>Math.max(2,seg.length*.15))k=-1}
+    /* 找不到就逐行往下认：带页码的行，或者后面紧跟着带页码行的章名（如没有页码的“第一部”） */
+    if(k<0){k=ti+1;while(k<L.length){if(tocAny(L[k])){k++;continue}if(isEntry(L[k])&&[1,2,3].some(d=>tocAny(L[k+d])))k++;else break}}
+    L.splice(ti,k-ti);info.toc=true}
+  else for(let i=0;i<Math.min(L.length,500);i++){let j=i,h=0;while(j<L.length&&(tocLine(L[j])||tocLoose(L[j]))){if(isHead(dq(L[j]).replace(/….*$/,'').replace(PN,'')))h++;j++}
+    if(j-i>=3&&h>=2){L.splice(i,j-i);info.toc=true;break}}
+  /* 2. 第一章之前的封面、版权信息 */
+  const body=x=>x&&P(x).replace(/^#+\s*/,'').length>40&&!COPY.test(P(x))&&!tocLine(x);
+  const fh=L.findIndex((s,i)=>isHead(s)&&(CH.test(P(s).replace(/^#+\s*/,''))||L.slice(i+1,i+4).some(body)));
+  if(fh>0){const fm=L.slice(0,fh);
+    if(fh<=60&&fm.every(s=>P(s).length<=60||/\t/.test(s))){parseFront(fm,info);L.splice(0,fh)}
+    else{let n=0;while(n<L.length&&n<6&&P(L[n]).length<=36&&!/[。！？；]$/.test(P(L[n])))n++;
+      const fm2=L.slice(0,n);if(n&&fm2.some(s=>/^\*\*|著$|^作\s*者/.test(P(s))||/^\*\*/.test(s.trim()))){parseFront(fm2,info);L.splice(0,n)}}}
+  /* 3. 章节标题前多余的小标签，如“上篇”紧挨着“上篇　定位” */
+  const lab=[];
+  L=L.filter((s,i)=>{const p=P(s).replace(/\s/g,''),nx=L[i+1];if(p.length&&p.length<=6&&!/^\d+$/.test(p)&&nx&&isHead(nx)&&norm(nx).startsWith(p)&&norm(nx)!==p){lab.push(p);return false}return true});
+  if(lab.length)info.labels=lab.length;
+  return{text:L.join('\n'),info}}
+
+let COVER=null,COVERSRC='';
+let IMGS={},BACK=null;
+function loadImgs(map,save){IMGS={};const ps=[];for(const[id,src]of Object.entries(map||{})){const el=new Image();IMGS[id]={src,el};ps.push(new Promise(r=>{el.onload=el.onerror=r}));el.src=src;
+    const n=+String(id).replace(/\D/g,'');if(n>IMGSEQ)IMGSEQ=n}
+  if(save)try{localStorage.setItem('bookset-imgs',JSON.stringify(map||{}))}catch(e){try{localStorage.removeItem('bookset-imgs')}catch(_){}}
+  return Promise.all(ps).then(()=>schedule())}
+function setBack(src){if(!src){BACK=null;$('bkbox').hidden=true;try{localStorage.removeItem('bookset-back')}catch(e){}schedule();return}
+  const im=new Image();im.onload=()=>{BACK=im;$('bkimg').src=src;$('bkbox').hidden=false;schedule()};im.src=src;
+  try{localStorage.setItem('bookset-back',src)}catch(e){}}
+function setCover(src){COVERSRC=src||'';if(!src){COVER=null;$('cvbox').hidden=true;try{localStorage.removeItem('bookset-cover')}catch(e){}schedule();return}
+  const im=new Image();im.onload=()=>{COVER=im;$('cvimg').src=src;$('cvbox').hidden=false;schedule()};im.src=src;
+  try{localStorage.setItem('bookset-cover',src)}catch(e){}}
+function applyInfo(i,fallbackTitle,fresh){const notes=[];
+  $('title').value=i.title||fallbackTitle||$('title').value;
+  for(const[k,v]of [['sub',i.sub],['series',i.series],['pub',i.pub],['copy',(i.copy||[]).join('\n')]])if(v||fresh)$(k).value=v||'';
+  if(i.author)$('author').value=i.author;else if(fresh||$('author').value.trim()==='佚名')$('author').value='';
+  if(i.title||i.author||i.series||i.sub||i.pub)notes.push('封面上的书名、作者等信息已放到扉页');
+  if(i.copy)notes.push('版权信息已放到版权页');
+  if(i.toc)notes.push('原有目录已去掉，书里按实际页码重新生成');
+  if(i.labels)notes.push(`去掉了 ${i.labels} 处和章节标题重复的小标签`);
+  if(i.size){const name=Object.keys(SIZES).find(k=>SIZES[k][0]===i.size[0]&&SIZES[k][1]===i.size[1]);$('size').value=name||'自定义';$('pw').value=i.size[0];$('ph').value=i.size[1];notes.push(`按版权页上的开本设成 ${i.size[0]}×${i.size[1]} 毫米`)}
+  if(i.drop)notes.push('封面上的其他文字（'+i.drop.join('、')+'）没有用上');
+  return notes}
+async function importFiles(list){const files=[...list];if(!files.length)return;const parts=[],fails=[],imgs={};let info=null,cover=null,back=null;
+  for(const f of files){msg('msg',`正在读取《${f.name}》…`);try{const r=await readFile(f);const raw=(r.text||'').trim();
+      if(!raw){fails.push(f.name+'（没有读到文字）');continue}
+      const c=cleanImport(raw);if(!info){info=c.info;cover=r.cover}else if(c.info.toc)info.toc=true;Object.assign(imgs,r.imgs||{});if(r.back)back=r.back;
+      if(c.text.trim())parts.push(c.text)}
+    catch(e){fails.push(f.name+(e.message==='doc'?'（老版 .doc 请先在 Word 里另存为 .docx）':e.message==='scan'?'（这是扫描图片版 PDF，没有可提取的文字）':'（读取失败）'))}}
+  let notes=[];
+  if(parts.length){$('txt').value=parts.join('\n---\n');notes=applyInfo(info||{},files[0].name.replace(/\.[^.]+$/,'').replace(/^[《「]|[》」]$/g,''),true);
+    if(cover){setCover(cover);$('cover').checked=true;notes.push('Word 里的封面图已用作封面')}else setCover('');
+    if(back){setBack(back);notes.push('最后一张整页图已用作封底')}else setBack('');
+    const n=Object.keys(imgs).length;loadImgs(imgs,true);if(n)notes.push(`正文里的 ${n} 张插图已排在原来的位置`);
+    syncSize();schedule()}
+  msg('msg',(parts.length?`已转换 ${parts.length} 个文件。`:'')+notes.map(t=>t+'。').join('')+(fails.length?' 未能读取：'+fails.join('、'):''))}
+$('tidy').addEventListener('click',()=>{const c=cleanImport($('txt').value);$('txt').value=c.text;const notes=applyInfo(c.info,'');schedule();
+  msg('msg',notes.length?notes.map(t=>t+'。').join(''):'没有发现需要整理的地方。')});
+$('file').addEventListener('change',e=>{importFiles(e.target.files).finally(()=>e.target.value='')});
+const drop=$('drop');
+for(const ev of ['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')});
+for(const ev of ['dragleave','drop'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('on')});
+drop.addEventListener('drop',e=>importFiles(e.dataTransfer.files));
+$('cvfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{setCover(r.result);$('cover').checked=true};r.readAsDataURL(f);e.target.value=''});
+$('cvdel').addEventListener('click',()=>setCover(''));
+try{const c=localStorage.getItem('bookset-cover');if(c)setCover(c)}catch(e){}
+try{const c=localStorage.getItem('bookset-back');if(c)setBack(c)}catch(e){}
+try{const c=localStorage.getItem('bookset-imgs');if(c)loadImgs(JSON.parse(c),false)}catch(e){}
+$('bkfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{setBack(r.result);$('cover').checked=true};r.readAsDataURL(f);e.target.value=''});
+$('bkdel').addEventListener('click',()=>setBack(''));
+$('clr').addEventListener('click',()=>{$('txt').value='';$('txt').focus();schedule()});
+async function conv(toTrad){msg('msg','正在加载简繁转换词库…');
+  try{await load(LIB.occ);const fn=window.OpenCC.Converter(toTrad?{from:'cn',to:'tw'}:{from:'tw',to:'cn'});
+    for(const id of ['txt','title','author','sub','series','pub','copy'])$(id).value=fn($(id).value);
+    const cur=$('font').value;if(SWAP[cur]&&/繁體/.test(cur)!==toTrad)$('font').value=SWAP[cur];
+    msg('msg',toTrad?'已转为繁体，字体同时换成繁体版。':'已转为简体，字体同时换成简体版。');schedule()}
+  catch(e){msg('msg','转换词库没加载成功，请稍后再试。')}}
+$('s2t').addEventListener('click',()=>conv(true));$('t2s').addEventListener('click',()=>conv(false));
+$('reset').addEventListener('click',()=>{for(const id of CTRL)if(!['title','author','sub','series','pub','copy','zoom','spread','dpi'].includes(id))setVal(id,DEF[id]);syncSize();syncOut();markPreset();schedule();msg('msg3','版式已恢复默认，书稿保留不变。')});
+
+
+/* ---------- 导出 ---------- */
+let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+const errText=c=>c==='declined'?'已取消下载':c==='rate_limited'?'稍等片刻再点一次':c==='host_unavailable'?'这个 App 里不能保存文件，请在浏览器或电脑上打开本页':'下载失败，请重试';
+async function saveFile(name,data,out,type){
+  if(DL){try{await DL.save({filename:name,data});msg(out,'已保存')}catch(e){msg(out,errText(e&&e.code))}return}
+  try{const blob=data instanceof Blob?data:new Blob([data],{type:type||'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);msg(out,'已开始下载')}
+  catch(e){msg(out,'下载失败，请换个浏览器再试')}}
+/* 自己写 PDF：每页一张 JPEG 直接装进 PDF，不经过第三方组件，几百页也不会撑爆内存 */
+const hex16=t=>'<FEFF'+[...Array(t.length)].map((_,i)=>t.charCodeAt(i).toString(16).padStart(4,'0')).join('').toUpperCase()+'>';
+async function makePdf(){if(!book)return;const gos=[$('go'),$('go2')];gos.forEach(b=>b.disabled=true);
+  const bar=$('prog'),fill=bar.firstElementChild;bar.style.display='block';fill.style.width='0';msg('msg2','正在准备…');$('save').hidden=true;pdf=null;
+  const snap=book,set=S;
+  try{const k=(+$('dpi').value||220)/72,{PW,PH,pages}=snap,n=pages.length,f=v=>(+v.toFixed(3)).toString();
+    const parts=[],xref=[];let off=0;
+    const put=x=>{parts.push(x);off+=typeof x==='string'?x.length:x.size};
+    const obj=(id,body)=>{xref[id]=off;put(`${id} 0 obj\n${body}\nendobj\n`)};
+    put('%PDF-1.4\n');put(new Blob([new Uint8Array([37,226,227,207,211,10])]));
+    const cv=document.createElement('canvas'),kids=[];
+    for(let i=0;i<n;i++){
+      if(book!==snap)throw new Error('changed');
+      drawPage(cv,pages[i],k);
+      const pid=4+i*3,cid=pid+1,iid=pid+2,cs=`q ${f(PW)} 0 0 ${f(PH)} 0 0 cm /Im Do Q`,W=cv.width,H=cv.height;
+      let img,head;
+      if(window.CompressionStream&&!pages[i].ops.some(o=>o.k==='img')){
+        /* 纯文字页：16 级灰度无损压缩，字边清晰，体积只有彩色 JPEG 的三分之一左右 */
+        const d=cv.getContext('2d').getImageData(0,0,W,H).data,rb=(W+1)>>1,g=new Uint8Array(rb*H);
+        for(let y=0;y<H;y++){const ro=y*rb,so=y*W*4;for(let x=0;x<W;x++){const p=so+x*4,v=((d[p]*77+d[p+1]*150+d[p+2]*29)>>8)*15+127>>8&15;if(x&1)g[ro+(x>>1)]|=v;else g[ro+(x>>1)]=v<<4}}
+        const zs=new CompressionStream('deflate'),wr=zs.writable.getWriter();wr.write(g);wr.close();img=await new Response(zs.readable).blob();
+        head=`/ColorSpace /DeviceGray /BitsPerComponent 4 /Filter /FlateDecode`}
+      else{img=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('mem')),'image/jpeg',.9));head=`/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`}
+      xref[iid]=off;put(`${iid} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} ${head} /Length ${img.size} >>\nstream\n`);put(img);put('\nendstream\nendobj\n');
+      obj(cid,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+      obj(pid,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(PW)} ${f(PH)}] /Resources << /XObject << /Im ${iid} 0 R >> >> /Contents ${cid} 0 R >>`);
+      kids.push(pid+' 0 R');
+      fill.style.width=((i+1)/n*100).toFixed(1)+'%';msg('msg2',`正在生成第 ${i+1} / ${n} 页`);
+      if(i%2===1)await new Promise(r=>setTimeout(r,0))}
+    obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2,`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${n} >>`);
+    obj(3,`<< /Title ${hex16(set.title||'图书')} /Author ${hex16(set.author||'')} /Producer (Book typesetter) >>`);
+    const size=4+n*3,xo=off;let x=`xref\n0 ${size}\n0000000000 65535 f \n`;for(let i=1;i<size;i++)x+=String(xref[i]).padStart(10,'0')+' 00000 n \n';
+    put(x+`trailer\n<< /Size ${size} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xo}\n%%EOF\n`);
+    pdf=new Blob(parts,{type:'application/pdf'});try{steps()}catch(e){}const mb=(pdf.size/1048576).toFixed(1);
+    $('save').hidden=false;$('save').textContent=`下载 PDF（${mb} MB）`;msg('msg2',`生成完成，共 ${n} 页。点“下载 PDF”保存。`);$('save').focus()}
+  catch(e){msg('msg2',e.message==='changed'?'生成途中改了书稿或版式，请重新点“生成 PDF”。':'生成失败：这台设备内存不够。请把清晰度调低一档再试。')}
+  fill.style.width=pdf?'100%':'0';gos.forEach(b=>b.disabled=false)}
+$('go').addEventListener('click',()=>{showTab('out');scrollTo({top:0});makePdf()});
+$('go2').addEventListener('click',makePdf);
+$('save').addEventListener('click',()=>{if(pdf)saveFile((S.title||'图书')+'.pdf',pdf,'msg2','application/pdf')});
+$('exmd').addEventListener('click',()=>saveFile((S.title||'书稿')+'.md',$('txt').value,'msg3','text/markdown;charset=utf-8'));
+$('extxt').addEventListener('click',()=>saveFile((S.title||'书稿')+'.txt',$('txt').value.split('\n').map(l=>l.replace(/^#{1,6}\s*|^>\s*/,'')).join('\n'),'msg3'));
+
+/* 放在网站上时：装成桌面应用、断网也能打开 */
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
