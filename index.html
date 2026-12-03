@@ -606,7 +606,7 @@ html{background:var(--bg)}
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.03 · 29</p>
+    <p class="ver">版本 2026.12.03 · 30</p>
   </div>
 </main>
 
@@ -1993,7 +1993,7 @@ window.LENS=Spring($('lens'),{k:420,c:24,lift:.12,squish:.00028});lens(true);add
   F.addEventListener('click',e=>{if(justDragged){e.stopImmediatePropagation();e.preventDefault()}},true)}
 
 /* 顶栏两块玻璃：按住在原地上下左右拉，松手弹回；拉过就不触发里面的按钮 */
-for(const P of document.querySelectorAll('.tpill')){const ES=Elastic(P,{travel:7,stretch:P.classList.contains('tl')?.16:.09,span:200,lift:.06,k:420,c:36});let st=null,dragged=false;
+for(const P of document.querySelectorAll('.tpill')){const L=P.classList.contains('tl'),ES=Elastic(P,{travel:L?2.5:5,stretch:L?.1:.08,span:L?260:220,lift:.06,k:640,c:25});let st=null,dragged=false;
   P.addEventListener('pointerdown',e=>{if(e.button)return;st={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};ES.grab()});
   addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.moved&&Math.hypot(dx,dy)<6)return;st.moved=true;ES.move(dx,dy)});
   const end=e=>{if(!st||e.pointerId!==st.id)return;if(st.moved){dragged=true;setTimeout(()=>dragged=false,0)}st=null;ES.drop()};
