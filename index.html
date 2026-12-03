@@ -319,10 +319,14 @@ html{background:var(--bg)}
         <p class="sub" id="cksum" style="margin-top:10px"></p>
         <ul class="hits" id="ckhits"></ul>
       </div>
-      <div class="row"><button class="b" id="s2t">简 → 繁</button><button class="b" id="t2s">繁 → 简</button><button class="b" id="tidy">整理稿件</button><button class="b" id="clr">清空</button></div>
-      <details><summary>书稿标记说明</summary>
-        <p><code>#</code> 章标题，另起一页 · <code>##</code> 节标题 · <code>###</code> 小标题 · <code>&gt;</code> 引文 · <code>---</code> 强制分页 · <code>***</code> 分隔符。一行一段。从 Word 复制粘贴进来的稿件，可以点“整理稿件”，把开头的书名、作者和原有目录移走。没有标记时，“第一章”“前言”“后记”等行会被自动识别为章。</p>
-      </details>
+      <div class="row"><button class="b" id="s2t">简 → 繁</button><button class="b" id="t2s">繁 → 简</button><button class="b" id="vtrad">一键繁体竖排</button></div>
+      <div class="acc-list" style="margin-top:6px">
+      <details class="acc"><summary><b>更多</b><span>整理稿件 · 清空 · 标记说明</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <div class="row" style="margin-top:0"><button class="b" id="tidy">整理稿件</button><button class="b" id="clr">清空</button></div>
+        <p class="sub" style="margin-top:10px">“整理稿件”：从 Word 复制粘贴进来的稿子，把开头的书名、作者和原有目录移走。</p>
+        <p class="sub"><code>#</code> 章标题，另起一页 · <code>##</code> 节标题 · <code>###</code> 小标题 · <code>&gt;</code> 引文 · <code>---</code> 强制分页 · <code>***</code> 分隔符。一行一段。没有标记时，“第一章”“前言”“后记”等行会被自动识别为章。</p>
+      </div></details>
+      </div>
     </section>
   </div>
 
@@ -350,11 +354,13 @@ html{background:var(--bg)}
       <div class="hrow"><h3>版权页</h3><button class="linkb" id="cpgo" hidden>翻到版权页</button></div>
       <p class="sub" id="cpwhere"></p>
       <div class="sw"><label>加版权页<input id="cp" type="checkbox" checked></label></div>
-      <div class="two">
-        <div><label class="f" for="cpp">放在哪里</label><select id="cpp"><option value="front">扉页背面（最常见）</option><option value="end">全书最后一页</option></select></div>
-        <div><label class="f" for="cpdir">竖排书的版权页</label><select id="cpdir"><option value="h">横排（数字好读）</option><option value="v">跟正文一样竖排</option></select></div>
-      </div>
-      <div class="two">
+      <div class="row"><button class="b pri" id="cpauto">自动补全</button><button class="b" id="cpclr">清空</button></div>
+      <p class="sub" style="margin-top:8px">“自动补全”按书名、作者、出版社、开本、字数补上常用的几行，已经写好的不会改动。</p>
+      <label class="f" for="copy">版权页全文（一行一条，可以直接改）</label>
+      <textarea id="copy" spellcheck="false" style="height:190px" placeholder="例如：图书在版编目（CIP）数据、书号、定价等"></textarea>
+      <div class="acc-list" style="margin-top:8px">
+      <details class="acc"><summary><b>逐项填写</b><span>版次 · 书号 · 定价 · 字数…</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <div class="two">
           <div><label class="f" for="cf-ed">版次</label><input id="cf-ed" type="text" placeholder="例如 2026年12月第1版"></div>
           <div><label class="f" for="cf-pr">印次</label><input id="cf-pr" type="text" placeholder="例如 2026年12月第1次印刷"></div>
           <div><label class="f" for="cf-isbn">书号</label><input id="cf-isbn" type="text" placeholder="ISBN 978-7-…"></div>
@@ -364,10 +370,15 @@ html{background:var(--bg)}
           <div><label class="f" for="cf-sheets">印张</label><input id="cf-sheets" type="text" placeholder=""></div>
           <div><label class="f" for="cf-editor">责任编辑</label><input id="cf-editor" type="text" placeholder="可不填"></div>
       </div>
-      <div class="row"><button class="b pri" id="cpauto">自动补全</button><button class="b" id="cpclr">清空版权页</button></div>
-      <p class="sub" style="margin-top:8px">“自动补全”会按书名、作者、出版社、开本、字数补上常用的几行，已经写好的不会改动。</p>
-      <label class="f" for="copy">版权页全文（可以直接改，一行一条；上面的格子和这里是同步的）</label>
-      <textarea id="copy" spellcheck="false" style="height:190px" placeholder="例如：图书在版编目（CIP）数据、书号、定价等"></textarea>
+        <p class="sub" style="margin-top:8px">格子和上面的全文是同步的。</p>
+      </div></details>
+      <details class="acc"><summary><b>位置和排法</b><span id="sum-cppos"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+      <div class="two">
+        <div><label class="f" for="cpp">放在哪里</label><select id="cpp"><option value="front">扉页背面（最常见）</option><option value="end">全书最后一页</option></select></div>
+        <div><label class="f" for="cpdir">竖排书的版权页</label><select id="cpdir"><option value="h">横排（数字好读）</option><option value="v">跟正文一样竖排</option></select></div>
+      </div>
+      </div></details>
+      </div>
     </section>
   </div>
 
@@ -442,7 +453,7 @@ html{background:var(--bg)}
 
   <div id="p-out" hidden>
     <section class="card">
-      <h3>生成 PDF</h3><p class="sub">每一页都是高清图像，和预览完全一致。打开“文字可以选中、搜索”后，PDF 里还会带一层看不见的文字，可以搜索、复制。送印刷厂时打开“印刷用”，并选 300 dpi。</p>
+      <h3>生成 PDF</h3><p class="sub">和预览完全一致，文字可以搜索、复制。送印刷厂时打开“印刷用”。</p>
       <label class="f" for="dpi">清晰度</label>
       <select id="dpi"><option value="150">150 dpi · 手机阅读，文件小</option><option value="220" selected>220 dpi · 通用</option><option value="300">300 dpi · 送印刷</option></select>
       <div class="sw"><label>文字可以选中、搜索<input id="pdftxt" type="checkbox" checked></label><label>印刷用：3 毫米出血和裁切线<input id="pdfprint" type="checkbox"></label></div>
@@ -451,7 +462,15 @@ html{background:var(--bg)}
       <div class="msg" id="msg2" role="status"></div>
     </section>
     <section class="card">
-      <h3>封面展开图</h3><p class="sub">给印刷厂的整张封面：封底、书脊、封面连在一起，四周 3 毫米出血，带裁切线和书脊折线。书脊宽度按页数和纸张算。</p>
+      <h3>更多导出</h3><p class="sub">点一项展开。</p>
+      <div class="acc-list">
+      <details class="acc"><summary><b>电子书和文字稿</b><span>EPUB · Markdown · TXT</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <p class="sub">电子书（EPUB）可以放进 Apple 图书、Kindle 等阅读器，字号读者自己调；竖排的书导出后也是竖排。</p>
+      <div class="row"><button class="b" id="exepub">电子书（.epub）</button><button class="b" id="exmd">Markdown（.md）</button><button class="b" id="extxt">纯文本（.txt）</button></div>
+      <div class="msg" id="msg3" role="status"></div>
+      </div></details>
+      <details class="acc"><summary><b>封面展开图</b><span>给印刷厂</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <p class="sub">封底、书脊、封面连成一张，四周 3 毫米出血，带裁切线和书脊折线。书脊宽度按页数和纸张算。</p>
       <div class="two">
         <div><label class="f" for="paper">内文纸张</label><select id="paper"><option value="0.085">70 克胶版纸</option><option value="0.1" selected>80 克胶版纸</option><option value="0.13">80 克轻型纸</option><option value="0.12">100 克胶版纸</option><option value="0.11">105 克铜版纸</option></select></div>
         <div><label class="f" for="cvcolor">书脊和底色</label><input id="cvcolor" type="color" value="#3b4a5c" class="clr"></div>
@@ -460,17 +479,13 @@ html{background:var(--bg)}
       <div class="row"><button class="b pri" id="cvgo">生成封面展开图</button><button class="b" id="cvsave" hidden>下载 PDF</button><button class="b" id="cvjpg" hidden>下载图片</button></div>
       <div class="msg" id="msg4" role="status"></div>
       <canvas id="cvprev" hidden></canvas>
-    </section>
-    <section class="card">
-      <h3>导出书稿</h3><p class="sub">导出电子书（EPUB，可以放进 Apple 图书、Kindle 等阅读器，字号读者自己调），或者把整理好的文字另存一份。</p>
-      <div class="row"><button class="b" id="exepub">电子书（.epub）</button><button class="b" id="exmd">Markdown（.md）</button><button class="b" id="extxt">纯文本（.txt）</button></div>
-      <div class="msg" id="msg3" role="status"></div>
-    </section>
-    <section class="card">
-      <h3>恢复默认</h3><p class="sub">只重置版式设置，书稿保持不变。</p>
+      </div></details>
+      <details class="acc"><summary><b>恢复默认版式</b><span>书稿不变</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
       <div class="row"><button class="b" id="reset">恢复默认版式</button></div>
+      </div></details>
+      </div>
     </section>
-    <p class="ver">版本 2026.12.03 · 19</p>
+    <p class="ver">版本 2026.12.03 · 20</p>
   </div>
 </main>
 
@@ -535,7 +550,7 @@ $('size').innerHTML=[...Object.keys(SIZES),'自定义'].map(k=>`<option>${k}</op
 $('font').innerHTML=Object.keys(FONTS).map(k=>`<option>${k}</option>`).join('');
 const NS=new Set([...'，。、；：？！”’）》」』】〕〉…—·％%,.;:?!)]}']);
 const NE=new Set([...'“‘（《「『【〔〈([{']);
-const CH=/^(第[0-9０-９零〇一二三四五六七八九十百千两]+(?:部分|[章篇部卷回讲講辑輯])|[上中下][篇编編卷部]|前言|序言|序章|自序|代序|引言|引子|导论|導論|导言|導言|楔子|写在前面|寫在前面|写在最后|寫在最後|卷首语|卷首語|开篇|開篇|结语|結語|结束语|結束語|尾声|尾聲|后记|後記|跋|致谢|致謝|鸣谢|鳴謝|附录[一二三四五六七八九十0-9]*|附錄[一二三四五六七八九十0-9]*|参考文献|參考文獻|序)(\s|　|：|:|$)/;
+const CH=/^(第[\s　]*[0-9０-９零〇一二三四五六七八九十百千两]+(?:[\s　]+[0-9０-９]+)*[\s　]*(?:部分|[章篇部卷回讲講辑輯])|[上中下][篇编編卷部]|前言|序言|序章|自序|代序|引言|引子|导论|導論|导言|導言|楔子|写在前面|寫在前面|写在最后|寫在最後|卷首语|卷首語|开篇|開篇|结语|結語|结束语|結束語|尾声|尾聲|后记|後記|跋|致谢|致謝|鸣谢|鳴謝|附录[一二三四五六七八九十0-9]*|附錄[一二三四五六七八九十0-9]*|参考文献|參考文獻|序)(\s|　|：|:|$)/;
 const TOK=/[A-Za-z0-9À-ɏ@#&_'’\-.,%\/:+]+|[^\S　]+|[\s\S]/gu;
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
 const LIB0={mammoth:CDN+'mammoth/1.6.0/mammoth.browser.min.js',jspdf:CDN+'jspdf/2.5.1/jspdf.umd.min.js',pdf:CDN+'pdf.js/3.11.174/pdf.min.js',pdfw:CDN+'pdf.js/3.11.174/pdf.worker.min.js',zip:CDN+'jszip/3.10.1/jszip.min.js',occ:'https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js'};
@@ -605,13 +620,16 @@ function readS(){return{title:$('title').value.trim(),author:$('author').value.t
 
 /* ---------- 排版引擎 ---------- */
 const plain=s=>String(s).replace(/\*\*/g,'');
-const PART=/^(上|中|下)\s*[篇编編卷部]|^第[0-9０-９一二三四五六七八九十百]+[部卷辑輯编編]|^卷[一二三四五六七八九十0-9]/;
+const PART=/^(上|中|下)\s*[篇编編卷部]|^第[\s　]*[0-9０-９一二三四五六七八九十百]+[\s　]*(?:部分|[部卷辑輯编編])|^卷[一二三四五六七八九十0-9]/;
 const CAP=/^(图|圖|表|插图|插圖)\s*[0-9０-９一二三四五六七八九十]+([-—–.．·][0-9０-９]+)?[\s　:：]/;
 const NOTE=/^(资料|資料|来源|來源|数据来源|數據來源|資料來源|资料来源|注|註|说明|說明)[：:]/;
-const BARE=/^(第[^\s　]{1,6}(部分|[章篇部卷回讲講辑輯])|[上中下][篇编編卷部])$/;
+const BARE=/^(第[^\s　]{1,6}(部分|[章篇部卷回讲講辑輯])|第[\s　]*[0-9０-９零〇一二三四五六七八九十百千两]+(?:[\s　]+[0-9０-９]+)*[\s　]*(部分|[章篇部卷回讲講辑輯])|[上中下][篇编編卷部])$/;
+/* 单独一行的“序章”“结语”“附录”，下一行是标题时合成一行 */
+const LAB=/^(序章|序言|前言|引言|引子|楔子|导论|導論|导言|導言|结语|結語|尾声|尾聲|后记|後記|跋|终章|終章|附录\s*[A-Za-z0-9一二三四五六七八九十]*|附錄\s*[A-Za-z0-9一二三四五六七八九十]*)$/;
+const CHAP=/^第[\s　]*[0-9０-９零〇一二三四五六七八九十百千两]+(?:[\s　]+[0-9０-９]+)*[\s　]*[章回讲講](?:[\s　：:]|$)/;
 function parse(t,S){
   const lines=[],lnos=[];t.replace(/\r/g,'').split('\n').forEach((l,n)=>{l=l.trim();if(l){lines.push(l);lnos.push(n)}});
-  const out=[];let kick=null,curLn=0;const push=x=>{x.ln=curLn;out.push(x)};
+  const out=[];let kick=null,curLn=0;const seen=new Set(),chKey=x=>{const m=x.match(/^第[\s　]*([0-9０-９零〇一二三四五六七八九十百千两\s]+?)[\s　]*[章回讲講]/);return m?m[1].replace(/\s/g,''):null};const push=x=>{x.ln=curLn;out.push(x)};
   const headish=l=>/^#\s/.test(l)||(S.auto&&plain(l).length<=40&&CH.test(plain(l)));
   for(let i=0;i<lines.length;i++){const l=lines[i];let m,b;curLn=lnos[i];
     if(/^(-{3,}|={3,})$/.test(l)){push({t:'br'});continue}
@@ -620,19 +638,20 @@ function parse(t,S){
     if(m=l.match(/^!\[[^\]]*\]\((img:[\w-]+)\)$/)){push({t:'img',id:m[1].slice(4)});continue}
     if(/^[■□◆◇●○★☆※＊*·•▪◼\s　]{1,9}$/.test(l)&&!/^(\*\s*){3,}$/.test(l)){if(!(lines[i+1]&&headish(lines[i+1])))push({t:'orn'});continue}
     const prv=out[out.length-1];
-    if(m=l.match(/^(#{1,6})\s*(.+)$/))b={t:'h'+Math.min(3,m[1].length),s:plain(m[2]).trim()};
+    if(m=l.match(/^(#{1,6})\s*(.+)$/)){b={t:'h'+Math.min(3,m[1].length),s:plain(m[2]).trim()};if(b.t!=='h1'&&S.auto&&b.s.length<=40&&CHAP.test(b.s)&&!/第[\s　]*\S{1,4}[\s　]*章.*第[\s　]*\S{1,4}[\s　]*章/.test(b.s)){b.orig=b.t;b.t='h1'}}
     else if(CAP.test(plain(l))&&plain(l).length<=60)b={t:'cap',s:plain(l).trim()};
     else if(prv&&(NOTE.test(plain(l))&&/^(cap|img|tb|note)$/.test(prv.t)||prv.t==='cap'&&plain(l).length<=50&&!CAP.test(plain(l))&&!headish(l)))b={t:'note',s:plain(l).trim()};
     else if(l[0]==='>'||l[0]==='＞')b={t:'q',s:l.slice(1).trim()};
     else if(m=l.match(/^[-•●·]\s+(.+)$/))b={t:'li',s:m[1]};
     else if(m=l.match(/^(\d{1,3})[.)]\s+(.+)$/))b={t:'li',s:m[2],n:m[1]};
-    else if(S.auto&&plain(l).length<=40&&CH.test(plain(l)))b={t:'h1',s:plain(l).trim()};
+    else if(S.auto&&plain(l).length<=40&&CH.test(plain(l)))b={t:'h1',s:plain(l).trim(),orig:'p',raw:l};
     else if(/^\*\*[^*]+\*\*$/.test(l)&&/[\u4e00-\u9fffA-Za-z]/.test(l)&&plain(l).trim().length<=30&&!/[。！？；，、：:]$/.test(plain(l).trim()))b={t:'h2',s:plain(l).trim()};
     else b={t:'p',s:l.replace(/^[　 ]+/,'')};
     if(b.t==='p'&&/^\d{1,3}$/.test(plain(b.s).trim())&&lines[i+1]&&headish(lines[i+1])){kick=plain(b.s).trim();continue}
+    if(b.t==='h1'){const k=chKey(b.s);if(PART.test(b.s))seen.fresh=1;else if(k){if(seen.has(k)&&seen.fresh){seen.clear();seen.add(k);seen.fresh=0}else if(b.orig&&seen.has(k)){b=b.orig==='p'?{t:'p',s:(b.raw||b.s).replace(/^[　 ]+/,'')}:{t:b.orig,s:b.s}}else{seen.add(k);seen.fresh=0}}}
     if(b.t==='h1'){b.part=PART.test(b.s);if(kick){b.k=kick;kick=null}}
     const p=out[out.length-1];
-    if(p&&p.t==='h1'&&!p.merged&&(b.t==='p'||b.t==='h1'||b.t==='h2')&&BARE.test(p.s)){const ps=plain(b.s).trim();
+    if(p&&p.t==='h1'&&!p.merged&&!p.sub&&(b.t==='p'||b.t==='h1'||b.t==='h2')&&(BARE.test(p.s)||LAB.test(p.s)&&b.t!=='p')){const ps=plain(b.s).trim();
       if(ps.length<=25&&!/[。！？，；：]$/.test(ps)&&!CH.test(ps)){p.s+='　'+ps;p.merged=1;p.part=PART.test(p.s);continue}}
     if(p&&p.t==='h1'&&!p.sub&&(b.t==='p'||b.t==='h1'||b.t==='h2')){const ps=plain(b.s).trim();
       if(b.t==='p'&&(p.part?ps.length<=40:ps.length<=24&&!/[。！？，；：…”」』）)]$/.test(ps))){p.sub=ps;continue}}
@@ -646,7 +665,8 @@ function cw1(f,ch){const k=f+'|'+ch;let w=CW.get(k);if(w===undefined){mc.font=f;
 function tw(s,fam,wt){const k=fam+wt+s;let w=wc.get(k);if(w===undefined){const f=`${wt} 100px ${STACK(fam)}`;w=0;for(const ch of s)w+=cw1(f,ch);wc.set(k,w)}return w}
 function wrap(str,W,fam,wt,sz,ind,align){
   const toks=[];
-  for(const seg of String(str).split(/(\*\*[^*]+?\*\*)/)){if(!seg)continue;const b=/^\*\*[^*]+\*\*$/.test(seg),s=b?seg.slice(2,-2):seg.replace(/\*\*/g,'');for(const raw of (s.match(TOK)||[]))toks.push({raw,b})}
+  for(const seg of String(str).split(/(\*\*[^*]+?\*\*)/)){if(!seg)continue;const b=/^\*\*[^*]+\*\*$/.test(seg),s=b?seg.slice(2,-2):seg.replace(/\*\*/g,'');
+    for(const raw of (s.match(TOK)||[])){/* 比一行还长的英文（网址）拆开，按字母换行 */if(raw.length>8&&tw(raw,fam,b?700:wt)*sz>W*.9){for(const piece of raw)toks.push({raw:piece,b})}else toks.push({raw,b})}}
   const lines=[];let cur=[],cw=0,first=true;
   const lim=()=>W-(first?ind:0),sp=s=>/^[^\S　]+$/.test(s),mk=(s,b)=>({s,b,w:tw(s,fam,b?700:wt)*sz+(s===' '?0:LS*sz)}),sum=a=>a.reduce((n,t)=>n+t.w,0);
   const flush=last=>{
@@ -1210,31 +1230,52 @@ function parseFront(fm,info){
   const red=x=>info.title&&x.includes(info.title)&&(!info.sub||x.includes(info.sub));
   const rest2=rest.filter(x=>!red(x));if(rest2.length)info.drop=rest2;
   if(info.lang&&info.copy)info.copy.unshift(info.lang[0])}
+const RAD={'⻑':'長','⻓':'长','⻝':'食','⻄':'西','⻛':'风','⻅':'见','⻉':'贝','⻋':'车','⻔':'门','⻢':'马','⻜':'飞','⻨':'麦','⻩':'黄','⻬':'齐','⻰':'龙','⻆':'角','⺠':'民','⻘':'青','⻤':'鬼','⻣':'骨','⻚':'页','⻦':'鸟','⻥':'鱼','⻏':'阝','⺟':'母','⻁':'虎','⻑':'長','⺮':'竹','⺩':'王','⻊':'足','⻗':'雨'};
 function cleanImport(t){const info={};
+  /* PDF 里常见的“康熙部首”字形（⼩⽽⽬）换回正常汉字 */
+  t=t.replace(/[\u2E80-\u2FDF\uF900-\uFAFF]/g,c=>RAD[c]||c.normalize('NFKC'));
   let L=t.replace(/\r/g,'').split('\n').map(s=>s.replace(/\s+$/,'')).filter(s=>s.trim()&&!/^(\[\]|\[(image|图片|圖片|img)\]|!\[[^\]]*\]\((?!img:)[^)]*\))$/i.test(s.trim()));
   const norm=s=>P(s).replace(/^#+\s*/,'').replace(PG,'').replace(/[\s\t.·…．_—\-]*([0-9]{1,4}|[ivxlcIVXLC]{1,6})$/,'').replace(/\s+/g,'');
   const dq=s=>P(s).replace(/^#+\s*/,'').replace(/[.·…．_]{3,}/g,'…'),tocLine=s=>{const p=dq(s);return p.length<=70&&(PG.test(p)||/…\s*([0-9]{1,4}|[ivxlcIVXLC]{1,6})?$/.test(p)&&p.replace(/….*$/,'').trim().length>0)};
+  L=L.map(x=>/^(#+\s*)?第[\s　]*[0-9](?:\s+[0-9])+[\s　]*[章部篇]/.test(P(x))?x.replace(/([0-9])\s+(?=[0-9])/g,'$1'):/^(#+\s*)?[A-Z](?: [A-Z])+$/.test(x.trim())?x.replace(/([A-Z]) (?=[A-Z])/g,'$1'):x);
   const PN=/[\s\t.·…．_—\-]*([0-9]{1,4}|[ivxlcIVXLC]{1,6})$/,tocLoose=s=>{const p=dq(s);return p.length<=70&&PN.test(p)&&p.replace(PN,'').trim().length>0};
   /* 1. 稿件里原有的目录 */
   const ti=L.findIndex((s,i)=>i<500&&/^(#+\s*)?(目\s*[录錄]|contents|table of contents)$/i.test(P(s)));
-  const tocAny=x=>x!=null&&(tocLine(x)||tocLoose(x)),isEntry=x=>{const p=dq(x);return p.length<=70&&(tocAny(x)||isHead(p.replace(/….*$/,'').replace(PN,'')))};
+  const dense1=x=>x!=null&&/[^\d\s]\s*\d{1,3}(?=\s*(第|附|前|后|後|结|結|序|尾))/.test(P(x));
+  const dense=x=>x!=null&&(P(x).match(/[^\d\s]\s*\d{1,3}(?=\s*(第|附|前|后|後|结|結|序|尾|$))/g)||[]).length>=2;
+  const tocAny=x=>x!=null&&(tocLine(x)||tocLoose(x)||dense(x)),isEntry=x=>{const p=dq(x);return p.length<=70&&(tocAny(x)||isHead(p.replace(/….*$/,'').replace(PN,'')))};
   if(ti>-1){
     /* 先找正文里和目录第一条同名的标题：目录到它前面为止 */
     let k=-1;const f=norm(L[ti+1]||'');
     if(f)for(let m=ti+2;m<Math.min(L.length,ti+800);m++)if(norm(L[m])===f&&!tocAny(L[m])){k=m;break}
     if(k>0){const seg=L.slice(ti+1,k),bad=seg.filter(x=>!isEntry(x)).length;if(bad>Math.max(2,seg.length*.15))k=-1}
     /* 找不到就逐行往下认：带页码的行，或者后面紧跟着带页码行的章名（如没有页码的“第一部”） */
-    if(k<0){k=ti+1;while(k<L.length){if(tocAny(L[k])){k++;continue}if(isEntry(L[k])&&[1,2,3].some(d=>tocAny(L[k+d])))k++;else break}}
+    if(k<0){k=ti+1;while(k<L.length){if(tocAny(L[k])){k++;continue}if((isEntry(L[k])||P(L[k]).length<=20&&!/^#/.test(L[k])||dense1(L[k]))&&[1,2,3].some(d=>tocAny(L[k+d])))k++;else break}}
     L.splice(ti,k-ti);info.toc=true}
   else for(let i=0;i<Math.min(L.length,500);i++){let j=i,h=0;while(j<L.length&&(tocLine(L[j])||tocLoose(L[j]))){if(isHead(dq(L[j]).replace(/….*$/,'').replace(PN,'')))h++;j++}
     if(j-i>=3&&h>=2){L.splice(i,j-i);info.toc=true;break}}
+  /* 1b. 没有“目录”二字、也没有页码的目录：开头连着好几行章名，后面正文里又都出现一次 */
+  {const isCh=x=>{const p=P(x).replace(/^#+\s*/,'');return p.length<=40&&CH.test(p)};
+    for(let i=0;i<Math.min(L.length,200);i++){if(!isCh(L[i])||/^#/.test(L[i]))continue;let j=i;while(j<L.length&&isCh(L[j])&&!/^#/.test(L[j]))j++;
+      while(j>i&&(BARE.test(P(L[j-1]))||LAB.test(P(L[j-1]))))j--;
+      if(j-i>=3){const rest=L.slice(j).map(norm),tail=x=>norm(x).replace(/^(第[^\s　]{1,8}?(部分|[章篇部卷回讲講辑輯])|[^\s　]{1,4})[\s　：:]*/,'');
+        const hit=L.slice(i,j).filter(x=>{const a=norm(x),b=P(x).replace(/^#+\s*/,'').split(/[\s　：:]+/).slice(1).join('').replace(/\s+/g,'');return rest.includes(a)||b&&rest.includes(b)||rest.includes(tail(x))}).length;
+        if(hit>=(j-i)*.6){L.splice(i,j-i);info.toc=true;break}}
+      i=j}}
+  /* 1c. 正文前面提到的章名（各部分导读里列的“第 1 章 ……”），后面还有真正的章标题：前面那几行当普通条目，不另起一页 */
+  {const key=x=>{const m=P(x).replace(/^#+\s*/,'').replace(/\*\*/g,'').match(/^第[\s　]*([0-9０-９零〇一二三四五六七八九十百千两\s]+?)[\s　]*[章回讲講]/);return m?m[1].replace(/\s/g,''):null};
+    const best={},hs=x=>x.trim().match(/^#+/)[0].length;L.forEach((x,i)=>{if(/^#/.test(x.trim())&&P(x).length<=60){const k=key(x);if(k&&(best[k]==null||hs(x)<hs(L[best[k]])))best[k]=i}});
+    L=L.map((x,i)=>{const p=P(x).replace(/^#+\s*/,'');if(p.length>60)return x;const k=key(x);if(!k||best[k]==null||best[k]<=i)return x;return'- '+x.trim().replace(/^#+\s*/,'')})}
   /* 2. 第一章之前的封面、版权信息 */
   const body=x=>x&&P(x).replace(/^#+\s*/,'').length>40&&!COPY.test(P(x))&&!tocLine(x);
   const fh=L.findIndex((s,i)=>isHead(s)&&(CH.test(P(s).replace(/^#+\s*/,''))||L.slice(i+1,i+4).some(body)));
   if(fh>0){const fm=L.slice(0,fh);
     if(fh<=60&&fm.every(s=>P(s).length<=60||/\t/.test(s))){parseFront(fm,info);L.splice(0,fh)}
     else{let n=0;while(n<L.length&&n<6&&P(L[n]).length<=36&&!/[。！？；]$/.test(P(L[n])))n++;
-      const fm2=L.slice(0,n);if(n&&fm2.some(s=>/^\*\*|著$|^作\s*者/.test(P(s))||/^\*\*/.test(s.trim()))){parseFront(fm2,info);L.splice(0,n)}}}
+      const fm2=L.slice(0,n);if(n&&fm2.some(s=>/^\*\*|著$|^作\s*者/.test(P(s))||/^\*\*/.test(s.trim()))){parseFront(fm2,info);L.splice(0,n)}
+      /* 开头几行短的是书名、副标题，后面几句声明（虚构说明、数据截止、版次）放到版权页 */
+      else if(n&&fh<=15&&fm.reduce((a,x)=>a+P(x).length,0)<=1500&&fm.slice(n).every(x=>P(x).length<=220&&!/^#/.test(x))){
+        parseFront(fm2,info);const st=fm.slice(n).map(x=>P(x));if(st.length)info.copy=(info.copy||[]).concat(st);L.splice(0,fh)}}}
   /* 2b. 稿件末尾的版权信息（有些书把版权页放在最后） */
   if(!info.copy){let e=L.length;while(e>0&&/^!\[[^\]]*\]\(img:/.test(L[e-1].trim()))e--;
     let i0=-1,cnt=0;for(let i=e-1;i>=Math.max(0,e-40);i--){const p=P(L[i]);if(p.length>90||isHead(L[i]))break;if(COPY.test(p)||EDI.test(p)||/版[权權]所有/.test(p)){cnt++;i0=i}}
@@ -1295,13 +1336,17 @@ $('cvdel').addEventListener('click',()=>setCover(''));
 $('bkfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{setBack(r.result);$('cover').checked=true};r.readAsDataURL(f);e.target.value=''});
 $('bkdel').addEventListener('click',()=>setBack(''));
 $('clr').addEventListener('click',()=>newBook(true));
-async function conv(toTrad){msg('msg','正在加载简繁转换词库…');
+async function conv(toTrad,quiet){if(!quiet)msg('msg','正在加载简繁转换词库…');
   try{await load(LIB.occ);const fn=window.OpenCC.Converter(toTrad?{from:'cn',to:'tw'}:{from:'tw',to:'cn'});
     for(const id of ['txt','title','author','sub','series','pub','copy'])$(id).value=fn($(id).value);
     const cur=$('font').value;if(SWAP[cur]&&/繁體/.test(cur)!==toTrad)$('font').value=SWAP[cur];
-    msg('msg',toTrad?'已转为繁体，字体同时换成繁体版。':'已转为简体，字体同时换成简体版。');schedule()}
-  catch(e){msg('msg','转换词库没加载成功，请稍后再试。')}}
-$('s2t').addEventListener('click',()=>conv(true));$('t2s').addEventListener('click',()=>conv(false));
+    if(!quiet)msg('msg',toTrad?'已转为繁体，字体同时换成繁体版。':'已转为简体，字体同时换成简体版。');schedule();return true}
+  catch(e){msg('msg','转换词库没加载成功，请稍后再试。');return false}}
+$('s2t').addEventListener('click',()=>conv(true));
+$('vtrad').addEventListener('click',async()=>{if(!$('txt').value.trim()){msg('msg','先导入一本书稿。');return}
+  let ok=true;if(!isTrad()){msg('msg','正在转成繁体…');ok=await conv(true,true)}else{const f=$('font').value;if(SWAP[f]&&!/繁體/.test(f))$('font').value=SWAP[f]}
+  $('vert').value='v';$('vert').dispatchEvent(new Event('change'));
+  msg('msg',ok?'已换成繁体竖排：文字转成繁体、字体换成繁体版，书从右往左翻。想换回横排，点上面书名下的“竖排”。':'没能连网下载简繁词库，已先换成竖排；文字还是原来的简体，联网后再点一次“一键繁体竖排”即可。')});$('t2s').addEventListener('click',()=>conv(false));
 $('reset').addEventListener('click',()=>{for(const id of CTRL)if(!['title','author','sub','series','pub','copy','cpp','cp','zoom','spread','dpi'].includes(id))setVal(id,DEF[id]);syncSize();syncOut();markPreset();schedule();msg('msg3','版式已恢复默认，书稿保留不变。')});
 
 
@@ -1506,13 +1551,13 @@ $('exepub').addEventListener('click',makeEpub);
 
 /* ---------- 书的尺寸：首页和预览里点一下就能改 ---------- */
 const szIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
-function szChip(){return`<button class="szc" data-size="1" aria-label="改变书的尺寸">${esc(S.w+' × '+S.h+' 毫米')}${szIcon}</button>`}
+function szChip(){return`<button class="szc" data-size="1" aria-label="改变书的尺寸">${esc(S.w+' × '+S.h+' 毫米')}${szIcon}</button><button class="szc" data-dir="1" aria-label="切换横排、竖排">${S.vert?'竖排':'横排'}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg></button>`}
 function szSync(){$('vsize').textContent=`${S.w}×${S.h}`;$('fsv').textContent=`${+$('fs').value} pt`;$('szw').value=$('pw').value;$('szh').value=$('ph').value;
   for(const b of $('szgrid').children)b.classList.toggle('on',b.dataset.k===$('size').value)}
 $('szgrid').innerHTML=Object.entries(SIZES).map(([k,[w,h]])=>{const sc=34/Math.max(w,h);return`<button data-k="${esc(k)}"><i style="width:${(w*sc).toFixed(1)}px;height:${(h*sc).toFixed(1)}px"></i><b>${esc(k.replace(/（.*$/,''))}</b><small>${w}×${h}</small></button>`}).join('');
 function openSize(){szSync();$('szsheet').hidden=false;document.body.classList.add('lock')}
 function closeSize(){$('szsheet').hidden=true;if($('viewer').hidden)document.body.classList.remove('lock')}
-document.addEventListener('click',e=>{if(e.target.closest('[data-size]'))openSize()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-size]'))openSize();if(e.target.closest('[data-dir]')){$('vert').value=$('vert').value==='v'?'h':'v';$('vert').dispatchEvent(new Event('change'))}});
 $('vsize').addEventListener('click',openSize);$('szx').addEventListener('click',closeSize);
 $('szsheet').addEventListener('click',e=>{if(e.target===$('szsheet'))closeSize()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('szsheet').hidden)closeSize()});
@@ -1594,6 +1639,7 @@ function sums(){const g=id=>$(id).value,on=id=>$(id).checked;
   $('sum-para').textContent=[{2:'缩进 2 字',1:'缩进 1 字',0:'不缩进'}[g('ind')],on('just')?'两端对齐':'左对齐'].join(' · ');
   $('sum-font').textContent=g('font');
   $('sum-dir').textContent=g('vert')==='v'?'竖排 · 从右往左翻':'横排';for(const b of $('dirseg').children)b.classList.toggle('on',b.dataset.v===g('vert'));
+  $('sum-cppos').textContent=($('cpp').value==='end'?'全书最后一页':'扉页背面')+(g('vert')==='v'?' · '+($('cpdir').value==='v'?'竖排':'横排'):'');
   $('sum-hdr').textContent=[on('hdr')?'页眉':'无页眉',on('pno')?{c:'页码居中',o:'页码外侧',t:'页码在上'}[g('pnp')]:'无页码'].join(' · ');
   /* 页边距小示意：一个对开，中间是订口 */
   const w=+g('pw')||148,h=+g('ph')||210,box=$('mpv').children,bw=64,bh=Math.round(64*h/w);
@@ -1749,7 +1795,7 @@ function cpInfo(){const P0=cpParse($('copy').value),A=cpAuto();
   const n=$('copy').value.split('\n').filter(x=>x.trim()).length,S0=readS(),ci=book?book.pages.findIndex(p=>p.kind==='copy'):-1;
   let t;
   if(!S0.cp)t='现在不加版权页，打开下面的开关就会加上。';
-  else if(!n)t='版权页还是空的。点“自动补全”按书名、作者、开本和字数生成常用的几行，或者直接写在最下面。';
+  else if(!n)t='版权页还是空的。点“自动补全”按书名、作者、开本和字数生成常用的几行，或者直接在下面的全文框里写。';
   else{const src=CPSRC==='front'?'从稿件开头识别到了版权信息，':CPSRC==='end'?'从稿件末尾识别到了版权信息，':'';
     const where=S0.cpp==='end'?'排在全书最后一页':S0.tp?'排在扉页背面':'扉页关掉了，排在书的最前面';t=`${src}共 ${n} 行，${where}。`}
   $('cpwhere').textContent=t;$('cpgo').hidden=ci<0}
