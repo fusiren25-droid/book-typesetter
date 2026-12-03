@@ -392,7 +392,8 @@ html{background:var(--bg)}
 
 /* 分段按钮（风格、单栏双栏、横竖排、外观、书稿修改方式、对开单页……）：选中的那块是一颗会滑动的玻璃，和底栏一样 */
 .seg.lg{position:relative;background:light-dark(rgba(150,105,80,.1),rgba(0,0,0,.2));border-color:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));box-shadow:inset 0 1px 3px light-dark(rgba(120,60,40,.1),rgba(0,0,0,.35));touch-action:pan-y;-webkit-user-select:none;user-select:none;border-radius:999px;padding:4px;gap:2px}
-.seg.lg button{position:relative;z-index:1;border-radius:999px;transition:color .2s}
+.seg.lg button{position:relative;z-index:1;border-radius:999px;transition:color .2s;min-height:48px}
+.vbar .seg.lg button{min-height:40px}
 .seg.lg button.on{background:none!important;box-shadow:none!important;color:var(--ink);font-weight:600}
 .seg.lg button.hov{color:var(--red)}
 .slens{position:absolute;left:0;top:0;z-index:0;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .2s,width .3s cubic-bezier(.3,1.3,.5,1);will-change:transform;transform-origin:center;
@@ -680,7 +681,7 @@ html{background:var(--bg)}
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.03 · 38</p>
+    <p class="ver">版本 2026.12.03 · 39</p>
   </div>
 </main>
 
