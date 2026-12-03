@@ -226,6 +226,7 @@ body{background:transparent}
 #gdots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--line);margin-right:5px}#gdots i.on{background:var(--red)}
 .pages.night .pg canvas{filter:invert(.9) hue-rotate(180deg)}
 
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.row2 .b{white-space:nowrap}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.row3 .b{padding:0 6px;white-space:nowrap}
 /* 导入框：有书稿后缩成一行 */
 .drop.mini{flex-direction:row;justify-content:center;gap:10px;padding:13px 16px;border-style:solid;border-color:var(--line)}
@@ -353,7 +354,6 @@ html{background:var(--bg)}
 .srl .empty{color:var(--mut);cursor:default}
 .hlx{animation:hlx 1.8s ease}
 @keyframes hlx{0%,55%{box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 55%,transparent);border-radius:10px}100%{box-shadow:0 0 0 0 transparent}}
-.zhgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .gogrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .gogrid button.on{outline:2px solid var(--red)}
 /* 预览：长按出来的菜单 */
@@ -420,7 +420,8 @@ html{background:var(--bg)}
         <p class="sub" id="cksum" style="margin-top:10px"></p>
         <ul class="hits" id="ckhits"></ul>
       </div>
-      <div class="row"><button class="b" id="zhb">简繁转换 · 竖排<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px;margin-left:4px"><path d="m6 9 6 6 6-6"/></svg></button></div>
+      <div class="row row2"><button class="b" id="zhtog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span id="zhlbl">简 ⇄ 繁</span></button><button class="b" id="vtog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><path d="M8 4v14l-3.5-3.5M16 20V6l3.5 3.5"/></svg><span id="vlbl">横排 ⇄ 竖排</span></button></div>
+      <div hidden><button id="s2t"></button><button id="t2s"></button><button id="vtrad"></button></div>
       <div class="acc-list" style="margin-top:6px">
       <details class="acc"><summary><b>更多</b><span>插入图片 · 整理稿件 · 清空</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <div class="row" style="margin-top:0"><button class="b" id="insimg">插入图片</button><button class="b" id="tidy">整理稿件</button><button class="b" id="clr">清空</button></div>
@@ -633,7 +634,7 @@ html{background:var(--bg)}
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.03 · 31</p>
+    <p class="ver">版本 2026.12.03 · 32</p>
   </div>
 </main>
 
@@ -667,10 +668,6 @@ html{background:var(--bg)}
   <div class="row" style="margin:14px 0 0"><button class="b" id="imedit">在书稿里找到它</button><button class="b" id="imdel">删掉这张图</button></div>
 </div></div>
 <input id="imgpick" type="file" accept="image/*" hidden>
-<div class="sheet" id="zhsheet" hidden role="dialog" aria-modal="true" aria-label="简繁转换"><div class="sheetbox glass">
-  <div class="shead"><b>简繁转换 · 竖排</b><span>整本书一起转，转错了点“撤销”</span><button class="x" id="zhx" aria-label="关闭">×</button></div>
-  <div class="szgrid zhgrid"><button id="s2t"><b>简 → 繁</b><small>转成繁体，字体一起换</small></button><button id="t2s"><b>繁 → 简</b><small>转成简体</small></button><button id="vtrad"><b>繁体竖排</b><small>转繁体并改成竖排</small></button></div>
-</div></div>
 <div class="sheet" id="gosheet" hidden role="dialog" aria-modal="true" aria-label="生成 PDF"><div class="sheetbox glass">
   <div class="shead"><b>生成 PDF</b><span>选用途，清晰度和印刷设置自动配好</span><button class="x" id="gox" aria-label="关闭">×</button></div>
   <div class="szgrid gogrid" id="gogrid"><button data-v="phone"><b>手机、平板看</b><small>文件最小，发微信方便</small></button><button data-v="220"><b>电脑看、打印</b><small>通用清晰度</small></button><button data-v="print"><b>送印刷厂</b><small>300 dpi，出血和裁切线</small></button><button data-v="sample"><b>样章</b><small>只导出部分正文页</small></button></div>
@@ -1328,8 +1325,8 @@ async function render(){const my=++run;S=readS();const text=$('txt').value;
   /* 有字体刚加载完：清掉旧的字宽，换新画布重新量 */
   /* 每次重排都换新画布量字宽：浏览器会在旧画布里缓存字体换上之前量过的结果 */
   FVseen=FV;wc.clear();advM.clear();CW.clear();SAMP.length=0;mc=document.createElement('canvas').getContext('2d');advC=document.createElement('canvas').getContext('2d');
-  if(!text.trim()){book=null;empty();autoChk();sums();cpInfo();try{szSync()}catch(e){}pdf=null;$('save').hidden=true;persist();return}
-  book=build(S,parse(text,S));hero();fillJump();preview();sums();cpInfo();spInfo();myList();CVPDF=CVJPG=null;$('cvsave').hidden=$('cvjpg').hidden=true;if(PGE.on){fillPages();if(PGE.i<0)pgLoad(pgIndex(PGE.n||1))}try{szSync()}catch(e){}autoChk();
+  if(!text.trim()){book=null;empty();autoChk();try{zhLbl()}catch(e){}sums();cpInfo();try{szSync()}catch(e){}pdf=null;$('save').hidden=true;persist();return}
+  book=build(S,parse(text,S));hero();fillJump();preview();sums();cpInfo();spInfo();myList();CVPDF=CVJPG=null;$('cvsave').hidden=$('cvjpg').hidden=true;if(PGE.on){fillPages();if(PGE.i<0)pgLoad(pgIndex(PGE.n||1))}try{szSync()}catch(e){}autoChk();try{zhLbl()}catch(e){}
   /* 排完再核对：如果字体在排版途中才换上，量出来的字宽会对不上，自动重排一次 */
   {let n=0;const chk=()=>{if(my!==run)return;const nc=document.createElement('canvas').getContext('2d');
     if(SAMP.some(([f,t,w])=>{nc.font=f;return Math.abs(nc.measureText(t).width/100-w)>.002})){if(++redo<4){FV++;schedule(true)}}else if(++n<3)setTimeout(chk,700)};setTimeout(chk,250)}
@@ -2290,12 +2287,15 @@ $('desk').addEventListener('click',e=>{const a=e.target.closest('.pgact');if(a){
 
 /* ---------- 弹出面板的通用开关 ---------- */
 const shw=id=>{$(id).hidden=false},hd=id=>{$(id).hidden=true};
-for(const id of ['zhsheet','gosheet','srsheet','parsheet']){$(id).addEventListener('click',e=>{if(e.target===$(id))hd(id)})}
-for(const[x,id]of[['zhx','zhsheet'],['gox','gosheet'],['srx','srsheet'],['parx','parsheet']])$(x).addEventListener('click',()=>hd(id));
+for(const id of ['gosheet','srsheet','parsheet']){$(id).addEventListener('click',e=>{if(e.target===$(id))hd(id)})}
+for(const[x,id]of[['gox','gosheet'],['srx','srsheet'],['parx','parsheet']])$(x).addEventListener('click',()=>hd(id));
 
-/* ---------- 简繁三个按钮收进一个 ---------- */
-$('zhb').addEventListener('click',()=>shw('zhsheet'));
-for(const id of ['s2t','t2s','vtrad'])$(id).addEventListener('click',()=>hd('zhsheet'),true);
+/* ---------- 简繁、横竖：各一个来回切换的按钮 ---------- */
+function zhLbl(){const t=isTrad(),v=$('vert').value==='v';$('zhlbl').textContent=t?'转成简体':'转成繁体';$('vlbl').textContent=v?'改成横排':'改成竖排'}
+$('zhtog').addEventListener('click',async()=>{if(!$('txt').value.trim()){msg('msg','先导入一本书稿。');return}const b=$('zhtog');b.disabled=true;await conv(!isTrad());b.disabled=false;zhLbl()});
+$('vtog').addEventListener('click',()=>{const v=$('vert').value!=='v';$('vert').value=v?'v':'h';$('vert').dispatchEvent(new Event('change'));zhLbl();
+  toast(v?'已改成竖排，书从右往左翻':'已改成横排')});
+zhLbl();
 
 /* ---------- 生成 PDF：先选用途 ---------- */
 function openGo(){if(!book){showTab('file');msg('msg','还没有书稿：先在这里导入。');return}const cur=$('prange').value.trim()?'sample':$('pdfprint').checked?'print':$('dpi').value==='phone'?'phone':'220';
@@ -2321,7 +2321,7 @@ function flashSaved(){const sv=$('saved');sv.innerHTML='<svg viewBox="0 0 24 24"
 
 /* ---------- 找功能 ---------- */
 const TABN={file:'文件',copy:'版权',text:'文字',page:'版面',out:'导出',menu:'菜单'};
-const SYN={'cf-isbn':'ISBN 书号 条形码',cvbar:'条形码 ISBN',pdfprint:'出血 裁切线 印刷',dpi:'清晰度 分辨率 dpi',font:'字体 宋体 黑体 楷体',flap:'勒口 作者简介 内容简介',idx:'索引 关键词',fnpos:'脚注 尾注 注释',cols:'双栏 分栏',colseg:'双栏 分栏 单栏',dropcap:'首字下沉',night:'夜间 暗 护眼',appear:'深色 浅色 外观 夜间模式 暗色',exbak:'备份 恢复 换设备',exdocx:'Word docx 导出',exepub:'电子书 epub kindle',prange:'样章 部分页',dual:'简繁 两版 繁体版',pfgo:'印前检查 印刷',cvgo:'封面 展开图 书脊',cvfile:'封面图 上传封面',bkfile:'封底 上传封底',cp:'版权页',copy:'版权页 CIP',cpauto:'版权页 自动',size:'开本 尺寸 纸张大小 A5 32开 16开',theme:'风格 主题 模板',orn:'分隔符 花饰',pnfmt:'页码 样式',hdrm:'页眉 内容',hdr:'页眉',pno:'页码',widow:'孤字 孤行',zhb:'简体 繁体 竖排 转换',toc:'目录',odd:'右页 奇数页',reset:'恢复默认',cvtpl:'文字封面 模板',paper:'纸张 书脊 厚度',cvcolor:'颜色 书脊 底色',cvts:'书名 大小',cvtc:'书名 颜色',exmd:'markdown md',extxt:'txt 纯文本',bkremind:'备份 提醒',insimg:'图片 插图 插入',tidy:'整理',vert:'竖排 横排 方向',dirseg:'竖排 横排 方向'};
+const SYN={'cf-isbn':'ISBN 书号 条形码',cvbar:'条形码 ISBN',pdfprint:'出血 裁切线 印刷',dpi:'清晰度 分辨率 dpi',font:'字体 宋体 黑体 楷体',flap:'勒口 作者简介 内容简介',idx:'索引 关键词',fnpos:'脚注 尾注 注释',cols:'双栏 分栏',colseg:'双栏 分栏 单栏',dropcap:'首字下沉',night:'夜间 暗 护眼',appear:'深色 浅色 外观 夜间模式 暗色',exbak:'备份 恢复 换设备',exdocx:'Word docx 导出',exepub:'电子书 epub kindle',prange:'样章 部分页',dual:'简繁 两版 繁体版',pfgo:'印前检查 印刷',cvgo:'封面 展开图 书脊',cvfile:'封面图 上传封面',bkfile:'封底 上传封底',cp:'版权页',copy:'版权页 CIP',cpauto:'版权页 自动',size:'开本 尺寸 纸张大小 A5 32开 16开',theme:'风格 主题 模板',orn:'分隔符 花饰',pnfmt:'页码 样式',hdrm:'页眉 内容',hdr:'页眉',pno:'页码',widow:'孤字 孤行',zhtog:'简体 繁体 简繁 转换',vtog:'竖排 横排 直排',toc:'目录',odd:'右页 奇数页',reset:'恢复默认',cvtpl:'文字封面 模板',paper:'纸张 书脊 厚度',cvcolor:'颜色 书脊 底色',cvts:'书名 大小',cvtc:'书名 颜色',exmd:'markdown md',extxt:'txt 纯文本',bkremind:'备份 提醒',insimg:'图片 插图 插入',tidy:'整理',vert:'竖排 横排 方向',dirseg:'竖排 横排 方向'};
 const EXTRA=[{name:'按页改',kw:'页码 改某一页 跳页',path:['文件','书稿'],act:()=>{showTab('file');edMode('page');goEl('file','edmode')}},{name:'查找替换',kw:'搜索 替换 查找',path:['文件','书稿'],act:()=>{showTab('file');edMode('find');goEl('file','edmode')}},
   {name:'检查书稿',kw:'错别字 标点 问题 检查',path:['文件','书稿'],act:()=>{showTab('file');edMode('check');goEl('file','edmode')}},{name:'翻书预览',kw:'预览 看书 翻页',path:['右下角圆按钮'],act:()=>openV()},
   {name:'生成 PDF',kw:'pdf 下载 导出',path:['右上角'],act:()=>openGo()},{name:'我的书架',kw:'书架 以前的书 历史 记录',path:['菜单'],act:()=>openSheet()},{name:'使用说明',kw:'帮助 教程 引导',path:['菜单'],act:()=>guide(0)}];
@@ -2441,7 +2441,7 @@ $('gnext').addEventListener('click',()=>guide(+$('guide').dataset.i+1));$('gskip
 try{if(!localStorage.getItem('bt-guided')&&!navigator.webdriver)setTimeout(()=>{if(!$('txt').value.trim())guide(0)},800)}catch(e){}
 /* 快捷键（电脑） */
 addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey,k=e.key.toLowerCase(),inField=/^(input|textarea|select)$/i.test((document.activeElement||{}).tagName||'');
-  if(e.key==='Escape'){$('pmenu').hidden=true;for(const id of ['menu','imsheet','guide','szsheet','zhsheet','gosheet','srsheet','parsheet'])if($(id)&&!$(id).hidden){$(id).hidden=true;document.body.classList.remove('lock')}$('bkban').hidden=true;return}
+  if(e.key==='Escape'){$('pmenu').hidden=true;for(const id of ['menu','imsheet','guide','szsheet','gosheet','srsheet','parsheet'])if($(id)&&!$(id).hidden){$(id).hidden=true;document.body.classList.remove('lock')}$('bkban').hidden=true;return}
   if(!mod)return;
   if(k==='z'&&!e.shiftKey&&!inField){e.preventDefault();$('undo').click()}
   else if(k==='p'){e.preventDefault();$('go').click()}
