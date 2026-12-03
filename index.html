@@ -312,15 +312,45 @@ html{background:var(--bg)}
 .vbar .seg{background:light-dark(#3a3632,#1b2531)!important;border-color:light-dark(#4d4843,#2d3b4c)!important}.vbar .seg button.on{background:light-dark(#5a544e,#2f4256)!important}
 .vbar input[type=range]{accent-color:var(--red)}.vbar{background:light-dark(#272523,#121921);border-color:light-dark(#3d3a36,#223040)}
 
+/* 顶栏：左边菜单、右边撤销和生成 PDF，分成两块玻璃，和右下角圆球同一种质感 */
+.bar1{display:flex;align-items:center;justify-content:space-between;gap:10px;background:none!important;border:0!important;box-shadow:none!important;padding:0 max(12px,env(safe-area-inset-left))!important}
+.bar1::before{display:none}
+.tpill{display:flex;align-items:center;gap:6px;border-radius:999px;padding:6px;min-height:52px}
+.tpill.tl{padding-right:14px}.tpill .brand{flex:none;gap:8px}
+.top .glass{border-color:transparent;background:linear-gradient(180deg,light-dark(rgba(255,255,255,.6),rgba(70,84,102,.46)),light-dark(rgba(255,255,255,.36),rgba(34,44,57,.4)));-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 6px light-dark(rgba(200,50,31,.08),rgba(0,0,0,.2)),0 4px 14px light-dark(rgba(120,60,40,.18),rgba(0,0,0,.4))}
+.top .glass::before{display:none}
+.tpill .b:not(.pri){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.tpill .menub{width:40px;height:40px;min-height:40px;border-radius:50%}
+.tpill .b.pri{min-height:40px;border-radius:999px}
+#undo{min-height:40px;border-radius:999px;padding:0 12px}
+@media(max-width:600px){.bar1{margin:8px 0 4px!important}}
+/* 预览：每页下面的操作和顶上的提示 */
+.pg figcaption{color:#c9c4bc;font-size:12.5px}
+.pg figcaption button{margin-left:6px;border-color:#857f77!important;color:#f1ede7!important}
+.pg figcaption button.pri{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
+.vhint{display:flex;gap:8px;align-items:center;padding:7px 14px;font-size:12.5px;color:#cfc9c1;background:light-dark(#2d2a27,#101720);border-bottom:1px solid light-dark(#3d3a36,#223040)}
+.vhint>span{flex:1;min-width:0;line-height:1.5}.vhint b{color:#fff;font-weight:600}.vhint .x{margin-left:auto;background:none;border:0;color:#aaa39a;font-size:18px;cursor:pointer;padding:0 4px}
+.vpos{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;color:var(--ink);max-width:calc(100% - 24px)}
+.vpos span{padding:0 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.vpos .b{min-height:36px;padding:0 12px;border-radius:999px}
+.vscroll{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+.vpos.glass{border-color:transparent;background:linear-gradient(180deg,light-dark(rgba(255,255,255,.72),rgba(70,84,102,.6)),light-dark(rgba(255,255,255,.5),rgba(34,44,57,.55)));-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);box-shadow:inset 0 1px 0 #fff8,0 4px 14px rgba(0,0,0,.35)}
+.vpos.glass::before{display:none}
+/* 按页改：这一页的插图 */
+.pgims{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.pgims button{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px;cursor:pointer;color:var(--mut);font:12px/1.3 inherit;font-family:inherit}
+.pgims img{width:76px;height:56px;object-fit:cover;border-radius:6px;display:block}
+.qinfo{display:flex;flex-direction:column;gap:4px;margin:4px 0 2px;font-size:14px}.qinfo b{font:700 16px "Noto Serif SC",serif}
+
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="bar1 glass">
-    <button class="b menub" id="menub" aria-label="菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div class="brand"><span class="seal">排</span><span class="n">图书自动排版</span></div>
-    <button class="b" id="undo" aria-label="撤销上一步" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>撤销</button>
-    <button class="b pri" id="go">生成 PDF</button>
+  <div class="bar1">
+    <div class="tpill tl glass"><button class="b menub" id="menub" aria-label="菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<div class="brand"><span class="seal">排</span><span class="n">图书自动排版</span></div></div>
+    <div class="tpill tr glass"><button class="b" id="undo" aria-label="撤销上一步" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>撤销</button>
+<button class="b pri" id="go">生成 PDF</button></div>
   </div>
 </header>
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
@@ -337,15 +367,21 @@ html{background:var(--bg)}
       <label class="drop" id="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg><strong id="dropt">拖入文件，或点这里选择</strong><small>PDF · Word · TXT · Markdown · EPUB · HTML · ODT · RTF</small><input id="file" type="file" multiple accept=".pdf,.docx,.doc,.txt,.md,.markdown,.epub,.html,.htm,.xhtml,.odt,.rtf,.btbook"></label>
       <div class="msg" id="msg" role="status"></div>
     </section>
+    <section class="card" id="qcard">
+      <h3>书名与版权页</h3>
+      <div class="qinfo" id="qinfo"></div>
+      <div class="row"><button class="b pri" id="qcp">添加版权页</button><button class="b" id="qtitle">改书名、作者</button><button class="b" id="qcv">封面</button></div>
+    </section>
     <section class="card">
       <h3>书稿</h3><p class="sub">直接改，书页跟着更新。</p>
       <div class="seg" id="edmode" role="tablist" aria-label="修改方式"><button data-m="all" class="on">全文</button><button data-m="page">按页改</button><button data-m="find">查找替换</button><button data-m="check">检查</button></div>
       <div id="edall">
       <textarea id="txt" spellcheck="false" aria-label="正文" style="margin-top:12px"></textarea></div>
       <div id="edpage" hidden>
-        <label class="f" for="pgno">跳到第几页</label>
+        <label class="f" for="pgno">跳到第几页（改文字、改插图）</label>
         <div class="pgnav"><button class="b" id="pgprev" aria-label="上一页">‹</button><span class="pgin">第<input id="pgno" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocomplete="off" aria-label="页码">页<small id="pgall"></small></span><button class="b" id="pgnext" aria-label="下一页">›</button></div>
         <p class="sub" id="pghint" style="margin-top:8px"></p>
+        <div class="pgims" id="pgims" hidden></div>
         <textarea id="pgtxt" spellcheck="false" aria-label="这一页的文字"></textarea>
         <div class="row"><button class="b" id="pgview">翻到这一页看看</button><button class="b" id="insimg2">在光标处插入图片</button></div>
       </div>
@@ -383,13 +419,7 @@ html{background:var(--bg)}
         <div><label class="f" for="author">作者</label><input id="author" type="text" value="佚名"></div>
       </div>
       <label class="f" for="sub">副标题</label><input id="sub" type="text" placeholder="可不填">
-      <label class="f">封面图</label>
-      <div class="row" style="margin-top:0;align-items:center">
-        <label class="b" style="cursor:pointer">上传封面图<input id="cvfile" type="file" accept="image/*" hidden></label>
-        <label class="b" style="cursor:pointer">上传封底图<input id="bkfile" type="file" accept="image/*" hidden></label>
-        <span id="bkbox" hidden style="display:inline-flex;align-items:center;gap:10px"><img id="bkimg" alt="封底预览" style="height:64px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25)"><button class="b" id="bkdel">移除封底</button></span>
-        <span id="cvbox" hidden style="display:inline-flex;align-items:center;gap:10px"><img id="cvimg" alt="封面预览" style="height:64px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25)"><button class="b" id="cvdel">移除</button></span>
-      </div>
+      <p class="sub" style="margin-top:10px">封面图、封面展开图在“版面”最下面的“封面与印刷”里。<button class="linkb" id="gocv">去设置封面 ›</button></p>
       <div class="acc-list" style="margin-top:8px">
       <details class="acc"><summary><b>丛书名、出版社</b><span>可不填</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <div class="two">
@@ -509,34 +539,17 @@ html{background:var(--bg)}
       </div></details>
       </div>
     </section>
-  </div>
-
-  <div id="p-out" hidden>
-    <section class="card">
-      <h3>生成 PDF</h3><p class="sub">和预览完全一致，文字可以搜索、复制。送印刷厂时打开“印刷用”。</p>
-      <label class="f" for="dpi">清晰度</label>
-      <select id="dpi"><option value="phone">手机阅读版 · 文件最小</option><option value="150">150 dpi · 电脑阅读</option><option value="220" selected>220 dpi · 通用</option><option value="300">300 dpi · 送印刷</option></select>
-      <div class="sw"><label>文字可以选中、搜索<input id="pdftxt" type="checkbox" checked></label><label>印刷用：3 毫米出血和裁切线<input id="pdfprint" type="checkbox"></label></div>
-      <div class="row"><button class="b pri" id="go2">生成 PDF</button><button class="b" id="save" hidden>下载 PDF</button><button class="b" id="share" hidden>分享</button></div>
-      <div class="acc-list" style="margin-top:6px">
-      <details class="acc"><summary><b>样章、简繁两版</b><span>只导出部分页 · 一次两版</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
-        <label class="f" for="prange">只导出这些正文页（样章用，不填就是整本）</label><input id="prange" type="text" inputmode="numeric" placeholder="例如 1-30 或 1-12,40-48" autocomplete="off">
-        <p class="sub" style="margin-top:6px">封面、扉页、版权页、目录会自动带上。</p>
-        <div class="row"><button class="b" id="dual">简繁两版一起生成</button></div>
-      </div></details>
+    <section class="card" id="cvcard">
+      <h3>封面与印刷</h3><p class="sub">封面图、书名、勒口、条形码和书脊都在这里；生成的展开图直接交给印刷厂。</p>
+      <label class="f">封面图、封底图</label>
+      <div class="row" style="margin-top:0;align-items:center">
+        <label class="b" style="cursor:pointer">上传封面图<input id="cvfile" type="file" accept="image/*" hidden></label>
+        <label class="b" style="cursor:pointer">上传封底图<input id="bkfile" type="file" accept="image/*" hidden></label>
+        <span id="bkbox" hidden style="display:inline-flex;align-items:center;gap:10px"><img id="bkimg" alt="封底预览" style="height:64px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25)"><button class="b" id="bkdel">移除封底</button></span>
+        <span id="cvbox" hidden style="display:inline-flex;align-items:center;gap:10px"><img id="cvimg" alt="封面预览" style="height:64px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25)"><button class="b" id="cvdel">移除</button></span>
       </div>
-      <div class="prog" id="prog"><i></i></div>
-      <div class="msg" id="msg2" role="status"></div>
-    </section>
-    <section class="card">
-      <h3>更多导出</h3>
-      <div class="acc-list">
-      <details class="acc"><summary><b>电子书、Word</b><span>EPUB · Word</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
-        <p class="sub">电子书（EPUB）可以放进 Apple 图书、Kindle 等阅读器，竖排的书导出后也是竖排。Word 版带章节标题、插图和脚注，方便交给编辑改。</p>
-      <div class="row"><button class="b pri" id="exepub">电子书（.epub）</button><button class="b" id="exdocx">Word（.docx）</button></div>
-      <div class="msg" id="msg3" role="status"></div>
-      </div></details>
-      <details class="acc"><summary><b>封面展开图</b><span>给印刷厂</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+      <div class="acc-list" style="margin-top:8px">
+      <details class="acc"><summary><b>封面展开图（给印刷厂）</b><span>书名位置 · 勒口 · 条形码</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <p class="sub">封底、书脊、封面连成一张，四周 3 毫米出血，带裁切线和书脊折线。书脊宽度按页数和纸张算。</p>
       <div class="two">
         <div><label class="f" for="paper">内文纸张</label><select id="paper"><option value="0.085">70 克胶版纸</option><option value="0.1" selected>80 克胶版纸</option><option value="0.13">80 克轻型纸</option><option value="0.12">100 克胶版纸</option><option value="0.11">105 克铜版纸</option></select></div>
@@ -559,8 +572,48 @@ html{background:var(--bg)}
       <canvas id="cvprev" hidden></canvas>
       </div></details>
       </div>
+      <p class="sub" style="margin-top:10px">印内文用的 PDF：在“导出”里打开“印刷用”，清晰度选 300 dpi。送印前可以在“导出”里做一次印前检查。</p>
     </section>
-    <p class="ver">版本 2026.12.03 · 27</p>
+  </div>
+
+  <div id="p-out" hidden>
+    <section class="card">
+      <h3>生成 PDF</h3><p class="sub">和预览完全一致，文字可以搜索、复制。送印刷厂时打开“印刷用”。</p>
+      <label class="f" for="dpi">清晰度</label>
+      <select id="dpi"><option value="phone">手机阅读版 · 文件最小</option><option value="150">150 dpi · 电脑阅读</option><option value="220" selected>220 dpi · 通用</option><option value="300">300 dpi · 送印刷</option></select>
+      <div class="sw"><label>文字可以选中、搜索<input id="pdftxt" type="checkbox" checked></label><label>印刷用：3 毫米出血和裁切线<input id="pdfprint" type="checkbox"></label></div>
+      <div class="row"><button class="b pri" id="go2">生成 PDF</button><button class="b" id="save" hidden>下载 PDF</button><button class="b" id="share" hidden>分享</button></div>
+      <div class="acc-list" style="margin-top:6px">
+      <details class="acc"><summary><b>样章、简繁两版</b><span>只导出部分页 · 一次两版</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <label class="f" for="prange">只导出这些正文页（样章用，不填就是整本）</label><input id="prange" type="text" inputmode="numeric" placeholder="例如 1-30 或 1-12,40-48" autocomplete="off">
+        <p class="sub" style="margin-top:6px">封面、扉页、版权页、目录会自动带上。</p>
+        <div class="row"><button class="b" id="dual">简繁两版一起生成</button></div>
+      </div></details>
+      </div>
+      <div class="prog" id="prog"><i></i></div>
+      <div class="msg" id="msg2" role="status"></div>
+    </section>
+    <section class="card">
+      <h3>检查与统计</h3><p class="sub">送印刷前看一眼；每章写了多少字、排了几页。</p>
+      <div class="acc-list">
+  <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
+  <details class="acc" open><summary><b>印前检查</b><span>送印刷前看一眼</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div class="row" style="margin-top:0"><button class="b pri" id="pfgo">开始检查</button></div><ul class="pfl" id="pflist"></ul></div></details>
+      </div>
+    </section>
+    <section class="card">
+      <h3>更多导出</h3>
+      <div class="acc-list">
+      <details class="acc"><summary><b>电子书、Word</b><span>EPUB · Word</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <p class="sub">电子书（EPUB）可以放进 Apple 图书、Kindle 等阅读器，竖排的书导出后也是竖排。Word 版带章节标题、插图和脚注，方便交给编辑改。</p>
+      <div class="row"><button class="b pri" id="exepub">电子书（.epub）</button><button class="b" id="exdocx">Word（.docx）</button></div>
+      <div class="msg" id="msg3" role="status"></div>
+      </div></details>
+  <details class="acc"><summary><b>导出文字稿</b><span>Markdown · TXT，给别人改稿用</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+    <div class="row" style="margin-top:0"><button class="b" id="exmd">Markdown（.md）</button><button class="b" id="extxt">纯文本（.txt）</button></div><div class="msg" id="msg6" role="status"></div>
+  </div></details>
+      </div>
+    </section>
+    <p class="ver">版本 2026.12.03 · 28</p>
   </div>
 </main>
 
@@ -601,15 +654,10 @@ html{background:var(--bg)}
     <button class="mi" id="m-guide"><b>使用说明</b><span>三十秒看懂怎么用</span></button>
   </div>
   <div class="acc-list">
-  <details class="acc"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
-  <details class="acc"><summary><b>印前检查</b><span>送印刷前看一眼</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div class="row" style="margin-top:0"><button class="b pri" id="pfgo">开始检查</button></div><ul class="pfl" id="pflist"></ul></div></details>
   <details class="acc"><summary><b>备份与恢复</b><span>换设备接着改</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
     <p class="sub">把书稿、插图、封面、版式、版权页打包成一个 .btbook 文件；在任何设备上把它拖进“导入文件”就能原样恢复。</p>
     <div class="row"><button class="b pri" id="exbak">下载备份文件</button><button class="b" id="m-restore">从备份恢复</button></div>
     <div class="msg" id="msg5" role="status"></div>
-  </div></details>
-  <details class="acc"><summary><b>导出文字稿</b><span>Markdown · TXT</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
-    <div class="row" style="margin-top:0"><button class="b" id="exmd">Markdown（.md）</button><button class="b" id="extxt">纯文本（.txt）</button></div><div class="msg" id="msg6" role="status"></div>
   </div></details>
   <details class="acc"><summary><b>设置</b><span>外观、夜间翻书、提醒</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
     <label class="f">外观</label><div class="seg" id="appear"><button data-v="auto">跟随系统</button><button data-v="light">浅色</button><button data-v="dark">深色</button></div>
@@ -626,8 +674,8 @@ html{background:var(--bg)}
 <div class="guide" id="guide" hidden role="dialog" aria-modal="true" aria-label="使用说明"><div class="gbox glass">
   <div class="gstep" data-i="0"><b>1　导入书稿</b><p>把 Word、PDF、TXT 等文件拖进“文件”里的导入框，书名、作者、目录、版权页会自动识别。</p></div>
   <div class="gstep" data-i="1" hidden><b>2　调整版式</b><p>底栏的“文字”“版面”里换风格、字号、页边距；“版权”里改书名、作者、版权页。顶上的“撤销”随时退回一步。</p></div>
-  <div class="gstep" data-i="2" hidden><b>3　翻书看效果</b><p>点右下角的圆按钮翻书；看到哪页要改，点页码旁边的“改这页”；点插图可以改大小。</p></div>
-  <div class="gstep" data-i="3" hidden><b>4　生成 PDF</b><p>点右上角“生成 PDF”，好了会变成“下载 PDF”。电子书、封面展开图在“导出”里；书架、备份、设置在左上角的菜单里。</p></div>
+  <div class="gstep" data-i="2" hidden><b>3　翻书看效果</b><p>点右下角的圆按钮翻书；每页下面有“改这页”“加图”，点插图可以改大小，版权页下面有“改版权页”。</p></div>
+  <div class="gstep" data-i="3" hidden><b>4　生成 PDF</b><p>点右上角“生成 PDF”，好了会变成“下载 PDF”。封面在“版面”里；印前检查、Word、电子书在“导出”里；书架、备份、设置在左上角的菜单里。</p></div>
   <div class="row" style="justify-content:space-between"><span id="gdots"></span><span><button class="b" id="gskip">跳过</button><button class="b pri" id="gnext">下一步</button></span></div>
 </div></div>
 <div class="art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -642,7 +690,9 @@ html{background:var(--bg)}
     <div class="seg" id="mode"><button data-m="2" class="on">对开</button><button data-m="1">单页</button></div>
     <input id="zoom" type="range" min="140" max="560" step="10" value="260" aria-label="缩放" class="hide-s">
   </div>
+  <div class="vhint" id="vhint"><span><b>点插图</b>改大小 · 每页下面：<b>改这页</b>改文字、<b>加图</b>在这页后面插入图片</span><button class="x" id="vhintx" aria-label="不再显示">×</button></div>
   <div class="vscroll" id="vscroll"><div class="pages" id="desk"></div></div>
+  <div class="vpos glass" id="vpos"><button class="b" id="vprev" aria-label="上一页">‹</button><span id="vposn">—</span><button class="b" id="vnext" aria-label="下一页">›</button></div>
 </div>
 <input id="spread" type="checkbox" checked hidden>
 
@@ -1186,11 +1236,24 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const f=e.target;io.unobserve(f);const p=book&&book.pages[+f.dataset.i];if(p)drawPage(f.firstChild,p,f.clientWidth/book.PW*(devicePixelRatio||1))}},{root:$('vscroll'),rootMargin:'800px 0px'});
 function label(i){if(book.pages[i].kind==='copy')return'版权页';if(i>=book.front)return String(i-book.front+1);const k=book.pages[i].kind;return k==='title'?'扉页':k==='toc'?'目录':k==='cover'?'封面':k==='copy'?'版权页':k==='back'?'封底':''}
 const isOpen=()=>!$('viewer').hidden;
-function preview(){if(!book||!isOpen())return;const d=$('desk'),sp=$('spread').checked,avail=$('vscroll').clientWidth-28,w=Math.max(100,Math.min(+$('zoom').value,Math.floor(sp?avail/2:avail)));
+function preview(){if(!book||!isOpen())return;const keep=VKEEP!=null?VKEEP:(d0=>d0.children.length?vCur():null)($('desk'));VKEEP=null;const d=$('desk'),sp=$('spread').checked,avail=$('vscroll').clientWidth-28,w=Math.max(100,Math.min(+$('zoom').value,Math.floor(sp?avail/2:avail)));
   d.classList.toggle('one',!sp);d.classList.toggle('rtl',!!book.vert);d.style.setProperty('--pw',w+'px');io.disconnect();
-  d.innerHTML=book.pages.map((p,i)=>`<figure class="pg ${i%2?'v':'r'}" data-i="${i}" style="height:${(w*book.PH/book.PW).toFixed(1)}px"><canvas></canvas><figcaption>${label(i)}${/^(body|open)$/.test(p.kind)&&p.ln!=null?`<button class="pged" data-i="${i}">改这页</button>`:''}</figcaption></figure>`).join('');
+  d.innerHTML=book.pages.map((p,i)=>`<figure class="pg ${i%2?'v':'r'}" data-i="${i}" style="height:${(w*book.PH/book.PW).toFixed(1)}px"><canvas></canvas><figcaption>${label(i)}${capBtns(p,i)}</figcaption></figure>`).join('');
   d.querySelectorAll('.pg').forEach(f=>io.observe(f));
-  for(const b of $('mode').children)b.classList.toggle('on',(b.dataset.m==='2')===sp)}
+  for(const b of $('mode').children)b.classList.toggle('on',(b.dataset.m==='2')===sp);
+  if(keep!=null){const f=d.querySelector(`[data-i="${Math.min(keep,book.pages.length-1)}"]`);if(f)f.scrollIntoView({block:'start'})}vPos()}
+let VKEEP=null;
+/* 现在看到的是哪一页 */
+function vCur(){const sc=$('vscroll'),r=sc.getBoundingClientRect(),y=r.top+Math.min(140,r.height*.3);let best=0,bd=1e9;for(const f of $('desk').children){const b=f.getBoundingClientRect();const dd=b.bottom<y?y-b.bottom:b.top>y?b.top-y:0;if(dd<bd){bd=dd;best=+f.dataset.i}if(b.top>y+r.height)break}return best}
+function vPos(){if(!book||!isOpen())return;const i=vCur(),n=book.pages.length;let ch='';if(i>=book.front)for(const e of book.toc)if(e.lv<2&&book.front+e.p-1<=i)ch=e.s;
+  $('vposn').textContent=(i>=book.front?`第 ${i-book.front+1} / ${book.body} 页`:label(i)||'书前')+(ch?' · '+ch:'')}
+{let t=0;$('vscroll').addEventListener('scroll',()=>{if(t)return;t=setTimeout(()=>{t=0;vPos()},120)},{passive:true})}
+for(const[id,d]of[['vprev',-1],['vnext',1]])$(id).addEventListener('click',()=>{const sp=$('spread').checked,i=vCur()+d*(sp?2:1),f=$('desk').querySelector(`[data-i="${Math.max(0,Math.min(book.pages.length-1,i))}"]`);if(f)f.scrollIntoView({block:'start',behavior:'smooth'})});
+try{if(localStorage.getItem('bt-vhint')==='0')$('vhint').hidden=true}catch(e){}
+$('vhintx').addEventListener('click',()=>{$('vhint').hidden=true;try{localStorage.setItem('bt-vhint','0')}catch(e){}});
+function capBtns(p,i){if(/^(body|open)$/.test(p.kind)&&p.ln!=null)return`<button class="pged" data-i="${i}">改这页</button><button class="pgadd" data-i="${i}">加图</button>`;
+  if(p.kind==='copy')return`<button class="pgact pri" data-a="copy">改版权页</button>`;if(p.kind==='title')return`<button class="pgact" data-a="title">改书名</button>`;
+  if(p.kind==='cover'||p.kind==='back')return`<button class="pgact" data-a="cover">换封面</button>`;if(p.kind==='toc')return`<button class="pgact" data-a="toc">目录设置</button>`;return''}
 function fillJump(){const opts=[['0','从头开始']];{const ti=book.pages.findIndex(p=>p.kind==='toc');if(ti>-1)opts.push([String(ti),'目录'])}for(const e of book.toc)if(e.lv<2)opts.push([String(book.front+e.p-1),(e.lv===1&&book.toc.some(x=>x.lv===0)?'　':'')+e.s]);
   $('jump').innerHTML=opts.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('')}
 function empty(){try{steps()}catch(e){}dropMini(false);const c=$('tcv'),W=112*(devicePixelRatio||1)*1.2,H=W*S.h/S.w;c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
@@ -1792,7 +1855,7 @@ async function makeSpread(){if(!book){msg('msg4','先导入一本书稿。');ret
     CVPDF=new Blob(parts,{type:'application/pdf'});
     cvPreview();
     $('cvsave').hidden=$('cvjpg').hidden=false;
-    msg('msg4',`已生成：书脊 ${spineMM()} 毫米，300 dpi。`+(r.thin?'书脊不到 4 毫米，太窄，没有印字。':'')+(COVER?'':'没有上传封面图，先用书名、作者排了一个文字封面；在“版权”里上传封面图后再生成一次即可。'))}
+    msg('msg4',`已生成：书脊 ${spineMM()} 毫米，300 dpi。`+(r.thin?'书脊不到 4 毫米，太窄，没有印字。':'')+(COVER?'':'没有上传封面图，先用书名、作者排了一个文字封面；在上面上传封面图后再生成一次即可。'))}
   catch(e){msg('msg4','生成失败：这台设备内存不够，请在电脑上再试。')}
   $('cvgo').disabled=false}
 $('cvgo').addEventListener('click',makeSpread);
@@ -1991,13 +2054,20 @@ const bodyPages=()=>book?book.pages.map((p,i)=>[p,i]).filter(([p])=>/^(body|open
 /* 输入的页码就是书上印的页码；遇到空白页就往后找最近一页有字的 */
 function pgIndex(n){const L=bodyPages();if(!L.length)return -1;const want=book.front+n-1;return L.find(i=>i>=want)??L[L.length-1]}
 function fillPages(){$('pgall').textContent=book?`共 ${book.body} 页`:'';if(PGE.i>=0&&document.activeElement!==$('pgno'))$('pgno').value=PGE.i-book.front+1}
+/* 这一页的文字在原稿里到哪一行为止 */
+function pgEnd(i){const p=book.pages[i],raw=$('txt').value.replace(/\r/g,'').split('\n');let end=raw.length;for(let k=i+1;k<book.pages.length;k++){const q=book.pages[k];if(q.ln!=null&&q.ln>p.ln){end=q.ln;break}}
+  while(end>p.ln+1&&!raw[end-1].trim())end--;return end}
 function pgLoad(i){if(!book||i<0)return;const p=book.pages[i];if(!p||p.ln==null)return;const raw=$('txt').value.replace(/\r/g,'').split('\n');
-  let end=raw.length;for(let k=i+1;k<book.pages.length;k++){const q=book.pages[k];if(q.ln!=null&&q.ln>p.ln){end=q.ln;break}}
-  while(end>p.ln+1&&!raw[end-1].trim())end--;
+  const end=pgEnd(i);
   PGE.i=i;PGE.n=i-book.front+1;PGE.start=p.ln;PGE.len=end-p.ln;$('pgno').value=i-book.front+1;
   $('pgtxt').value=raw.slice(PGE.start,end).join('\n');$('pgtxt').scrollTop=0;
   const np=$('pgtxt').value.split('\n').filter(x=>x.trim()).length;
+  pgIms();
   $('pghint').textContent=`第 ${i-book.front+1} 页对应原稿里的 ${np} 段。`+(p.cont?'这一页开头的那段是从上一页接过来的，所以从段首开始显示。':'')+'改完书页马上更新，全文也会跟着改。'}
+/* 按页改：列出这一页的插图，点一下就能改大小、单独一页、删掉 */
+function pgIms(){const box=$('pgims'),ids=[...new Set([...$('pgtxt').value.matchAll(/\(img:([\w-]+)\)/g)].map(m=>m[1]))].filter(id=>IMGS[id]);
+  box.hidden=!ids.length;box.innerHTML=ids.map((id,k)=>`<button data-id="${id}" aria-label="改第 ${k+1} 张插图"><img src="${IMGS[id].src}" alt="">改这张图</button>`).join('')}
+$('pgims').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;IMSEL={id:b.dataset.id,page:PGE.i};$('imsheet').hidden=false});
 function edMode(m){PGE.on=m==='page';for(const b of $('edmode').children)b.classList.toggle('on',b.dataset.m===m);$('edall').hidden=m!=='all';$('edpage').hidden=m!=='page';$('edfind').hidden=m!=='find';$('edcheck').hidden=m!=='check';
   if(m==='find'){setTimeout(()=>$('fq').focus(),50);findRun()}
   if(PGE.on){if(!book){$('pghint').textContent='先导入一本书稿，或者在“全文”里粘贴文字。';$('pgtxt').value='';$('pgall').textContent='';return}fillPages();if(PGE.i<0)pgLoad(pgIndex(PGE.n||1))}}
@@ -2146,18 +2216,32 @@ $('imgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('imdel').addEventListener('click',()=>{if(!IMSEL)return;const t=$('txt');t.value=t.value.replace(new RegExp('\\n?'+imRe(IMSEL.id).source),'');t.dispatchEvent(new Event('input'));$('imsheet').hidden=true;toast('已删掉，点“撤销”可以找回')});
 $('imedit').addEventListener('click',()=>{if(!IMSEL)return;$('imsheet').hidden=true;closeV();showTab('file');edMode('page');pgLoad(IMSEL.page)});
 /* 插入图片：大图先缩到 2000 像素以内 */
-let pickTo=null;
-for(const id of ['insimg','insimg2'])$(id).addEventListener('click',()=>{pickTo=PGE.on?$('pgtxt'):$('txt');$('imgpick').click()});
+let pickTo=null,PICKLINE=null;
+for(const id of ['insimg','insimg2'])$(id).addEventListener('click',()=>{PICKLINE=null;pickTo=PGE.on?$('pgtxt'):$('txt');$('imgpick').click()});
 $('imgpick').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   const src=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
   const el=new Image();await new Promise(r=>{el.onload=el.onerror=r;el.src=src});let out=src;
   if(el.naturalWidth>2000||el.naturalHeight>2000){const k=2000/Math.max(el.naturalWidth,el.naturalHeight),c=document.createElement('canvas');c.width=Math.round(el.naturalWidth*k);c.height=Math.round(el.naturalHeight*k);c.getContext('2d').drawImage(el,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',.88)}
   const id='u'+Date.now().toString(36),im=new Image();IMGS[id]={src:out,el:im};await new Promise(r=>{im.onload=im.onerror=r;im.src=out});
+  if(PICKLINE!=null){const t=$('txt'),raw=t.value.replace(/\r/g,'').split('\n'),at=PICKLINE;PICKLINE=null;raw.splice(at,0,`![图](img:${id})`);t.value=raw.join('\n');t.dispatchEvent(new Event('input'));toast('图片已插入这一页后面，点图可以改大小');return}
   const ta=pickTo||$('txt'),p=ta.selectionStart??ta.value.length,v=ta.value,ins=(p&&v[p-1]!=='\n'?'\n':'')+`![图](img:${id})`+(v[p]&&v[p]!=='\n'?'\n':'\n');
   ta.value=v.slice(0,p)+ins+v.slice(p);ta.dispatchEvent(new Event('input'));toast('图片已插入')});
 
+/* ---------- 第一页的“书名与版权页”，以及各处跳转 ---------- */
+const goEl=(tab,id,focus)=>{showTab(tab);setTimeout(()=>{const el=$(id);if(!el)return;const r=el.getBoundingClientRect();scrollTo({top:scrollY+r.top-90,behavior:'smooth'});if(focus)el.focus({preventScroll:true})},60)};
+$('qcp').addEventListener('click',()=>{const n=$('copy').value.split('\n').filter(x=>x.trim()).length;
+  if(!$('cp').checked||!n){if(!$('cp').checked){$('cp').checked=true;$('cp').dispatchEvent(new Event('change',{bubbles:true}))}if(!n)$('cpauto').click();toast('版权页已加上，可以接着改')}
+  goEl('copy','copy')});
+$('qtitle').addEventListener('click',()=>goEl('copy','title',true));
+for(const id of ['qcv','gocv'])$(id).addEventListener('click',()=>goEl('page','cvcard'));
+$('acc-chstat').addEventListener('toggle',()=>{if($('acc-chstat').open)chStats()});
+/* 预览里每页下面的按钮 */
+$('desk').addEventListener('click',e=>{const a=e.target.closest('.pgact');if(a){closeV();const k=a.dataset.a;
+    if(k==='copy')goEl('copy','copy');else if(k==='title')goEl('copy','title',true);else if(k==='cover')goEl('page','cvcard');else{showTab('page');const d=$('acc-parts');if(d&&!d.open)d.querySelector('summary').click();goEl('page','acc-parts')}return}
+  const g=e.target.closest('.pgadd');if(!g)return;const i=+g.dataset.i;PICKLINE=pgEnd(i);VKEEP=i;$('imgpick').click()});
+
 /* ---------- 左上角菜单 ---------- */
-const openMenu=()=>{$('menu').hidden=false;document.body.classList.add('lock');$('mver').textContent=(document.querySelector('.ver')||{}).textContent||'';chStats()};
+const openMenu=()=>{$('menu').hidden=false;document.body.classList.add('lock');$('mver').textContent=(document.querySelector('.ver')||{}).textContent||''};
 const closeMenu=()=>{$('menu').hidden=true;document.body.classList.remove('lock')};
 $('menub').addEventListener('click',openMenu);$('menux').addEventListener('click',closeMenu);$('menu').addEventListener('click',e=>{if(e.target===$('menu'))closeMenu()});
 $('m-shelf').addEventListener('click',()=>{closeMenu();openSheet()});
@@ -2302,7 +2386,9 @@ function cpInfo(){const P0=cpParse($('copy').value),A=cpAuto();
   else if(!n)t='版权页还是空的。点“自动补全”按书名、作者、开本和字数生成常用的几行，或者直接在下面的全文框里写。';
   else{const src=CPSRC==='front'?'从稿件开头识别到了版权信息，':CPSRC==='end'?'从稿件末尾识别到了版权信息，':'';
     const where=S0.cpp==='end'?'排在全书最后一页':S0.tp?'排在扉页背面':'扉页关掉了，排在书的最前面';t=`${src}共 ${n} 行，${where}。`}
-  $('cpwhere').textContent=t;$('cpgo').hidden=ci<0}
+  $('cpwhere').textContent=t;$('cpgo').hidden=ci<0;
+  const has=S0.cp&&n>0;$('qcp').textContent=has?'改版权页':'添加版权页';$('qcp').classList.toggle('pri',!has);
+  $('qinfo').innerHTML=`<b>《${esc(S0.title||'未命名')}》</b><span class="sub" style="margin:0">${esc([S0.sub,S0.author].filter(Boolean).join(' · ')||'还没填作者')}</span><span class="sub" style="margin:0">版权页：${has?`有，${n} 行，${S0.cpp==='end'?'在全书最后一页':'在扉页背面'}`:'还没有，点下面一键加上'}${COVER?' · 封面：已上传':' · 封面：没有图，用文字封面'}</span>`}
 for(const k of CPIN)$(cfid(k)).addEventListener('input',e=>cpSet(k,e.target.value));
 $('copy').addEventListener('input',()=>cpInfo());
 $('cpp').addEventListener('change',()=>cpInfo());
