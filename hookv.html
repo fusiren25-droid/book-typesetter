@@ -392,7 +392,8 @@ html{background:var(--bg)}
 
 /* 分段按钮（风格、单栏双栏、横竖排、外观、书稿修改方式、对开单页……）：选中的那块是一颗会滑动的玻璃，和底栏一样 */
 .seg.lg{position:relative;background:light-dark(rgba(150,105,80,.1),rgba(0,0,0,.2));border-color:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));box-shadow:inset 0 1px 3px light-dark(rgba(120,60,40,.1),rgba(0,0,0,.35));touch-action:pan-y;-webkit-user-select:none;user-select:none;border-radius:999px;padding:4px;gap:2px}
-.seg.lg button{position:relative;z-index:1;border-radius:999px;transition:color .2s}
+.seg.lg button{position:relative;z-index:1;border-radius:999px;transition:color .2s;min-height:48px}
+.vbar .seg.lg button{min-height:40px}
 .seg.lg button.on{background:none!important;box-shadow:none!important;color:var(--ink);font-weight:600}
 .seg.lg button.hov{color:var(--red)}
 .slens{position:absolute;left:0;top:0;z-index:0;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .2s,width .3s cubic-bezier(.3,1.3,.5,1);will-change:transform;transform-origin:center;
@@ -409,6 +410,55 @@ html{background:var(--bg)}
 /* 提示条（“已撤销”等）：和顶栏同一种透明玻璃 */
 .toast.glass{border-color:transparent;background:linear-gradient(180deg,light-dark(rgba(255,255,255,.46),rgba(70,84,102,.34)),light-dark(rgba(255,255,255,.22),rgba(34,44,57,.28)));-webkit-backdrop-filter:blur(12px) saturate(175%);backdrop-filter:blur(12px) saturate(175%);box-shadow:inset 0 1px 0 #fff8,0 4px 14px light-dark(rgba(120,60,40,.2),rgba(0,0,0,.4))}
 .toast.glass::before{display:none}
+
+/* 选中块：停着是扁平的浅色胶囊；按住、滑动时变成透明的液态玻璃（亮边、彩色折射边、微微鼓起），停下后慢慢变回扁平 */
+.lens,.slens{background:light-dark(rgba(90,55,40,.11),rgba(255,255,255,.13))!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none;backdrop-filter:none;transition:width .3s cubic-bezier(.3,1.3,.5,1),opacity .2s,background .45s ease,box-shadow .45s ease!important}
+.lens.live,.slens.live{background:linear-gradient(180deg,light-dark(rgba(255,255,255,.34),rgba(255,255,255,.1)),light-dark(rgba(255,255,255,.12),rgba(255,255,255,.03)))!important;
+  -webkit-backdrop-filter:blur(1.5px) saturate(190%) brightness(1.1);backdrop-filter:blur(1.5px) saturate(190%) brightness(1.1);
+  box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.8),inset 0 2px 2px rgba(255,255,255,.95),inset 4px 0 5px -2px rgba(255,70,150,.42),inset -4px 0 5px -2px rgba(40,195,255,.48),inset 0 -4px 6px -2px rgba(255,214,70,.32),0 8px 22px light-dark(rgba(80,40,20,.22),rgba(0,0,0,.5))!important;
+  transition:width .3s cubic-bezier(.3,1.3,.5,1),opacity .2s,background .12s ease,box-shadow .12s ease!important}
+.vbar .slens{background:rgba(255,255,255,.16)!important}
+.tabs button svg,.seg.lg button{transition:transform .3s cubic-bezier(.3,1.5,.5,1),color .2s}
+.tabs.glive button[aria-selected=true] svg,.tabs.glive button.hov svg{transform:scale(1.16)}
+.seg.glive button.on,.seg.glive button.hov{transform:scale(1.07)}
+@media(prefers-reduced-motion:reduce){.lens.live,.slens.live{background:light-dark(rgba(90,55,40,.11),rgba(255,255,255,.13))!important;box-shadow:none!important;backdrop-filter:none}}
+
+/* ---------- 玻璃（v41）：停着扁平；动起来是透明玻璃，里面的字放大，只有字经过边缘才有彩边 ---------- */
+.lens.live,.slens.live{z-index:2;background:light-dark(rgba(255,255,255,.4),rgba(58,70,86,.46))!important;
+  -webkit-backdrop-filter:blur(7px) saturate(185%) brightness(1.06);backdrop-filter:blur(7px) saturate(185%) brightness(1.06);
+  box-shadow:0 0 0 .6px light-dark(rgba(90,60,40,.18),rgba(0,0,0,.4)),inset 0 0 0 1px light-dark(rgba(255,255,255,.95),rgba(255,255,255,.5)),inset 0 1.5px 1.5px rgba(255,255,255,.9),inset 0 -2px 4px light-dark(rgba(255,255,255,.6),rgba(255,255,255,.12)),0 8px 22px light-dark(rgba(80,40,20,.2),rgba(0,0,0,.5))!important}
+.gview{position:absolute;inset:0;border-radius:inherit;overflow:hidden;opacity:0;pointer-events:none}
+.lens:not(.gon) .gview,.slens:not(.gon) .gview{display:none}
+.gw{position:absolute;inset:0}.gw>div{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.gl-base{-webkit-mask-image:radial-gradient(closest-side,#000 72%,rgba(0,0,0,.6) 100%);mask-image:radial-gradient(closest-side,#000 72%,rgba(0,0,0,.6) 100%)}
+.gview button{background:none!important;box-shadow:none!important;border:0!important;pointer-events:none}
+.gl-ch{filter:drop-shadow(1.5px 0 0 rgba(255,30,110,.7)) drop-shadow(-1.5px 0 0 rgba(0,170,255,.7)) drop-shadow(0 1px 0 rgba(255,200,0,.4));opacity:.85}
+.gl-ch{-webkit-mask-image:radial-gradient(closest-side,transparent 55%,#000 92%);mask-image:radial-gradient(closest-side,transparent 55%,#000 92%)}
+.tabs.glive button[aria-selected=true] svg,.tabs.glive button.hov svg{transform:none}
+.seg.glive button.on,.seg.glive button.hov{transform:none}
+/* ---------- 整体动画更顺 ---------- */
+[id^="p-"]:not([hidden]){animation:pin .32s cubic-bezier(.22,1,.36,1)}
+@keyframes pin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sheet:not([hidden]){animation:fadein .22s ease}
+.sheet:not(.drawer):not([hidden]) .sheetbox{animation:sheetin .38s cubic-bezier(.22,1,.36,1)}
+@keyframes fadein{from{background:rgba(20,18,16,0)}}
+@keyframes sheetin{from{opacity:0;transform:translateY(36px) scale(.98)}to{opacity:1;transform:none}}
+.viewer:not([hidden]){animation:vin .3s cubic-bezier(.22,1,.36,1)}
+@keyframes vin{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+.pmenu:not([hidden]){animation:pmin .2s cubic-bezier(.3,1.3,.5,1);transform-origin:top center}
+@keyframes pmin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.lbox:not([hidden]){animation:fade2 .22s ease}@keyframes fade2{from{opacity:0}}
+.guide:not([hidden]) .gbox{animation:sheetin .4s cubic-bezier(.22,1,.36,1)}
+.b,.clrb,.cvth,.szgrid button,.gogrid button,.mi,.pgims button{transition:transform .18s cubic-bezier(.3,1.4,.5,1),background-color .2s,border-color .2s,color .2s,box-shadow .2s}
+.b:active,.clrb:active,.szgrid button:active,.gogrid button:active,.mi:active,.pgims button:active{transform:scale(.96)}
+.acc>summary .chev{transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+.bdg:not([hidden]){animation:pmin .3s cubic-bezier(.3,1.6,.5,1)}
+@media(prefers-reduced-motion:reduce){[id^="p-"]:not([hidden]),.sheet:not([hidden]),.sheet .sheetbox,.viewer:not([hidden]),.pmenu:not([hidden]),.lbox:not([hidden]),.bdg{animation:none!important}}
+
+/* 没打开的栏目页不再完全拆掉，只是藏起来：切换时不用重新排版大段书稿，不会卡一下 */
+main.wrap{position:relative}
+main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));height:0;overflow:hidden;visibility:hidden;pointer-events:none;contain:strict}
 
 </style>
 </head>
@@ -680,7 +730,7 @@ html{background:var(--bg)}
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.03 · 38</p>
+    <p class="ver">版本 2026.12.04 · 42</p>
   </div>
 </main>
 
@@ -1328,7 +1378,7 @@ function preview(){if(!book||!isOpen())return;const keep=VKEEP!=null?VKEEP:(d0=>
   d.classList.toggle('one',!sp);d.classList.toggle('rtl',!!book.vert);d.style.setProperty('--pw',w+'px');io.disconnect();
   d.innerHTML=book.pages.map((p,i)=>`<figure class="pg ${i%2?'v':'r'}" data-i="${i}" style="height:${(w*book.PH/book.PW).toFixed(1)}px"><canvas></canvas><figcaption>${label(i)}${capBtns(p,i)}</figcaption></figure>`).join('');
   d.querySelectorAll('.pg').forEach(f=>io.observe(f));
-  for(const b of $('mode').querySelectorAll('button'))b.classList.toggle('on',(b.dataset.m==='2')===sp);
+  for(const b of [...$('mode').children].filter(x=>x.tagName==='BUTTON'))b.classList.toggle('on',(b.dataset.m==='2')===sp);
   if(keep!=null){const f=d.querySelector(`[data-i="${Math.min(keep,book.pages.length-1)}"]`);if(f)f.scrollIntoView({block:'start'})}vPos()}
 let VKEEP=null;
 /* 现在看到的是哪一页 */
@@ -2030,17 +2080,42 @@ $('fsm').addEventListener('click',()=>fsStep(-.5));$('fsp').addEventListener('cl
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 橡皮筋：越拉越费劲 */
 const rubber=(d,lim)=>Math.sign(d)*lim*(1-1/(Math.abs(d)/lim*.55+1));
-function Spring(el,o){const S={x:0,y:0,vx:0,vy:0,tx:0,ty:0,drag:false,press:0,raf:0,last:0};
+
+/* 玻璃里看到的东西：把底下的按钮复制一份放进玻璃里，放大一点；玻璃边缘那一圈再叠一层彩色错位的字，
+   所以只有字和图标经过玻璃边缘时才会出现彩边，空白的地方没有颜色 */
+function glassBuild(L){const host=L.parentElement;if(!host)return;let v=L._view;
+  if(!v){v=document.createElement('div');v.className='gview';v.setAttribute('aria-hidden','true');v.inert=true;
+    v.innerHTML='<div class="gw gl-ch"><div></div></div><div class="gw gl-base"><div></div></div>';L.appendChild(v);L._view=v;
+    new MutationObserver(ms=>{if(ms.some(m=>!L.contains(m.target)))L._dirty=true}).observe(host,{attributes:true,subtree:true,attributeFilter:['class','aria-selected'],childList:true});
+    addEventListener('resize',()=>{L._dirty=true})}
+  const bx=L.offsetLeft,by=L.offsetTop,html=[...host.children].filter(c=>c.tagName==='BUTTON').map(b=>{const c=b.cloneNode(true),os=[b,...b.querySelectorAll('*')],cs=[c,...c.querySelectorAll('*')];
+    /* 复制品只是“画面”：去掉 id、class、data、aria 等，免得被当成真按钮；颜色和粗细照抄原来的 */
+    cs.forEach((x,i)=>{const g=getComputedStyle(os[i]);for(const a of [...x.attributes])if(/^(id|class|role|tabindex|data-|aria-)/.test(a.name))x.removeAttribute(a.name);x.style.color=g.color;if(i===0||x.tagName!=='svg')x.style.fontWeight=g.fontWeight;if(os[i].classList&&os[i].classList.contains('bdg'))x.dataset.rm=1});c.querySelectorAll('[data-rm]').forEach(x=>x.remove());
+    c.style.cssText+=`;position:absolute;left:${b.offsetLeft-bx}px;top:${b.offsetTop-by}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px;margin:0;min-height:0;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:center`;return c.outerHTML}).join('');
+  v.children[0].firstChild.innerHTML=html;v.children[1].firstChild.innerHTML=html;L._dirty=false}
+function glassView(L,S,mag){if(RM)return;const live=S.pop>.02;
+  if(!live){if(L._on){L._on=false;L.classList.remove('gon')}return}
+  if(!L._view||L._dirty)glassBuild(L);if(!L._on){L._on=true;L.classList.add('gon')}
+  const w=L.offsetWidth,h=L.offsetHeight,k=1+mag*S.pop,cx=S.x+w/2,cy=S.y+h/2;
+  for(const [i,extra] of [[0,1.045],[1,1]]){const el=L._view.children[i].firstChild,kx=k*extra/(S.sx||1),ky=k*extra/(S.sy||1);
+    el.style.transformOrigin=`${cx}px ${cy}px`;el.style.transform=`translate(${-S.x}px,${-S.y}px) scale(${kx.toFixed(4)},${ky.toFixed(4)})`}
+  L._view.style.opacity=Math.min(1,S.pop*1.6).toFixed(3)}
+function Spring(el,o){const S={x:0,y:0,vx:0,vy:0,tx:0,ty:0,drag:false,press:0,raf:0,last:0,pop:0,live:false,hold:0};const host=el.parentElement;
   const K=o.k||420,C=o.c||17;
   const draw=()=>{const v=Math.hypot(S.vx,S.vy),ang=Math.atan2(S.vy,S.vx),st=Math.min(.32,v*(o.squish||.00042));
     /* 沿运动方向拉长、横向收窄，像一滴水 */
-    const pu=Math.min(.16,Math.abs(S.y-S.ty)/75),p=1+S.press*(o.lift||.08),sx=p*(1+st*Math.abs(Math.cos(ang))-st*.55*Math.abs(Math.sin(ang)))*(1-pu*.35),sy=p*(1+st*Math.abs(Math.sin(ang))-st*.55*Math.abs(Math.cos(ang)))*(1+pu);
-    el.style.transform=`translate(${S.x.toFixed(2)}px,${S.y.toFixed(2)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`};
+    const pu=Math.min(.16,Math.abs(S.y-S.ty)/75),p=1+S.press*(o.lift||.08),sx=p*(1+S.pop*(o.popx||0))*(1+st*Math.abs(Math.cos(ang))-st*.55*Math.abs(Math.sin(ang)))*(1-pu*.35),sy=p*(1+S.pop*(o.popy||0))*(1+st*Math.abs(Math.sin(ang))-st*.55*Math.abs(Math.cos(ang)))*(1+pu);
+    el.style.transform=`translate(${S.x.toFixed(2)}px,${S.y.toFixed(2)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;S.sx=sx;S.sy=sy;o.onDraw&&o.onDraw(S)};
   const tick=t=>{const dt=Math.min(.032,(t-(S.last||t))/1000)||.016;S.last=t;
     if(!S.drag){const ax=-K*(S.x-S.tx)-C*S.vx,ay=-K*(S.y-S.ty)-C*S.vy;S.vx+=ax*dt;S.vy+=ay*dt;S.x+=S.vx*dt;S.y+=S.vy*dt}
-    S.press+=((S.drag?1:0)-S.press)*Math.min(1,dt*14);draw();
-    if(S.drag||Math.abs(S.x-S.tx)>.05||Math.abs(S.y-S.ty)>.05||Math.abs(S.vx)>.5||Math.abs(S.vy)>.5||S.press>.01)S.raf=requestAnimationFrame(tick);
-    else{S.x=S.tx;S.y=S.ty;S.vx=S.vy=0;S.press=0;S.raf=0;S.last=0;draw()}};
+    S.press+=((S.drag?1:0)-S.press)*Math.min(1,dt*14);
+    /* 按住或正在滑：变成透明的液态玻璃、微微鼓起；停稳一小会儿后再慢慢变回扁平 */
+    const want=S.drag?1:Math.min(1,Math.hypot(S.x-S.tx,S.y-S.ty)/22+Math.hypot(S.vx,S.vy)/520);
+    S.pop+=(want-S.pop)*Math.min(1,dt*(want>S.pop?16:11));const live=S.pop>.04;
+    if(live!==S.live){S.live=live;el.classList.toggle('live',live);host&&host.classList.toggle('glive',live)}
+    draw();
+    if(S.drag||live||Math.abs(S.x-S.tx)>.05||Math.abs(S.y-S.ty)>.05||Math.abs(S.vx)>.5||Math.abs(S.vy)>.5||S.press>.01||S.pop>.004)S.raf=requestAnimationFrame(tick);
+    else{S.x=S.tx;S.y=S.ty;S.vx=S.vy=0;S.press=0;S.pop=0;S.raf=0;S.last=0;draw()}};
   const go=()=>{if(!S.raf){S.last=0;S.raf=requestAnimationFrame(tick)}};
   S.to=(x,y,now)=>{S.tx=x;S.ty=y;if(now||RM){S.x=x;S.y=y;S.vx=S.vy=0;draw()}else go()};
   S.move=(x,y)=>{const t=performance.now(),dt=Math.max(8,t-(S.mt||t-16))/1000;S.vx=(x-S.x)/dt*.6+S.vx*.4;S.vy=(y-S.y)/dt*.6+S.vy*.4;S.mt=t;S.x=x;S.y=y;go()};
@@ -2059,20 +2134,20 @@ function Elastic(el,o){const S={x:0,y:0,vx:0,vy:0,drag:false,press:0,raf:0,last:
     else{S.x=S.y=S.vx=S.vy=S.press=0;S.raf=0;S.last=0;el.style.transform=''}};
   const go=()=>{if(RM){draw();return}if(!S.raf){S.last=0;S.raf=requestAnimationFrame(tick)}};
   S.grab=()=>{S.drag=true;go()};S.move=(x,y)=>{S.x=x;S.y=y;go()};S.drop=()=>{S.drag=false;go()};return S}
-window.LENS=Spring($('lens'),{k:420,c:24,lift:.12,squish:.00028});lens(true);addEventListener('resize',()=>lens(true));
+window.LENS=Spring($('lens'),{k:520,c:29,lift:.04,squish:.00016,popx:.16,popy:.42,onDraw:S=>glassView($('lens'),S,.2)});lens(true);addEventListener('resize',()=>lens(true));
 /* 底部导航：栏本身不动；按住小球可以在原地上下左右拉，左右滑有磨砂阻力，松手弹回 */
 {const bar=document.querySelector('.tabs'),L=$('lens');let st=null,justDragged=false;
   /* 磨砂感：小球只跟手指走八成多，而且在每个栏位附近会“粘”一下，越过中间才跳到下一格 */
-  const detent=r=>{const W=L.offsetWidth||1;return r-.62*W/(2*Math.PI)*Math.sin(2*Math.PI*r/W)};
+  const detent=r=>r;
   /* 松手时：没拉过本格的六成就回到原来那格，不会一甩就换页 */
-  const pick=()=>{const W=L.offsetWidth||1,p=LENS.x/W,o=st.home;let i=o==null||Math.abs(p-o)>=.6?Math.round(p):o;return tabs[Math.max(0,Math.min(tabs.length-1,i))]};
+  const pick=()=>{const W=L.offsetWidth||1,i=Math.round(LENS.x/W);return tabs[Math.max(0,Math.min(tabs.length-1,i))]};
   bar.addEventListener('pointerdown',e=>{if(e.button)return;const br=bar.getBoundingClientRect();st={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,ox:LENS.x,bx:br.left,home:null};
     const sel=tabs.find(x=>x.getAttribute('aria-selected')==='true'),r=sel&&sel.getBoundingClientRect();
     st.onBall=!!(r&&e.clientX>=r.left&&e.clientX<=r.right);if(st.onBall){st.home=tabs.indexOf(sel);LENS.grab();try{bar.setPointerCapture(e.pointerId)}catch(_){}}});
   bar.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
     if(!st.moved&&Math.hypot(dx,dy)<6)return;
     if(!st.moved){st.moved=true;bar.classList.add('drag');if(!st.onBall){LENS.grab();st.ox=e.clientX-st.bx-6-L.offsetWidth/2;try{bar.setPointerCapture(e.pointerId)}catch(_){}}}
-    const w=L.offsetWidth,max=bar.clientWidth-12-w,raw=detent(st.ox+dx*.88),x=raw<0?rubber(raw,10):raw>max?max+rubber(raw-max,10):raw;
+    const w=L.offsetWidth,max=bar.clientWidth-12-w,raw=detent(st.ox+dx),x=raw<0?rubber(raw,10):raw>max?max+rubber(raw-max,10):raw;
     /* 只有小球跟着手指：上下拉会被拉长一点，整条栏不动 */
     LENS.move(x,rubber(dy,12));const b=pick();for(const t of tabs)t.classList.toggle('hov',t===b)});
   const end=e=>{if(!st||e.pointerId!==st.id)return;const moved=st.moved,tgt=moved?pick():null;st=null;bar.classList.remove('drag');for(const t of tabs)t.classList.remove('hov');LENS.drop();
@@ -2089,7 +2164,7 @@ window.LENS=Spring($('lens'),{k:420,c:24,lift:.12,squish:.00028});lens(true);add
 
 /* ---------- 分段按钮的玻璃滑块：点哪格就弹过去；按住选中那格可以左右拖，松手停在最近的一格 ---------- */
 function segLens(seg){if(seg._lens||!seg.querySelector('button'))return;const L=document.createElement('span');L.className='slens';L.setAttribute('aria-hidden','true');seg.prepend(L);seg.classList.add('lg');seg._lens=L;
-  const SP=Spring(L,{k:560,c:30,lift:.07,squish:.00012}),btns=()=>[...seg.querySelectorAll('button')];
+  const SP=Spring(L,{k:600,c:32,lift:.03,squish:.0001,popx:.1,popy:.3,onDraw:S=>glassView(L,S,.13)}),btns=()=>[...seg.children].filter(x=>x.tagName==='BUTTON');
   const place=now=>{const b=seg.querySelector('button.on');if(!b||!seg.offsetWidth){if(!b)L.style.opacity='0';return}
     const first=L.style.opacity!=='1';L.style.width=b.offsetWidth+'px';L.style.height=b.offsetHeight+'px';SP.to(b.offsetLeft,b.offsetTop,now||first);L.style.opacity='1'};
   seg._place=place;
@@ -2100,13 +2175,14 @@ function segLens(seg){if(seg._lens||!seg.querySelector('button'))return;const L=
   seg.addEventListener('pointerdown',e=>{if(e.button)return;const on=seg.querySelector('button.on'),b=e.target.closest('button');if(!on||b!==on)return;st={x:e.clientX,y:e.clientY,id:e.pointerId,ox:SP.x,moved:false};SP.grab()});
   seg.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.moved&&Math.abs(dx)<6)return;
     if(!st.moved){st.moved=true;try{seg.setPointerCapture(e.pointerId)}catch(_){}}
-    const max=seg.clientWidth-L.offsetWidth-3,raw=st.ox+dx*.9,x=raw<3?3+rubber(raw-3,8):raw>max?max+rubber(raw-max,8):raw;SP.move(x,(seg.querySelector('button.on')||{offsetTop:0}).offsetTop+rubber(dy,5));
+    const max=seg.clientWidth-L.offsetWidth-3,raw=st.ox+dx,x=raw<3?3+rubber(raw-3,8):raw>max?max+rubber(raw-max,8):raw;SP.move(x,(seg.querySelector('button.on')||{offsetTop:0}).offsetTop+rubber(dy,5));
     const n=near();for(const b of btns())b.classList.toggle('hov',b===n&&!b.classList.contains('on'))});
   const end=e=>{if(!st||e.pointerId!==st.id)return;const moved=st.moved;st=null;SP.drop();for(const b of btns())b.classList.remove('hov');
     if(moved){const n=near(),on=seg.querySelector('button.on');if(n&&n!==on)pick(n);else place();just=true;setTimeout(()=>just=false,0)}else place()};
   seg.addEventListener('pointerup',end);seg.addEventListener('pointercancel',end);
   const HEAVY=/^(themeseg|colseg|dirseg|mode)$/.test(seg.id);
-  pick=n=>{for(const b of btns())b.classList.toggle('on',b===n);place();setTimeout(()=>{seg._pass=true;try{n.click()}finally{seg._pass=false}},HEAVY?320:0)};
+  pick=n=>{for(const b of btns())b.classList.toggle('on',b===n);place();const fire=()=>{seg._pass=true;try{n.click()}finally{seg._pass=false}};
+    if(!HEAVY){fire();return}const t0=performance.now(),wait=()=>{if((SP.pop<.02&&Math.abs(SP.x-SP.tx)<.5)||performance.now()-t0>900)setTimeout(fire,30);else requestAnimationFrame(wait)};requestAnimationFrame(wait)};
   seg.addEventListener('click',e=>{if(seg._pass)return;if(just){e.stopImmediatePropagation();e.preventDefault();return}
     const b=e.target.closest('button');if(!b||b.classList.contains('on'))return;e.stopImmediatePropagation();pick(b)},true);
   seg._pick=pick;place(true)}
@@ -2699,6 +2775,7 @@ try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/clau
   /* 新版本装好后自动刷新一次，不用手动清缓存 */
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}}catch(e){}
 try{U.base=U.cap()}catch(e){}
+window.__book=()=>book;
 render();
 }
 </script>

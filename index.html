@@ -456,6 +456,10 @@ html{background:var(--bg)}
 .bdg:not([hidden]){animation:pmin .3s cubic-bezier(.3,1.6,.5,1)}
 @media(prefers-reduced-motion:reduce){[id^="p-"]:not([hidden]),.sheet:not([hidden]),.sheet .sheetbox,.viewer:not([hidden]),.pmenu:not([hidden]),.lbox:not([hidden]),.bdg{animation:none!important}}
 
+/* 没打开的栏目页不再完全拆掉，只是藏起来：切换时不用重新排版大段书稿，不会卡一下 */
+main.wrap{position:relative}
+main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));height:0;overflow:hidden;visibility:hidden;pointer-events:none;contain:strict}
+
 </style>
 </head>
 <body>
@@ -726,7 +730,7 @@ html{background:var(--bg)}
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.04 · 41</p>
+    <p class="ver">版本 2026.12.04 · 42</p>
   </div>
 </main>
 
@@ -2106,9 +2110,10 @@ function Spring(el,o){const S={x:0,y:0,vx:0,vy:0,tx:0,ty:0,drag:false,press:0,ra
     if(!S.drag){const ax=-K*(S.x-S.tx)-C*S.vx,ay=-K*(S.y-S.ty)-C*S.vy;S.vx+=ax*dt;S.vy+=ay*dt;S.x+=S.vx*dt;S.y+=S.vy*dt}
     S.press+=((S.drag?1:0)-S.press)*Math.min(1,dt*14);
     /* 按住或正在滑：变成透明的液态玻璃、微微鼓起；停稳一小会儿后再慢慢变回扁平 */
-    if(S.drag||Math.abs(S.x-S.tx)>1.5||Math.hypot(S.vx,S.vy)>40)S.hold=t;const live=t-S.hold<140;
+    const want=S.drag?1:Math.min(1,Math.hypot(S.x-S.tx,S.y-S.ty)/22+Math.hypot(S.vx,S.vy)/520);
+    S.pop+=(want-S.pop)*Math.min(1,dt*(want>S.pop?16:11));const live=S.pop>.04;
     if(live!==S.live){S.live=live;el.classList.toggle('live',live);host&&host.classList.toggle('glive',live)}
-    S.pop+=((live?1:0)-S.pop)*Math.min(1,dt*(live?15:8));draw();
+    draw();
     if(S.drag||live||Math.abs(S.x-S.tx)>.05||Math.abs(S.y-S.ty)>.05||Math.abs(S.vx)>.5||Math.abs(S.vy)>.5||S.press>.01||S.pop>.004)S.raf=requestAnimationFrame(tick);
     else{S.x=S.tx;S.y=S.ty;S.vx=S.vy=0;S.press=0;S.pop=0;S.raf=0;S.last=0;draw()}};
   const go=()=>{if(!S.raf){S.last=0;S.raf=requestAnimationFrame(tick)}};
@@ -2176,7 +2181,8 @@ function segLens(seg){if(seg._lens||!seg.querySelector('button'))return;const L=
     if(moved){const n=near(),on=seg.querySelector('button.on');if(n&&n!==on)pick(n);else place();just=true;setTimeout(()=>just=false,0)}else place()};
   seg.addEventListener('pointerup',end);seg.addEventListener('pointercancel',end);
   const HEAVY=/^(themeseg|colseg|dirseg|mode)$/.test(seg.id);
-  pick=n=>{for(const b of btns())b.classList.toggle('on',b===n);place();setTimeout(()=>{seg._pass=true;try{n.click()}finally{seg._pass=false}},HEAVY?320:0)};
+  pick=n=>{for(const b of btns())b.classList.toggle('on',b===n);place();const fire=()=>{seg._pass=true;try{n.click()}finally{seg._pass=false}};
+    if(!HEAVY){fire();return}const t0=performance.now(),wait=()=>{if((SP.pop<.02&&Math.abs(SP.x-SP.tx)<.5)||performance.now()-t0>900)setTimeout(fire,30);else requestAnimationFrame(wait)};requestAnimationFrame(wait)};
   seg.addEventListener('click',e=>{if(seg._pass)return;if(just){e.stopImmediatePropagation();e.preventDefault();return}
     const b=e.target.closest('button');if(!b||b.classList.contains('on'))return;e.stopImmediatePropagation();pick(b)},true);
   seg._pick=pick;place(true)}
