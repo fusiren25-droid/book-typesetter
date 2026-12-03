@@ -190,7 +190,7 @@ body{background:transparent}
 .wrap{padding-bottom:140px}
 html{background:var(--bg)}
 /* 从主屏幕打开时，网页铺到状态栏下面；状态栏那一条用和底色一样的磨砂，滚动时文字不会和时间、电量叠在一起 */
-.top::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:none;z-index:-1}
+.top::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 94%,transparent);pointer-events:none;z-index:-1}
 .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 .dock{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
 @media(display-mode:standalone){.dock{bottom:calc(6px + env(safe-area-inset-bottom))}}
@@ -223,17 +223,17 @@ html{background:var(--bg)}
 
 @media(max-width:600px){.tabs button{min-height:52px;font-size:11px}.tabs button svg{width:21px;height:21px}.fab{width:62px;height:62px}.bar1{margin:8px 10px 4px}}
 @media(prefers-reduced-motion:reduce){.lens{transition:none}}
-/* ===== 配色：浅色是白配 Claude 橙；深色是墨蓝配薄荷青 ===== */
+/* ===== 配色：浅色是白配 Claude 橙；深色是墨蓝配烫金（像布面精装书） ===== */
 :root{--bg:light-dark(#faf9f6,#0f141b);--card:light-dark(#fff,#18202a);--ink:light-dark(#1f1e1b,#e6edf3);--mut:light-dark(#6f6a62,#8fa0b0);--line:light-dark(#ece8e1,#243140);--field:light-dark(#f8f6f2,#131a23);
-  --red:light-dark(#D97757,#5FC7B6);--redink:light-dark(#b9563a,#83dccd);--soft:light-dark(#fcefe8,#12302d);--on:light-dark(#fff,#062421);
-  --b1:light-dark(#f6b393,#1d6a66);--b2:light-dark(#f9dcbc,#2a3b7c);--b3:light-dark(#cfdbe5,#47306a);--b4:light-dark(#D97757,#5FC7B6);
+  --red:light-dark(#D97757,#DDB46A);--redink:light-dark(#b9563a,#EBC983);--soft:light-dark(#fcefe8,#2a2416);--on:light-dark(#fff,#1f1708);
+  --b1:light-dark(#f6b393,#5a4520);--b2:light-dark(#f9dcbc,#26386e);--b3:light-dark(#cfdbe5,#3b2f5c);--b4:light-dark(#D97757,#DDB46A);
   --gl:light-dark(rgba(255,255,255,.55),rgba(26,34,45,.55));--gl2:light-dark(rgba(255,255,255,.24),rgba(20,28,38,.3))}
 .art i:nth-child(1){background:radial-gradient(circle,var(--b1),transparent 68%)}
 .art i:nth-child(2){background:radial-gradient(circle,var(--b2),transparent 66%)}
 .art i:nth-child(3){background:radial-gradient(circle,var(--b3),transparent 66%)}
 .art i:nth-child(4){background:radial-gradient(circle,var(--b4),transparent 66%)}
 .card{background:light-dark(rgba(255,255,255,.76),rgba(22,30,40,.74));border-color:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.07))}
-.hero{background:linear-gradient(135deg,light-dark(rgba(255,255,255,.78),rgba(22,30,40,.7)) 50%,light-dark(rgba(253,234,224,.74),rgba(18,56,54,.55)))}
+.hero{background:linear-gradient(135deg,light-dark(rgba(255,255,255,.78),rgba(22,30,40,.7)) 50%,light-dark(rgba(253,234,224,.74),rgba(64,50,24,.5)))}
 .dock .glass{--gl:light-dark(rgba(255,255,255,.74),rgba(30,39,51,.66));--gl2:light-dark(rgba(255,255,255,.5),rgba(22,30,40,.5));-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)}
 /* 右边圆球和左边滑动小球用同一种玻璃 */
 .dock .fab.glass{border-color:transparent;background:linear-gradient(180deg,light-dark(rgba(255,255,255,.6),rgba(70,84,102,.46)),light-dark(rgba(255,255,255,.36),rgba(34,44,57,.4)));-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 6px light-dark(rgba(200,50,31,.08),rgba(0,0,0,.2)),0 4px 14px light-dark(rgba(120,60,40,.18),rgba(0,0,0,.4))}
@@ -411,7 +411,7 @@ html{background:var(--bg)}
       <h3>恢复默认</h3><p class="sub">只重置版式设置，书稿保持不变。</p>
       <div class="row"><button class="b" id="reset">恢复默认版式</button></div>
     </section>
-    <p class="ver">版本 2026.12.03 · 16</p>
+    <p class="ver">版本 2026.12.03 · 17</p>
   </div>
 </main>
 
@@ -455,6 +455,11 @@ html{background:var(--bg)}
 </div>
 <input id="spread" type="checkbox" checked hidden>
 
+<script>
+{const mq=matchMedia('(prefers-color-scheme: dark)'),sync=()=>{const d=mq.matches;document.documentElement.dataset.theme=d?'dark':'light';
+  for(const m of document.querySelectorAll('meta[name=theme-color]'))m.content=d?'#0f141b':'#faf9f6'};
+  sync();try{mq.addEventListener('change',sync)}catch(e){mq.addListener(sync)};addEventListener('pageshow',sync);document.addEventListener('visibilitychange',sync)}
+</script>
 <script>
 {
 const $=id=>document.getElementById(id);
