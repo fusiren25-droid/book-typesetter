@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>图书自动排版</title>
-<meta name="theme-color" content="#D97757">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f141b">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="图书排版">
@@ -186,6 +188,12 @@ body{background:transparent}
 .fab svg{width:24px;height:24px;color:var(--red)}
 .fab em{font-size:11px;background:none;color:var(--mut);padding:0;font-weight:500}
 .wrap{padding-bottom:140px}
+html{background:var(--bg)}
+/* 从主屏幕打开时，网页铺到状态栏下面；状态栏那一条用和底色一样的磨砂，滚动时文字不会和时间、电量叠在一起 */
+.top::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:none;z-index:-1}
+.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.dock{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+@media(display-mode:standalone){.dock{bottom:calc(6px + env(safe-area-inset-bottom))}}
 #edmode{margin:10px 0 2px}
 .pgnav{display:flex;gap:8px;align-items:center}.pgin{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}.pgin input{width:88px!important;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}.pgin small{color:var(--mut);font-size:13.5px;white-space:nowrap}.pgnav .b{flex:none;width:48px;min-height:46px;padding:0;font-size:22px;line-height:1}
 #pgtxt{height:min(52vh,420px)}
@@ -327,11 +335,7 @@ body{background:transparent}
 
   <div id="p-text" hidden>
     <section class="card">
-      <h3>字体</h3>
-      <label class="f" for="font">正文字体</label><select id="font"></select>
-    </section>
-    <section class="card">
-      <h3>一键套用</h3><p class="sub">先选一个接近的样式，再用下面的滑块细调。</p>
+      <h3>一键套用</h3><p class="sub">先选一个接近的样式，再在下面细调。</p>
       <div class="presets" id="presets">
         <button data-p="std"><i class="pv" style="--g:5px;--h:2px"></i><b>标准</b><small>大多数书</small></button>
         <button data-p="air"><i class="pv" style="--g:7px;--h:2.4px"></i><b>宽松易读</b><small>散文、成长</small></button>
@@ -340,10 +344,19 @@ body{background:transparent}
       </div>
     </section>
     <section class="card">
-      <h3>字号与间距</h3><p class="sub">拖动滑块微调，点“预览”看效果。</p>
-      <div id="c-text"></div>
-      <label class="f" for="ind">段首缩进</label><select id="ind"><option value="2">2 字</option><option value="1">1 字</option><option value="0">不缩进</option></select>
-      <div class="sw"><label>两端对齐<input id="just" type="checkbox" checked></label></div>
+      <h3>细调</h3><p class="sub">点一项展开调整，再点一下收起。</p>
+      <div class="acc-list">
+      <details class="acc" id="acc-text" open><summary><b>字号与间距</b><span id="sum-text"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <div id="c-text"></div>
+      </div></details>
+      <details class="acc" id="acc-para"><summary><b>段落</b><span id="sum-para"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <label class="f" for="ind">段首缩进</label><select id="ind"><option value="2">2 字</option><option value="1">1 字</option><option value="0">不缩进</option></select>
+        <div class="sw"><label>两端对齐<input id="just" type="checkbox" checked></label></div>
+      </div></details>
+      <details class="acc" id="acc-font"><summary><b>字体</b><span id="sum-font"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <label class="f" for="font">正文字体</label><select id="font"></select>
+      </div></details>
+      </div>
     </section>
   </div>
 
@@ -398,7 +411,7 @@ body{background:transparent}
       <h3>恢复默认</h3><p class="sub">只重置版式设置，书稿保持不变。</p>
       <div class="row"><button class="b" id="reset">恢复默认版式</button></div>
     </section>
-    <p class="ver">版本 2026.12.03 · 15</p>
+    <p class="ver">版本 2026.12.03 · 16</p>
   </div>
 </main>
 
@@ -800,6 +813,7 @@ const PRESET={std:{fs:10.5,lh:1.8,ls:0,ps:0,mt:20,mb:20,mi:20,mo:16},air:{fs:11.
 function markPreset(){for(const b of document.querySelectorAll('#presets button')){const p=PRESET[b.dataset.p];b.classList.toggle('on',Object.entries(p).every(([k,v])=>Math.abs(+$(k).value-v)<1e-6))}}
 for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{for(const[k,v]of Object.entries(PRESET[b.dataset.p]))$(k).value=v;syncOut();markPreset();schedule()});
 for(const id of ['fs','lh','ls','ps','mt','mb','mi','mo'])$(id).addEventListener('input',markPreset);
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('.acc'))try{sums()}catch(_){}});document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.acc'))try{sums()}catch(_){}});
 markPreset();
 {const h=location.hash.slice(1);if(['file','page','text','copy','out'].includes(h))showTab(h);else if(h==='struct')showTab('page')}
 lens();try{document.fonts.ready.then(lens)}catch(e){}
@@ -1232,6 +1246,9 @@ function sums(){const g=id=>$(id).value,on=id=>$(id).checked;
   $('sum-margin').textContent=`上${g('mt')} 下${g('mb')} 内${g('mi')} 外${g('mo')}`;
   $('sum-head').textContent=[g('h1a')==='c'?'居中':'靠左',`${g('h1s')} 倍`,on('odd')?'右页起':''].filter(Boolean).join(' · ');
   $('sum-parts').textContent=[['cover','封面'],['tp','扉页'],['toc','目录']].filter(([k])=>on(k)).map(x=>x[1]).join(' · ')||'只有正文';
+  $('sum-text').textContent=`${g('fs')} pt · 行距 ${g('lh')} · 字距 ${g('ls')}%`+(+g('ps')?` · 段距 ${g('ps')}`:'');
+  $('sum-para').textContent=[{2:'缩进 2 字',1:'缩进 1 字',0:'不缩进'}[g('ind')],on('just')?'两端对齐':'左对齐'].join(' · ');
+  $('sum-font').textContent=g('font');
   $('sum-hdr').textContent=[on('hdr')?'页眉':'无页眉',on('pno')?{c:'页码居中',o:'页码外侧',t:'页码在上'}[g('pnp')]:'无页码'].join(' · ');
   /* 页边距小示意：一个对开，中间是订口 */
   const w=+g('pw')||148,h=+g('ph')||210,box=$('mpv').children,bw=64,bh=Math.round(64*h/w);
@@ -1248,10 +1265,10 @@ function accSet(d,open){const b=d.querySelector('.accb'),reduce=matchMedia('(pre
     const a=d._a=b.animate([{height:h+'px',paddingBottom:'18px',opacity:1},{height:'0px',paddingBottom:'0px',opacity:0}],{duration:220,easing:EASE,fill:'forwards'});
     a.onfinish=()=>{d.open=false;d._closing=false;a.cancel();d._a=null}}}
 for(const d of ACC)d.querySelector('summary').addEventListener('click',e=>{e.preventDefault();const opening=!d.open||d._closing;
-  if(opening){for(const o of ACC)if(o!==d&&o.open&&!o._closing)accSet(o,false)}
+  if(opening){for(const o of ACC)if(o!==d&&o.parentNode===d.parentNode&&o.open&&!o._closing)accSet(o,false)}
   accSet(d,opening);
   if(opening)setTimeout(()=>{const r=d.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.55)scrollTo({top:scrollY+r.top-80,behavior:'smooth'})},240)});
-function accOpen(id){const d=$(id);for(const o of ACC)if(o!==d&&o.open)accSet(o,false);accSet(d,true)}
+function accOpen(id){const d=$(id);for(const o of ACC)if(o!==d&&o.parentNode===d.parentNode&&o.open)accSet(o,false);accSet(d,true)}
 
 /* 滑块旁边的 − / +：点一下调一格，按住连续调 */
 {let rep=0,rt=0;const bump=b=>{const el=$(b.dataset.for),st=+el.step||1,v=Math.min(+el.max,Math.max(+el.min,Math.round((+el.value+st*+b.dataset.d)/st)*st));
