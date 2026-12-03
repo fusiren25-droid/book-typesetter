@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>图书自动排版</title>
 <meta name="theme-color" content="#D97757">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -32,7 +32,7 @@ body.lock{overflow:hidden}
 .seal{width:30px;height:30px;border-radius:6px;background:var(--red);color:var(--on);display:grid;place-items:center;font:700 16px "Noto Serif SC",serif;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 0 0 4px var(--red)}
 .tabs{max-width:760px;margin:0 auto;padding:0 16px 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:1 0 auto;min-height:54px;border:0;border-radius:14px;background:transparent;color:var(--mut);font:500 13px/1 inherit;font-family:inherit;padding:6px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:background .2s,color .2s}
+.tabs button{flex:1 0 auto;min-height:54px;border:0;border-radius:14px;background:transparent;color:var(--mut);font-weight:500;font-size:13px;line-height:1;font-family:inherit;padding:6px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:background .2s,color .2s}
 .tabs button svg{width:22px;height:22px}
 .tabs button:hover{color:var(--ink)}
 .tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
@@ -60,7 +60,7 @@ body.lock{overflow:hidden}
 .card h3{font:700 17px/1.3 "Noto Serif SC",serif;margin:0 0 3px}
 .card .sub{font-size:14px;color:var(--mut);margin:0 0 6px}
 label.f{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
-input[type=text],input[type=number],select,textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;-webkit-appearance:none;appearance:none}
+input[type=text],input[type=number],input[type=search],select,textarea{font-size:16px!important;width:100%;font-size:16px;line-height:1.5;font-family:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;-webkit-appearance:none;appearance:none}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
 textarea{height:340px;resize:vertical;line-height:1.75}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
@@ -81,9 +81,9 @@ input[type=range]{width:100%;height:32px;accent-color:var(--red);margin:0}
 .pv{display:block;width:44px;height:54px;background:#fff;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.18);margin-bottom:4px;background-image:repeating-linear-gradient(#fff 0 calc(var(--g) - var(--h)),#9b968e calc(var(--g) - var(--h)) var(--g));background-size:30px 34px;background-position:7px 9px;background-repeat:no-repeat}
 @media(max-width:600px){.presets{grid-template-columns:repeat(2,minmax(0,1fr))}.steps small{display:none}.steps li{padding:9px 7px;column-gap:6px}.steps b{width:22px;height:22px;font-size:12px}.steps span{font-size:13px;white-space:nowrap}}
 .seg{display:flex;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
-.seg button{flex:1;min-height:40px;border:0;border-radius:8px;background:none;color:var(--mut);font:15px inherit;font-family:inherit;cursor:pointer}
+.seg button{flex:1;min-height:40px;border:0;border-radius:8px;background:none;color:var(--mut);font-size:15px;font-family:inherit;cursor:pointer}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.b{font:500 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;text-decoration:none}
+.b{font-weight:500;font-size:15px;line-height:1;font-family:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;text-decoration:none}
 .b:hover{border-color:var(--mut)}
 .b.pri{background:var(--red);border-color:var(--red);color:var(--on)}.b.pri:hover{filter:brightness(.93)}
 .b:disabled{opacity:.5;cursor:default}
@@ -102,7 +102,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 details code{background:var(--field);border:1px solid var(--line);border-radius:4px;padding:0 5px}
 .prog{height:6px;border-radius:3px;background:var(--field);overflow:hidden;margin-top:14px;display:none}
 .prog i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
-.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 20px 0 16px;border-radius:999px;border:0;background:#1d1c1a;color:#fff;font:500 15px inherit;font-family:inherit;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 20px 0 16px;border-radius:999px;border:0;background:#1d1c1a;color:#fff;font-weight:500;font-size:15px;font-family:inherit;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.28)}
 .fab svg{width:22px;height:22px}
 .fab em{font-style:normal;font-size:13px;background:var(--red);border-radius:999px;padding:2px 8px}
 /* 预览书桌 */
@@ -155,10 +155,11 @@ body{background:transparent}
 .vstep{display:flex;align-items:center;gap:2px}.vstep .b{min-width:40px;padding:0 10px}
 .vstep span{min-width:52px;text-align:center;font-size:14px;color:#ddd;font-variant-numeric:tabular-nums}
 .tabs{touch-action:none;user-select:none;-webkit-user-select:none}.tabs.drag .lens{transition:none;transform-origin:center}
+.hero>div,.hero>.thumb{position:relative;z-index:1}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.hist{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--mut);font:13px/1 inherit;font-family:inherit;cursor:pointer;padding:8px 4px;min-height:36px;border-radius:8px}
+.hist{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--mut);font-size:13px;line-height:1;font-family:inherit;cursor:pointer;padding:8px 4px;min-height:36px;border-radius:8px}
 .hist svg{width:16px;height:16px}.hist:hover{color:var(--ink)}
-.linkb{border:0;background:none;padding:10px 0 0;color:var(--redink);font:14px inherit;font-family:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.linkb{border:0;background:none;padding:10px 0 0;color:var(--redink);font-size:14px;font-family:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,18,16,.28);padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
 .sheet[hidden]{display:none}
 .sheetbox{width:min(560px,100%);max-height:78vh;overflow:auto;border-radius:26px;padding:16px 16px 18px;--gl:light-dark(rgba(255,255,255,.92),rgba(40,38,36,.92));--gl2:light-dark(rgba(255,255,255,.82),rgba(30,29,27,.86))}
@@ -237,7 +238,7 @@ body{background:transparent}
       <label class="f" for="txt">正文</label>
       <textarea id="txt" spellcheck="false"></textarea>
       <div class="row"><button class="b" id="s2t">简 → 繁</button><button class="b" id="t2s">繁 → 简</button><button class="b" id="tidy">整理稿件</button><button class="b" id="clr">清空</button></div>
-      <details><summary>书稿标记说明 · 已放入示例稿件，可直接替换</summary>
+      <details><summary>书稿标记说明</summary>
         <p><code>#</code> 章标题，另起一页 · <code>##</code> 节标题 · <code>###</code> 小标题 · <code>&gt;</code> 引文 · <code>---</code> 强制分页 · <code>***</code> 分隔符。一行一段。从 Word 复制粘贴进来的稿件，可以点“整理稿件”，把开头的书名、作者和原有目录移走。没有标记时，“第一章”“前言”“后记”等行会被自动识别为章。</p>
       </details>
     </section>
