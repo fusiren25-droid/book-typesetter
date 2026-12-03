@@ -411,6 +411,19 @@ html{background:var(--bg)}
 .toast.glass{border-color:transparent;background:linear-gradient(180deg,light-dark(rgba(255,255,255,.46),rgba(70,84,102,.34)),light-dark(rgba(255,255,255,.22),rgba(34,44,57,.28)));-webkit-backdrop-filter:blur(12px) saturate(175%);backdrop-filter:blur(12px) saturate(175%);box-shadow:inset 0 1px 0 #fff8,0 4px 14px light-dark(rgba(120,60,40,.2),rgba(0,0,0,.4))}
 .toast.glass::before{display:none}
 
+/* 选中块：停着是扁平的浅色胶囊；按住、滑动时变成透明的液态玻璃（亮边、彩色折射边、微微鼓起），停下后慢慢变回扁平 */
+.lens,.slens{background:light-dark(rgba(90,55,40,.11),rgba(255,255,255,.13))!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none;backdrop-filter:none;transition:width .3s cubic-bezier(.3,1.3,.5,1),opacity .2s,background .45s ease,box-shadow .45s ease!important}
+.lens.live,.slens.live{background:linear-gradient(180deg,light-dark(rgba(255,255,255,.34),rgba(255,255,255,.1)),light-dark(rgba(255,255,255,.12),rgba(255,255,255,.03)))!important;
+  -webkit-backdrop-filter:blur(1.5px) saturate(190%) brightness(1.1);backdrop-filter:blur(1.5px) saturate(190%) brightness(1.1);
+  box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.8),inset 0 2px 2px rgba(255,255,255,.95),inset 4px 0 5px -2px rgba(255,70,150,.42),inset -4px 0 5px -2px rgba(40,195,255,.48),inset 0 -4px 6px -2px rgba(255,214,70,.32),0 8px 22px light-dark(rgba(80,40,20,.22),rgba(0,0,0,.5))!important;
+  transition:width .3s cubic-bezier(.3,1.3,.5,1),opacity .2s,background .12s ease,box-shadow .12s ease!important}
+.vbar .slens{background:rgba(255,255,255,.16)!important}
+.tabs button svg,.seg.lg button{transition:transform .3s cubic-bezier(.3,1.5,.5,1),color .2s}
+.tabs.glive button[aria-selected=true] svg,.tabs.glive button.hov svg{transform:scale(1.16)}
+.seg.glive button.on,.seg.glive button.hov{transform:scale(1.07)}
+@media(prefers-reduced-motion:reduce){.lens.live,.slens.live{background:light-dark(rgba(90,55,40,.11),rgba(255,255,255,.13))!important;box-shadow:none!important;backdrop-filter:none}}
+
 </style>
 </head>
 <body>
@@ -681,7 +694,7 @@ html{background:var(--bg)}
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.03 · 39</p>
+    <p class="ver">版本 2026.12.04 · 40</p>
   </div>
 </main>
 
@@ -2031,17 +2044,21 @@ $('fsm').addEventListener('click',()=>fsStep(-.5));$('fsp').addEventListener('cl
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 橡皮筋：越拉越费劲 */
 const rubber=(d,lim)=>Math.sign(d)*lim*(1-1/(Math.abs(d)/lim*.55+1));
-function Spring(el,o){const S={x:0,y:0,vx:0,vy:0,tx:0,ty:0,drag:false,press:0,raf:0,last:0};
+function Spring(el,o){const S={x:0,y:0,vx:0,vy:0,tx:0,ty:0,drag:false,press:0,raf:0,last:0,pop:0,live:false,hold:0};const host=el.parentElement;
   const K=o.k||420,C=o.c||17;
   const draw=()=>{const v=Math.hypot(S.vx,S.vy),ang=Math.atan2(S.vy,S.vx),st=Math.min(.32,v*(o.squish||.00042));
     /* 沿运动方向拉长、横向收窄，像一滴水 */
-    const pu=Math.min(.16,Math.abs(S.y-S.ty)/75),p=1+S.press*(o.lift||.08),sx=p*(1+st*Math.abs(Math.cos(ang))-st*.55*Math.abs(Math.sin(ang)))*(1-pu*.35),sy=p*(1+st*Math.abs(Math.sin(ang))-st*.55*Math.abs(Math.cos(ang)))*(1+pu);
+    const pu=Math.min(.16,Math.abs(S.y-S.ty)/75),p=1+S.press*(o.lift||.08),sx=p*(1+S.pop*(o.popx||0))*(1+st*Math.abs(Math.cos(ang))-st*.55*Math.abs(Math.sin(ang)))*(1-pu*.35),sy=p*(1+S.pop*(o.popy||0))*(1+st*Math.abs(Math.sin(ang))-st*.55*Math.abs(Math.cos(ang)))*(1+pu);
     el.style.transform=`translate(${S.x.toFixed(2)}px,${S.y.toFixed(2)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`};
   const tick=t=>{const dt=Math.min(.032,(t-(S.last||t))/1000)||.016;S.last=t;
     if(!S.drag){const ax=-K*(S.x-S.tx)-C*S.vx,ay=-K*(S.y-S.ty)-C*S.vy;S.vx+=ax*dt;S.vy+=ay*dt;S.x+=S.vx*dt;S.y+=S.vy*dt}
-    S.press+=((S.drag?1:0)-S.press)*Math.min(1,dt*14);draw();
-    if(S.drag||Math.abs(S.x-S.tx)>.05||Math.abs(S.y-S.ty)>.05||Math.abs(S.vx)>.5||Math.abs(S.vy)>.5||S.press>.01)S.raf=requestAnimationFrame(tick);
-    else{S.x=S.tx;S.y=S.ty;S.vx=S.vy=0;S.press=0;S.raf=0;S.last=0;draw()}};
+    S.press+=((S.drag?1:0)-S.press)*Math.min(1,dt*14);
+    /* 按住或正在滑：变成透明的液态玻璃、微微鼓起；停稳一小会儿后再慢慢变回扁平 */
+    if(S.drag||Math.abs(S.x-S.tx)>1.5||Math.hypot(S.vx,S.vy)>40)S.hold=t;const live=t-S.hold<140;
+    if(live!==S.live){S.live=live;el.classList.toggle('live',live);host&&host.classList.toggle('glive',live)}
+    S.pop+=((live?1:0)-S.pop)*Math.min(1,dt*(live?15:8));draw();
+    if(S.drag||live||Math.abs(S.x-S.tx)>.05||Math.abs(S.y-S.ty)>.05||Math.abs(S.vx)>.5||Math.abs(S.vy)>.5||S.press>.01||S.pop>.004)S.raf=requestAnimationFrame(tick);
+    else{S.x=S.tx;S.y=S.ty;S.vx=S.vy=0;S.press=0;S.pop=0;S.raf=0;S.last=0;draw()}};
   const go=()=>{if(!S.raf){S.last=0;S.raf=requestAnimationFrame(tick)}};
   S.to=(x,y,now)=>{S.tx=x;S.ty=y;if(now||RM){S.x=x;S.y=y;S.vx=S.vy=0;draw()}else go()};
   S.move=(x,y)=>{const t=performance.now(),dt=Math.max(8,t-(S.mt||t-16))/1000;S.vx=(x-S.x)/dt*.6+S.vx*.4;S.vy=(y-S.y)/dt*.6+S.vy*.4;S.mt=t;S.x=x;S.y=y;go()};
@@ -2060,7 +2077,7 @@ function Elastic(el,o){const S={x:0,y:0,vx:0,vy:0,drag:false,press:0,raf:0,last:
     else{S.x=S.y=S.vx=S.vy=S.press=0;S.raf=0;S.last=0;el.style.transform=''}};
   const go=()=>{if(RM){draw();return}if(!S.raf){S.last=0;S.raf=requestAnimationFrame(tick)}};
   S.grab=()=>{S.drag=true;go()};S.move=(x,y)=>{S.x=x;S.y=y;go()};S.drop=()=>{S.drag=false;go()};return S}
-window.LENS=Spring($('lens'),{k:420,c:24,lift:.12,squish:.00028});lens(true);addEventListener('resize',()=>lens(true));
+window.LENS=Spring($('lens'),{k:420,c:24,lift:.04,squish:.00022,popx:.16,popy:.42});lens(true);addEventListener('resize',()=>lens(true));
 /* 底部导航：栏本身不动；按住小球可以在原地上下左右拉，左右滑有磨砂阻力，松手弹回 */
 {const bar=document.querySelector('.tabs'),L=$('lens');let st=null,justDragged=false;
   /* 磨砂感：小球只跟手指走八成多，而且在每个栏位附近会“粘”一下，越过中间才跳到下一格 */
@@ -2090,7 +2107,7 @@ window.LENS=Spring($('lens'),{k:420,c:24,lift:.12,squish:.00028});lens(true);add
 
 /* ---------- 分段按钮的玻璃滑块：点哪格就弹过去；按住选中那格可以左右拖，松手停在最近的一格 ---------- */
 function segLens(seg){if(seg._lens||!seg.querySelector('button'))return;const L=document.createElement('span');L.className='slens';L.setAttribute('aria-hidden','true');seg.prepend(L);seg.classList.add('lg');seg._lens=L;
-  const SP=Spring(L,{k:560,c:30,lift:.07,squish:.00012}),btns=()=>[...seg.querySelectorAll('button')];
+  const SP=Spring(L,{k:560,c:30,lift:.03,squish:.0001,popx:.1,popy:.3}),btns=()=>[...seg.querySelectorAll('button')];
   const place=now=>{const b=seg.querySelector('button.on');if(!b||!seg.offsetWidth){if(!b)L.style.opacity='0';return}
     const first=L.style.opacity!=='1';L.style.width=b.offsetWidth+'px';L.style.height=b.offsetHeight+'px';SP.to(b.offsetLeft,b.offsetTop,now||first);L.style.opacity='1'};
   seg._place=place;
