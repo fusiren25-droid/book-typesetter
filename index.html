@@ -156,6 +156,7 @@ body{background:transparent}
 .vstep span{min-width:52px;text-align:center;font-size:14px;color:#ddd;font-variant-numeric:tabular-nums}
 .tabs{touch-action:none;user-select:none;-webkit-user-select:none}.tabs.drag .lens{transition:none;transform-origin:center}
 .hero>div,.hero>.thumb{position:relative;z-index:1}
+.ver{text-align:center;font-size:12px;color:var(--mut);margin:8px 0 0}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hist{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--mut);font-size:13px;line-height:1;font-family:inherit;cursor:pointer;padding:8px 4px;min-height:36px;border-radius:8px}
 .hist svg{width:16px;height:16px}.hist:hover{color:var(--ink)}
@@ -334,6 +335,7 @@ body{background:transparent}
       <h3>恢复默认</h3><p class="sub">只重置版式设置，书稿保持不变。</p>
       <div class="row"><button class="b" id="reset">恢复默认版式</button></div>
     </section>
+    <p class="ver">版本 2026.12.03 · 5</p>
   </div>
 </main>
 
@@ -1135,7 +1137,11 @@ $('demo').addEventListener('click',()=>{CUR=null;$('txt').value=SAMPLE;$('title'
 hAll().then(a=>histCount(a.length));
 
 /* 放在网站上时：装成桌面应用、断网也能打开 */
-try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)){
+  const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+  /* 新版本装好后自动刷新一次，不用手动清缓存 */
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}}catch(e){}
 render();
 }
 </script>
