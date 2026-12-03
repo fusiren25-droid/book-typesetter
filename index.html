@@ -243,17 +243,17 @@ html{background:var(--bg)}
 
 @media(max-width:600px){.tabs button{min-height:52px;font-size:11px}.tabs button svg{width:21px;height:21px}.fab{width:62px;height:62px}.bar1{margin:8px 10px 4px}}
 @media(prefers-reduced-motion:reduce){.lens{transition:none}}
-/* ===== 配色：浅色是白配 Claude 橙；深色是墨蓝配烫金（像布面精装书） ===== */
+/* ===== 配色：浅色是白配 Claude 橙；深色是墨蓝配同一个 Claude 橙 ===== */
 :root{--bg:light-dark(#faf9f6,#0f141b);--card:light-dark(#fff,#18202a);--ink:light-dark(#1f1e1b,#e6edf3);--mut:light-dark(#6f6a62,#8fa0b0);--line:light-dark(#ece8e1,#243140);--field:light-dark(#f8f6f2,#131a23);
-  --red:light-dark(#D97757,#DDB46A);--redink:light-dark(#b9563a,#EBC983);--soft:light-dark(#fcefe8,#2a2416);--on:light-dark(#fff,#1f1708);
-  --b1:light-dark(#f6b393,#5a4520);--b2:light-dark(#f9dcbc,#26386e);--b3:light-dark(#cfdbe5,#3b2f5c);--b4:light-dark(#D97757,#DDB46A);
+  --red:light-dark(#D97757,#D97757);--redink:light-dark(#b9563a,#EE9A7E);--soft:light-dark(#fcefe8,#33241f);--on:light-dark(#fff,#fff);
+  --b1:light-dark(#f6b393,#6b3626);--b2:light-dark(#f9dcbc,#26386e);--b3:light-dark(#cfdbe5,#3b2f5c);--b4:light-dark(#D97757,#D97757);
   --gl:light-dark(rgba(255,255,255,.55),rgba(26,34,45,.55));--gl2:light-dark(rgba(255,255,255,.24),rgba(20,28,38,.3))}
 .art i:nth-child(1){background:radial-gradient(circle,var(--b1),transparent 68%)}
 .art i:nth-child(2){background:radial-gradient(circle,var(--b2),transparent 66%)}
 .art i:nth-child(3){background:radial-gradient(circle,var(--b3),transparent 66%)}
 .art i:nth-child(4){background:radial-gradient(circle,var(--b4),transparent 66%)}
 .card{background:light-dark(rgba(255,255,255,.76),rgba(22,30,40,.74));border-color:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.07))}
-.hero{background:linear-gradient(135deg,light-dark(rgba(255,255,255,.78),rgba(22,30,40,.7)) 50%,light-dark(rgba(253,234,224,.74),rgba(64,50,24,.5)))}
+.hero{background:linear-gradient(135deg,light-dark(rgba(255,255,255,.78),rgba(22,30,40,.7)) 50%,light-dark(rgba(253,234,224,.74),rgba(92,46,30,.5)))}
 .dock .glass{--gl:light-dark(rgba(255,255,255,.74),rgba(30,39,51,.66));--gl2:light-dark(rgba(255,255,255,.5),rgba(22,30,40,.5));-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)}
 /* 右边圆球和左边滑动小球用同一种玻璃 */
 .dock .fab.glass{border-color:transparent;background:linear-gradient(180deg,light-dark(rgba(255,255,255,.6),rgba(70,84,102,.46)),light-dark(rgba(255,255,255,.36),rgba(34,44,57,.4)));-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 6px light-dark(rgba(200,50,31,.08),rgba(0,0,0,.2)),0 4px 14px light-dark(rgba(120,60,40,.18),rgba(0,0,0,.4))}
@@ -270,7 +270,7 @@ html{background:var(--bg)}
 <header class="top">
   <div class="bar1 glass">
     <div class="brand"><span class="seal">排</span><span class="n">图书自动排版</span></div>
-    <button class="b" id="openv" aria-label="预览书页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6.5C9.8 5 7 4.6 3.5 5v13c3.5-.4 6.3 0 8.5 1.5 2.2-1.5 5-1.9 8.5-1.5V5C17 4.6 14.2 5 12 6.5Z"/><path d="M12 6.5v13"/></svg>预览</button>
+    <button class="b" id="topimp" aria-label="导入稿件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>导入</button>
     <button class="b pri" id="go">生成 PDF</button>
   </div>
 </header>
@@ -485,7 +485,7 @@ html{background:var(--bg)}
       </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.03 · 20</p>
+    <p class="ver">版本 2026.12.03 · 21</p>
   </div>
 </main>
 
@@ -707,21 +707,34 @@ function vwrap(str,H,fam,wt,sz,ind,align){
   const toks=[];
   for(const seg of String(str).split(/(\*\*[^*]+?\*\*)/)){if(!seg)continue;const b=/^\*\*[^*]+\*\*$/.test(seg),s=b?seg.slice(2,-2):seg.replace(/\*\*/g,'');for(const raw of (s.match(TOK)||[]))toks.push({raw,b})}
   const cols=[];let cur=[],h=0,first=true;const A=sz*(1+LS);
+  /* 竖排里的英文和数字（台湾、香港的习惯）：
+     两位以内的数字横着挤在一格里（纵中横）；三位以上的数字、百分比、年份一个字一格直立往下排；
+     两到四个大写字母的缩写（AI、UBS、GDP）也直立；普通英文单词才整个转过来横躺。 */
+  let gid=0;
   const mk=(raw,b)=>{const w=b?700:wt;raw=VQ[raw]||raw;
-    if(/^[^\S　]+$/.test(raw))return{s:' ',a:sz*.35,b,sp:1};
-    if(raw.length>1||/^[A-Za-z0-9]$/.test(raw)){if(/^\d{1,2}$/.test(raw))return{s:raw,a:A,b};return{s:raw,a:tw(raw,fam,w)*sz+sz*.15,b,r:1}}
-    return{s:raw,a:A,b,r:VROT.has(raw)?1:0,p:VPUN.has(raw)?1:0}};
+    if(/^[^\S　]+$/.test(raw))return[{s:' ',a:sz*.35,b,sp:1}];
+    if(/^\d{1,2}$/.test(raw)){const f=tw(raw,fam,w);return[{s:raw,a:A,b,sx:f>.9?.9/f:0}]}
+    const g=++gid,up=c=>/[.,:·]/.test(c)?{s:c,a:A*.5,b,p:1,g}:/[-–]/.test(c)?{s:c,a:A*.6,b,r:1,g}:{s:c,a:A,b,g};
+    if(/\d/.test(raw)&&/^[0-9.,:%％/+\-–]+$/.test(raw))return[...raw].map(up);
+    if(/^%$/.test(raw)||/^[A-Za-z]$/.test(raw))return[{s:raw,a:A,b}];
+    if(/^[A-Z0-9&]{2,4}$/.test(raw)&&/[A-Z]/.test(raw))return[...raw].map(up);
+    if(raw.length>1)return[{s:raw,a:tw(raw,fam,w)*sz+sz*.15,b,r:1}];
+    return[{s:raw,a:A,b,r:VROT.has(raw)?1:0,p:VPUN.has(raw)?1:0}]};
+  const vt=[];for(const x of toks)vt.push(...mk(x.raw,x.b));
   const lim=()=>H-(first?ind:0),sum=a=>a.reduce((n,t)=>n+t.a,0);
   const flush=last=>{while(cur.length&&cur[cur.length-1].sp)cur.pop();if(!cur.length)return;
     const st=first?ind:0,nat=sum(cur);let gap=0;if(align==='j'&&!last&&cur.length>1)gap=Math.max(0,(lim()-nat)/(cur.length-1));
     let y=st;for(const t of cur){t.y=y+t.a/2;y+=t.a+gap}cols.push({toks:cur,end:y-gap});cur=[];h=0;first=false};
-  for(let i=0;i<toks.length;i++){const t=mk(toks[i].raw,toks[i].b);if(t.sp&&!cur.length)continue;
+  for(let i=0;i<vt.length;i++){const t=vt[i];if(t.sp&&!cur.length)continue;
     if(h+t.a<=lim()+.01||!cur.length){cur.push(t);h+=t.a;continue}
     let carry;
     if(NS.has(t.s)){
-      if(h+t.a<=lim()+sz*1.01&&!NS.has((toks[i+1]||{}).raw)){cur.push(t);flush(false);continue}
+      if(h+t.a<=lim()+sz*1.01&&!NS.has((vt[i+1]||{}).s)){cur.push(t);flush(false);continue}
       carry=[t];while(cur.length>1&&NS.has(cur[cur.length-1].s))carry.unshift(cur.pop());if(cur.length>1)carry.unshift(cur.pop())}
-    else{carry=t.sp?[]:[t];while(cur.length>1&&NE.has(cur[cur.length-1].s))carry.unshift(cur.pop())}
+    else{carry=t.sp?[]:[t];
+      /* 一个数字或缩写不拆到两列 */
+      if(t.g){let k=cur.length;while(k>0&&cur[k-1].g===t.g)k--;if(k>0&&k<cur.length)carry=cur.splice(k).concat(carry)}
+      while(cur.length>1&&NE.has(cur[cur.length-1].s))carry.unshift(cur.pop())}
     flush(false);cur=carry;h=sum(carry)}
   flush(true);return cols}
 
@@ -762,7 +775,7 @@ function build(S,blocks){
     V.np=k=>{V.pg={ops:[],kind:k||'body',chap:V.chap,ln:V.ln,cont:!!V.started};V.pages.push(V.pg);V.x=rgt();if(!V.busy){V.busy=1;vNew();V.busy=0}return V.pg};
     const col=(c,cx,y0,sz,wt,color)=>{const f0=F(wt,sz),f1=F(700,sz);for(const t of c.toks){if(t.sp)continue;const f=t.b?f1:f0;let x=cx,y=top+y0+t.y;
         if(t.p){const d=vink(f,t.s);x+=d[0]*sz;y+=d[1]*sz}
-        V.pg.ops.push({k:'t',x,y,s:t.s,f,c:color,a:'c',r:t.r||0,v:1})}};
+        V.pg.ops.push({k:'t',x,y,s:t.s,f,c:color,a:'c',r:t.r||0,sx:t.sx||0,v:1})}};
     V.put=(cols,sz,wt,color,pitch,y0)=>{for(const c of cols){if(!V.pg||V.x-sz<lft()-.5)V.np();col(c,V.x-sz/2,y0||0,sz,wt,color);V.x-=pitch;V.started=1}};
     const atTop=()=>V.pg&&V.x>=rgt()-1;
     /* 竖排插图：和横排一样，放不下就先排文字，图挪到下一页开头 */
@@ -871,7 +884,7 @@ function build(S,blocks){
       const cs=vwrap(e.s,H-ind-nh-fs*2,fam,wt,sz,0,'l');if(!cs.length)continue;
       if(e.lv<2&&x<lft()+TW-tsz*3)x-=L*(e.lv===0?.8:.3);
       cs.forEach((c,ci)=>{if(x-sz<lft()-.5){T.np();x=lft()+TW}const cx=x-sz/2;
-        for(const t of c.toks){if(t.sp)continue;const f=F(t.b?700:wt,sz);let xx=cx,y=top+ind+t.y;if(t.p){const d=vink(f,t.s);xx+=d[0]*sz;y+=d[1]*sz}T.pg.ops.push({k:'t',x:xx,y,s:t.s,f,c:'#111',a:'c',r:t.r||0,v:1})}
+        for(const t of c.toks){if(t.sp)continue;const f=F(t.b?700:wt,sz);let xx=cx,y=top+ind+t.y;if(t.p){const d=vink(f,t.s);xx+=d[0]*sz;y+=d[1]*sz}T.pg.ops.push({k:'t',x:xx,y,s:t.s,f,c:'#111',a:'c',r:t.r||0,sx:t.sx||0,v:1})}
         if(ci===cs.length-1){T.pg.ops.push({k:'dv',x:cx,y1:top+ind+c.end+fs*.6,y2:bot-nh-fs*.6});[...num].forEach((d,j)=>T.pg.ops.push({k:'t',x:cx,y:bot-nh+j*sz+sz/2,s:d,f:F(400,sz),c:'#111',a:'c',v:1}))}
         x-=L*1.05})}
     T.pages.forEach(p=>p.kind='toc')}
@@ -889,7 +902,7 @@ function build(S,blocks){
   const VX=S.vert?inn:out,RX=S.vert?out:inn,H0=bot-top;
   /* 竖排时把一段字竖着放：从 x 这一列开始往左排 */
   const vput=(pg,str,x,y0,sz,wt,color,maxH,pitch)=>{const cols=vwrap(str,maxH,fam,wt,sz,0,'l');cols.forEach((c,ci)=>{const cx=x-sz/2-ci*(pitch||sz*1.5);
-      for(const t of c.toks){if(t.sp)continue;const f=F(t.b?700:wt,sz);let xx=cx,y=y0+t.y;if(t.p){const d=vink(f,t.s);xx+=d[0]*sz;y+=d[1]*sz}pg.ops.push({k:'t',x:xx,y,s:t.s,f,c:color,a:'c',r:t.r||0,v:1})}});
+      for(const t of c.toks){if(t.sp)continue;const f=F(t.b?700:wt,sz);let xx=cx,y=y0+t.y;if(t.p){const d=vink(f,t.s);xx+=d[0]*sz;y+=d[1]*sz}pg.ops.push({k:'t',x:xx,y,s:t.s,f,c:color,a:'c',r:t.r||0,sx:t.sx||0,v:1})}});
     return{n:cols.length,w:cols.length?(cols.length-1)*(pitch||sz*1.5)+sz:0,h:cols.length?Math.max(...cols.map(c=>c.end)):0}};
   if(cl.length){cpg={ops:[],kind:'copy'};const cs=fs*.78;
     if(S.vert&&S.cpv){/* 竖排版权页：靠左下排，一行一列 */const pitch=cs*1.75;let n=0;const all=cl.map(l=>vwrap(l,H0,fam,400,cs,0,'l'));for(const c of all)n+=Math.max(1,c.length);
@@ -931,6 +944,7 @@ function drawPage(cv,p,k,pr){const m=pr?pr.m:0,bl=pr?pr.b:0,PW=book.PW,PH=book.P
       if(o.r){/* 竖排里横躺的字：括号、破折号、英文数字 */c.translate((o.x+m)*k,(o.y+m)*k);c.rotate(Math.PI/2);c.textAlign='left';
         const ws=ch.map(x=>adv(o.f,x)),tot=ws.reduce((a,b)=>a+b,0);let x=-tot/2;for(let j=0;j<ch.length;j++){c.fillText(ch[j],x*k,0);x+=ws[j]}}
       else if(ch.length<2){c.textAlign=o.a==='c'?'center':o.a==='r'?'right':'left';c.fillText(o.s,(o.x+m)*k,(o.y+m)*k)}
+      else if(o.sx){/* 竖排的两位数：横着挤进一格 */c.translate((o.x+m)*k,(o.y+m)*k);c.scale(o.sx,1);c.textAlign='left';const ws=ch.map(x=>adv(o.f,x)),tot=ws.reduce((a,b)=>a+b,0);let x=-tot/2;for(let j=0;j<ch.length;j++){c.fillText(ch[j],x*k,0);x+=ws[j]}}
       else{const ws=ch.map(x=>adv(o.f,x)),tot=ws.reduce((a,b)=>a+b,0);let x=o.a==='c'?o.x-tot/2:o.a==='r'?o.x-tot:o.x;c.textAlign='left';
         for(let j=0;j<ch.length;j++){c.fillText(ch[j],(x+m)*k,(o.y+m)*k);x+=ws[j]}}
       c.restore()}
@@ -1007,7 +1021,8 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(preview,200
 let lastFocus=null;
 function openV(){if(!book){showTab('file');msg('msg','先导入一本书稿，再来翻看。');return}lastFocus=document.activeElement;$('viewer').hidden=false;document.body.classList.add('lock');preview();$('vscroll').scrollTop=0;$('closev').focus()}
 function closeV(){$('viewer').hidden=true;document.body.classList.remove('lock');io.disconnect();$('desk').innerHTML='';if(lastFocus)lastFocus.focus()}
-for(const id of ['openv','fab','thumb'])$(id).addEventListener('click',openV);
+for(const id of ['fab','thumb'])$(id).addEventListener('click',openV);
+$('topimp').addEventListener('click',()=>$('file').click());
 $('closev').addEventListener('click',closeV);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen())closeV()});
 $('jump').addEventListener('change',()=>{const f=$('desk').querySelector(`[data-i="${$('jump').value}"]`);if(f)f.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
@@ -1422,7 +1437,8 @@ async function makePdf(){if(!book){msg('msg2','还没有书稿：先在“文件
     $('save').hidden=false;$('save').textContent=`下载 PDF（${mb} MB）`;msg('msg2',`生成完成，共 ${n} 页${printing?'，带 3 毫米出血和裁切线':''}${withText?'，文字可以搜索':''}。点“下载 PDF”保存。`);$('save').focus()}
   catch(e){console.error(e);msg('msg2',e.message==='changed'?'生成途中改了书稿或版式，请重新点“生成 PDF”。':'生成失败：这台设备内存不够。请把清晰度调低一档再试。')}
   fill.style.width=pdf?'100%':'0';gos.forEach(b=>b.disabled=false)}
-$('go').addEventListener('click',()=>{showTab('out');scrollTo({top:0});makePdf()});
+$('go').addEventListener('click',()=>{if(pdf&&!$('save').hidden){$('save').click();return}showTab('out');scrollTo({top:0});makePdf()});
+{const lbl=()=>{$('go').textContent=pdf&&!$('save').hidden?'下载 PDF':'生成 PDF'};new MutationObserver(lbl).observe($('save'),{attributes:true,attributeFilter:['hidden']});lbl()}
 $('go2').addEventListener('click',makePdf);
 $('save').addEventListener('click',()=>{if(pdf)saveFile((S.title||'图书')+'.pdf',pdf,'msg2','application/pdf')});
 $('exmd').addEventListener('click',()=>saveFile((S.title||'书稿')+'.md',$('txt').value,'msg3','text/markdown;charset=utf-8'));
