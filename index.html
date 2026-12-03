@@ -316,11 +316,10 @@ html{background:var(--bg)}
 .bar1{display:flex;align-items:center;justify-content:space-between;gap:10px;background:none!important;border:0!important;box-shadow:none!important;padding:0 max(12px,env(safe-area-inset-left))!important}
 .bar1::before{display:none}
 .tpill{display:flex;align-items:center;gap:6px;border-radius:999px;padding:6px;min-height:52px}
-.tpill.tl{padding-right:14px}.tpill .brand{flex:none;gap:8px}
-.top .glass{border-color:transparent;background:linear-gradient(180deg,light-dark(rgba(255,255,255,.6),rgba(70,84,102,.46)),light-dark(rgba(255,255,255,.36),rgba(34,44,57,.4)));-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 6px light-dark(rgba(200,50,31,.08),rgba(0,0,0,.2)),0 4px 14px light-dark(rgba(120,60,40,.18),rgba(0,0,0,.4))}
+.top .glass{border-color:transparent;background:linear-gradient(180deg,light-dark(rgba(255,255,255,.46),rgba(70,84,102,.34)),light-dark(rgba(255,255,255,.22),rgba(34,44,57,.28)));-webkit-backdrop-filter:blur(12px) saturate(175%);backdrop-filter:blur(12px) saturate(175%);touch-action:none;user-select:none;-webkit-user-select:none;will-change:transform;box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 6px light-dark(rgba(200,50,31,.08),rgba(0,0,0,.2)),0 4px 14px light-dark(rgba(120,60,40,.18),rgba(0,0,0,.4))}
 .top .glass::before{display:none}
 .tpill .b:not(.pri){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
-.tpill .menub{width:40px;height:40px;min-height:40px;border-radius:50%}
+.tpill .menub{width:40px;height:40px;min-height:40px;border-radius:50%}.tpill.tl{padding:6px}
 .tpill .b.pri{min-height:40px;border-radius:999px}
 #undo{min-height:40px;border-radius:999px;padding:0 12px}
 @media(max-width:600px){.bar1{margin:8px 0 4px!important}}
@@ -340,7 +339,6 @@ html{background:var(--bg)}
 .pgims{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
 .pgims button{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px;cursor:pointer;color:var(--mut);font:12px/1.3 inherit;font-family:inherit}
 .pgims img{width:76px;height:56px;object-fit:cover;border-radius:6px;display:block}
-.qinfo{display:flex;flex-direction:column;gap:4px;margin:4px 0 2px;font-size:14px}.qinfo b{font:700 16px "Noto Serif SC",serif}
 
 </style>
 </head>
@@ -348,7 +346,7 @@ html{background:var(--bg)}
 <header class="top">
   <div class="bar1">
     <div class="tpill tl glass"><button class="b menub" id="menub" aria-label="菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-<div class="brand"><span class="seal">排</span><span class="n">图书自动排版</span></div></div>
+</div>
     <div class="tpill tr glass"><button class="b" id="undo" aria-label="撤销上一步" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>撤销</button>
 <button class="b pri" id="go">生成 PDF</button></div>
   </div>
@@ -366,11 +364,6 @@ html{background:var(--bg)}
       <div class="hrow"><h3>导入文件</h3><button class="hist" id="histbtn" aria-label="转换记录" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="histn">记录</span></button></div><p class="sub" id="impsub">读出文字后自动排成书页；多个文件按顺序合并。</p>
       <label class="drop" id="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg><strong id="dropt">拖入文件，或点这里选择</strong><small>PDF · Word · TXT · Markdown · EPUB · HTML · ODT · RTF</small><input id="file" type="file" multiple accept=".pdf,.docx,.doc,.txt,.md,.markdown,.epub,.html,.htm,.xhtml,.odt,.rtf,.btbook"></label>
       <div class="msg" id="msg" role="status"></div>
-    </section>
-    <section class="card" id="qcard">
-      <h3>书名与版权页</h3>
-      <div class="qinfo" id="qinfo"></div>
-      <div class="row"><button class="b pri" id="qcp">添加版权页</button><button class="b" id="qtitle">改书名、作者</button><button class="b" id="qcv">封面</button></div>
     </section>
     <section class="card">
       <h3>书稿</h3><p class="sub">直接改，书页跟着更新。</p>
@@ -613,7 +606,7 @@ html{background:var(--bg)}
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.03 · 28</p>
+    <p class="ver">版本 2026.12.03 · 29</p>
   </div>
 </main>
 
@@ -1999,6 +1992,14 @@ window.LENS=Spring($('lens'),{k:420,c:24,lift:.12,squish:.00028});lens(true);add
   F.addEventListener('pointerup',end);F.addEventListener('pointercancel',end);
   F.addEventListener('click',e=>{if(justDragged){e.stopImmediatePropagation();e.preventDefault()}},true)}
 
+/* 顶栏两块玻璃：按住在原地上下左右拉，松手弹回；拉过就不触发里面的按钮 */
+for(const P of document.querySelectorAll('.tpill')){const ES=Elastic(P,{travel:7,stretch:P.classList.contains('tl')?.16:.09,span:200,lift:.06,k:420,c:36});let st=null,dragged=false;
+  P.addEventListener('pointerdown',e=>{if(e.button)return;st={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};ES.grab()});
+  addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.moved&&Math.hypot(dx,dy)<6)return;st.moved=true;ES.move(dx,dy)});
+  const end=e=>{if(!st||e.pointerId!==st.id)return;if(st.moved){dragged=true;setTimeout(()=>dragged=false,0)}st=null;ES.drop()};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  P.addEventListener('click',e=>{if(dragged){e.stopImmediatePropagation();e.preventDefault()}},true)}
+
 /* ---------- 版面：上下展开，标题行上显示现在的设置 ---------- */
 const THH={plain:'简约：章标题居中，下面一条短线。',lit:'文学：章号小字在上，标题居中，留白多，页眉不加线，适合小说、散文。',biz:'商业：大号数字章号，标题靠左，整条粗线，节标题前有竖条，适合商业、管理类。',classic:'古典：章号两边各一条线，标题下一个小菱形，页眉双线，适合历史、文化类。'};
 $('colseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('cols').value===b.dataset.v)return;$('cols').value=b.dataset.v;$('cols').dispatchEvent(new Event('change'))});
@@ -2229,11 +2230,7 @@ $('imgpick').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
 
 /* ---------- 第一页的“书名与版权页”，以及各处跳转 ---------- */
 const goEl=(tab,id,focus)=>{showTab(tab);setTimeout(()=>{const el=$(id);if(!el)return;const r=el.getBoundingClientRect();scrollTo({top:scrollY+r.top-90,behavior:'smooth'});if(focus)el.focus({preventScroll:true})},60)};
-$('qcp').addEventListener('click',()=>{const n=$('copy').value.split('\n').filter(x=>x.trim()).length;
-  if(!$('cp').checked||!n){if(!$('cp').checked){$('cp').checked=true;$('cp').dispatchEvent(new Event('change',{bubbles:true}))}if(!n)$('cpauto').click();toast('版权页已加上，可以接着改')}
-  goEl('copy','copy')});
-$('qtitle').addEventListener('click',()=>goEl('copy','title',true));
-for(const id of ['qcv','gocv'])$(id).addEventListener('click',()=>goEl('page','cvcard'));
+$('gocv').addEventListener('click',()=>goEl('page','cvcard'));
 $('acc-chstat').addEventListener('toggle',()=>{if($('acc-chstat').open)chStats()});
 /* 预览里每页下面的按钮 */
 $('desk').addEventListener('click',e=>{const a=e.target.closest('.pgact');if(a){closeV();const k=a.dataset.a;
@@ -2386,9 +2383,7 @@ function cpInfo(){const P0=cpParse($('copy').value),A=cpAuto();
   else if(!n)t='版权页还是空的。点“自动补全”按书名、作者、开本和字数生成常用的几行，或者直接在下面的全文框里写。';
   else{const src=CPSRC==='front'?'从稿件开头识别到了版权信息，':CPSRC==='end'?'从稿件末尾识别到了版权信息，':'';
     const where=S0.cpp==='end'?'排在全书最后一页':S0.tp?'排在扉页背面':'扉页关掉了，排在书的最前面';t=`${src}共 ${n} 行，${where}。`}
-  $('cpwhere').textContent=t;$('cpgo').hidden=ci<0;
-  const has=S0.cp&&n>0;$('qcp').textContent=has?'改版权页':'添加版权页';$('qcp').classList.toggle('pri',!has);
-  $('qinfo').innerHTML=`<b>《${esc(S0.title||'未命名')}》</b><span class="sub" style="margin:0">${esc([S0.sub,S0.author].filter(Boolean).join(' · ')||'还没填作者')}</span><span class="sub" style="margin:0">版权页：${has?`有，${n} 行，${S0.cpp==='end'?'在全书最后一页':'在扉页背面'}`:'还没有，点下面一键加上'}${COVER?' · 封面：已上传':' · 封面：没有图，用文字封面'}</span>`}
+  $('cpwhere').textContent=t;$('cpgo').hidden=ci<0;}
 for(const k of CPIN)$(cfid(k)).addEventListener('input',e=>cpSet(k,e.target.value));
 $('copy').addEventListener('input',()=>cpInfo());
 $('cpp').addEventListener('change',()=>cpInfo());
