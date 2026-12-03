@@ -459,6 +459,13 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
 .tools4 .b svg{width:21px!important;height:21px!important;margin:0!important}
 .pfok{margin:6px 0 2px;color:#2f8a4e;font-size:13.5px}
 
+/* 版式里的预览细条：滚动时一直停在顶栏下面，改字号、行距、缩进、页边距马上看到 */
+.lvstrip{position:sticky;top:calc(env(safe-area-inset-top) + 70px);z-index:5;margin:0 0 12px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 6px 20px light-dark(rgba(90,50,30,.16),rgba(0,0,0,.45)),0 0 0 1px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));transition:height .3s cubic-bezier(.22,1,.36,1)}
+.lvbox{display:block;width:100%;padding:0;border:0;background:#fff;cursor:zoom-in}
+.lvbox canvas{display:block;width:100%;height:auto}
+.lvx{position:absolute;right:8px;top:8px;border:0;border-radius:999px;padding:4px 11px;font:12.5px/1.4 inherit;font-family:inherit;color:#5b524b;background:rgba(255,255,255,.82);box-shadow:0 1px 4px rgba(0,0,0,.15);cursor:pointer}
+.lvstrip.mini .lvbox{max-height:44px;overflow:hidden}
+
 </style>
 </head>
 <body>
@@ -476,7 +483,7 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
 <main class="wrap">
   <section class="card hero">
     <button class="thumb" id="thumb" aria-label="打开预览"><canvas id="tcv"></canvas><span>点开翻书</span></button>
-    <div><h2 id="hTitle">还没有书稿</h2><div class="by" id="hBy">拖入 Word、PDF 等文件，或在“书稿”里粘贴文字</div><div class="chips" id="chips"><span>正在准备…</span></div><button class="linkb" id="demo" hidden>先看看示例效果</button></div>
+    <div><h2 id="hTitle" translate="no">还没有书稿</h2><div class="by" id="hBy" translate="no">拖入 Word、PDF 等文件，或在“书稿”里粘贴文字</div><div class="chips" id="chips"><span>正在准备…</span></div><button class="linkb" id="demo" hidden>先看看示例效果</button></div>
   </section>
 
   <div id="p-file">
@@ -532,7 +539,7 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
         <div><label class="f" for="author">作者</label><input id="author" type="text" value="佚名"></div>
       </div>
       <label class="f" for="sub">副标题</label><input id="sub" type="text" placeholder="可不填">
-      <p class="sub" style="margin-top:10px">封面图、封面展开图在“版面”最下面的“封面与印刷”里。<button class="linkb" id="gocv">去设置封面 ›</button></p>
+      <p class="sub" style="margin-top:10px">封面图、封面展开图在“版式”最下面的“封面与印刷”里。<button class="linkb" id="gocv">去设置封面 ›</button></p>
       <div class="acc-list" style="margin-top:8px">
       <details class="acc"><summary><b>丛书名、出版社</b><span>可不填</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <div class="two">
@@ -576,6 +583,7 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
   </div>
 
   <div id="p-text" hidden>
+    <div class="lvstrip" id="lvstrip" hidden><button class="lvbox" id="lvbox" aria-label="边调边看：点一下翻到这一页"><canvas id="lvcv"></canvas></button><button class="lvx" id="lvtog" aria-label="收起或展开预览条">收起</button></div>
     <section class="card">
       <h3>一键套用</h3>
       <div class="seg" id="themeseg" aria-label="整体风格"><button data-v="plain">简约</button><button data-v="lit">文学</button><button data-v="biz">商业</button><button data-v="classic">古典</button></div>
@@ -725,7 +733,7 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.04 · 45</p>
+    <p class="ver">版本 2026.12.04 · 46</p>
   </div>
 </main>
 
@@ -790,6 +798,7 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
     <div class="msg" id="msg5" role="status"></div>
   </div></details>
   <details class="acc"><summary><b>设置</b><span>外观、夜间翻书、提醒</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+    <label class="f">界面语言</label><div class="seg" id="lang" translate="no"><button data-v="zh-Hans">简体</button><button data-v="zh-Hant">繁體</button><button data-v="en">English</button></div>
     <label class="f">外观</label><div class="seg" id="appear"><button data-v="auto">跟随系统</button><button data-v="light">浅色</button><button data-v="dark">深色</button></div>
     <div class="sw" style="grid-template-columns:minmax(0,1fr)"><label>夜间翻书（预览变暗）<input id="night" type="checkbox"></label><label>改了很多时提醒备份<input id="bkremind" type="checkbox" checked></label></div>
     <div class="row"><button class="b" id="reset">恢复默认版式</button></div>
@@ -803,9 +812,9 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
 <div class="banner glass" id="bkban" hidden><span>改了不少内容，建议下载一份备份，换设备或清浏览器都不怕。</span><button class="b pri" id="bkdo">下载备份</button><button class="b" id="bkno">以后再说</button></div>
 <div class="guide" id="guide" hidden role="dialog" aria-modal="true" aria-label="使用说明"><div class="gbox glass">
   <div class="gstep" data-i="0"><b>1　导入书稿</b><p>把 Word、PDF、TXT 等文件拖进“文件”里的导入框，书名、作者、目录、版权页会自动识别。</p></div>
-  <div class="gstep" data-i="1" hidden><b>2　调整版式</b><p>底栏的“文字”“版面”里换风格、字号、页边距；“版权”里改书名、作者、版权页。顶上的“撤销”随时退回一步。</p></div>
+  <div class="gstep" data-i="1" hidden><b>2　调整版式</b><p>底栏的“版式”里换风格、字号、页边距；“版权”里改书名、作者、版权页。顶上的“撤销”随时退回一步。</p></div>
   <div class="gstep" data-i="2" hidden><b>3　翻书看效果</b><p>点右下角的圆按钮翻书；每页下面有“改这页”“加图”，点插图可以改大小，版权页下面有“改版权页”。</p></div>
-  <div class="gstep" data-i="3" hidden><b>4　生成 PDF</b><p>点右上角“生成 PDF”，好了会变成“下载 PDF”。封面在“版面”里；印前检查、Word、电子书在“导出”里；书架、备份、设置在左上角的菜单里。</p></div>
+  <div class="gstep" data-i="3" hidden><b>4　生成 PDF</b><p>点右上角“生成 PDF”，好了会变成“下载 PDF”。封面在“版式”里；印前检查、Word、电子书在“导出”里；书架、备份、设置在左上角的菜单里。</p></div>
   <div class="row" style="justify-content:space-between"><span id="gdots"></span><span><button class="b" id="gskip">跳过</button><button class="b pri" id="gnext">下一步</button></span></div>
 </div></div>
 <div class="art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1377,7 +1386,7 @@ let VKEEP=null;
 /* 现在看到的是哪一页 */
 function vCur(){const sc=$('vscroll'),r=sc.getBoundingClientRect(),y=r.top+Math.min(140,r.height*.3);let best=0,bd=1e9;for(const f of $('desk').children){const b=f.getBoundingClientRect();const dd=b.bottom<y?y-b.bottom:b.top>y?b.top-y:0;if(dd<bd){bd=dd;best=+f.dataset.i}if(b.top>y+r.height)break}return best}
 function vPos(){if(!book||!isOpen())return;const i=vCur(),n=book.pages.length;let ch='';if(i>=book.front)for(const e of book.toc)if(e.lv<2&&book.front+e.p-1<=i)ch=e.s;
-  $('vposn').textContent=(i>=book.front?`第 ${i-book.front+1} / ${book.body} 页`:label(i)||'书前')+(ch?' · '+ch:'')}
+  $('vposn').innerHTML=esc(i>=book.front?`第 ${i-book.front+1} / ${book.body} 页`:label(i)||'书前')+(ch?'<span translate="no"> · '+esc(ch)+'</span>':'')}
 {let t=0;$('vscroll').addEventListener('scroll',()=>{if(t)return;t=setTimeout(()=>{t=0;vPos()},120)},{passive:true})}
 for(const[id,d]of[['vprev',-1],['vnext',1]])$(id).addEventListener('click',()=>{const sp=$('spread').checked,i=vCur()+d*(sp?2:1),f=$('desk').querySelector(`[data-i="${Math.max(0,Math.min(book.pages.length-1,i))}"]`);if(f)f.scrollIntoView({block:'start',behavior:'smooth'})});
 try{if(localStorage.getItem('bt-vhint')==='0')$('vhint').hidden=true}catch(e){}
@@ -1386,13 +1395,13 @@ function capBtns(p,i){if(/^(body|open)$/.test(p.kind)&&p.ln!=null)return`<button
   if(p.kind==='copy')return`<button class="pgact pri" data-a="copy">改版权页</button>`;if(p.kind==='title')return`<button class="pgact" data-a="title">改书名</button>`;
   if(p.kind==='cover'||p.kind==='back')return`<button class="pgact" data-a="cover">换封面</button>`;if(p.kind==='toc')return`<button class="pgact" data-a="toc">目录设置</button>`;return''}
 function fillJump(){const opts=[['0','从头开始']];{const ti=book.pages.findIndex(p=>p.kind==='toc');if(ti>-1)opts.push([String(ti),'目录'])}for(const e of book.toc)if(e.lv<2)opts.push([String(book.front+e.p-1),(e.lv===1&&book.toc.some(x=>x.lv===0)?'　':'')+e.s]);
-  $('jump').innerHTML=opts.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('')}
+  $('jump').innerHTML=opts.map(([v,t],k)=>`<option value="${v}"${k>1||(k===1&&t!=='目录')?' translate="no"':''}>${esc(t)}</option>`).join('')}
 function empty(){try{steps()}catch(e){}dropMini(false);const c=$('tcv'),W=112*(devicePixelRatio||1)*1.2,H=W*S.h/S.w;c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.fillStyle='#e9e5df';for(let i=0;i<9;i++)x.fillRect(W*.16,H*(.22+i*.065),W*(i%4===3?.42:.68),Math.max(1,H*.012));
-  $('hTitle').textContent='还没有书稿';$('hBy').textContent='拖入 Word、PDF 等文件，或在“书稿”里粘贴文字';
+  $('hTitle').textContent='还没有书稿';$('hBy').textContent='拖入 Word、PDF 等文件，或在“书稿”里粘贴文字';$('hTitle').setAttribute('translate','yes');$('hBy').setAttribute('translate','yes');
   $('chips').innerHTML=szChip();$('demo').hidden=false;$('thumb').querySelector('span').hidden=true;$('fabn').textContent='—';$('vt').textContent='预览'}
 function hero(){$('demo').hidden=true;dropMini(true);$('thumb').querySelector('span').hidden=false;try{steps()}catch(e){}const k=(112/book.PW)*(devicePixelRatio||1)*1.2,i=S.tp?0:book.front;drawPage($('tcv'),book.pages[Math.min(i,book.pages.length-1)],k);
-  $('hTitle').textContent=S.title||'未命名';$('hBy').textContent=[S.sub,S.author].filter(Boolean).join(' · ')||'　';
+  $('hTitle').setAttribute('translate','no');$('hBy').setAttribute('translate','no');$('hTitle').textContent=S.title||'未命名';$('hBy').textContent=[S.sub,S.author].filter(Boolean).join(' · ')||'　';
   const n=$('txt').value.replace(/\s|^[#>].*$/gm,'').length;
   const spine=String(spineMM());
   $('chips').innerHTML=szChip()+[`共 ${book.pages.length} 页`,`约 ${n.toLocaleString('zh-CN')} 字`].map(t=>`<span>${esc(t)}</span>`).join('');
@@ -1416,8 +1425,8 @@ async function render(){const my=++run;S=readS();const text=$('txt').value;
   /* 有字体刚加载完：清掉旧的字宽，换新画布重新量 */
   /* 每次重排都换新画布量字宽：浏览器会在旧画布里缓存字体换上之前量过的结果 */
   FVseen=FV;wc.clear();advM.clear();CW.clear();SAMP.length=0;mc=document.createElement('canvas').getContext('2d');advC=document.createElement('canvas').getContext('2d');
-  if(!text.trim()){book=null;empty();autoChk();try{zhLbl()}catch(e){}sums();cpInfo();try{szSync()}catch(e){}pdf=null;$('save').hidden=true;persist();return}
-  book=build(S,parse(text,S));hero();fillJump();preview();sums();cpInfo();spInfo();myList();CVPDF=CVJPG=null;$('cvsave').hidden=$('cvjpg').hidden=true;if(PGE.on){fillPages();if(PGE.i<0)pgLoad(pgIndex(PGE.n||1))}try{szSync()}catch(e){}autoChk();try{zhLbl()}catch(e){}
+  if(!text.trim()){book=null;empty();autoChk();lvSoon();try{zhLbl()}catch(e){}sums();cpInfo();try{szSync()}catch(e){}pdf=null;$('save').hidden=true;persist();return}
+  book=build(S,parse(text,S));hero();fillJump();preview();sums();cpInfo();spInfo();myList();CVPDF=CVJPG=null;$('cvsave').hidden=$('cvjpg').hidden=true;if(PGE.on){fillPages();if(PGE.i<0)pgLoad(pgIndex(PGE.n||1))}try{szSync()}catch(e){}autoChk();lvSoon();try{zhLbl()}catch(e){}
   /* 排完再核对：如果字体在排版途中才换上，量出来的字宽会对不上，自动重排一次 */
   {let n=0;const chk=()=>{if(my!==run)return;const nc=document.createElement('canvas').getContext('2d');
     if(SAMP.some(([f,t,w])=>{nc.font=f;return Math.abs(nc.measureText(t).width/100-w)>.002})){if(++redo<4){FV++;schedule(true)}}else if(++n<3)setTimeout(chk,700)};setTimeout(chk,250)}
@@ -1444,7 +1453,7 @@ $('jump').addEventListener('change',()=>{const f=$('desk').querySelector(`[data-
 const tabs=[...document.querySelectorAll('.tabs button')];
 function lens(now){const b=tabs.find(x=>x.getAttribute('aria-selected')==='true');if(!b)return;$('lens').style.width=b.offsetWidth+'px';if(window.LENS)LENS.to(b.offsetLeft-6,0,now===true)}
 addEventListener('resize',lens);
-function showTab(t){if(t==='page')t='text';if(t==='copy')requestAnimationFrame(()=>{const r=$('cprows');r&&r._refit&&r._refit()});for(const b of tabs){const on=b.dataset.t===t;b.setAttribute('aria-selected',on);$('p-'+b.dataset.t).hidden=!on}lens();try{location.hash!=='#'+t&&history.replaceState(null,'','#'+t)}catch(e){}}
+function showTab(t){if(t==='page')t='text';if(t==='text')setTimeout(lvSoon,0);if(t==='copy')requestAnimationFrame(()=>{const r=$('cprows');r&&r._refit&&r._refit()});for(const b of tabs){const on=b.dataset.t===t;b.setAttribute('aria-selected',on);$('p-'+b.dataset.t).hidden=!on}lens();try{location.hash!=='#'+t&&history.replaceState(null,'','#'+t)}catch(e){}}
 tabs.forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.t);scrollTo({top:0})}));
 /* 三步引导 */
 function steps(){if(!$('steps'))return;const t=$('txt').value.trim(),own=t&&!t.startsWith('# 前言\n这是一份示例稿件');const li=document.querySelectorAll('#steps li');
@@ -2284,7 +2293,7 @@ const STYLEF=['theme','pnfmt','hdrm','orn','dropcap','widow','cols','size','pw',
 const myGet=()=>{try{return JSON.parse(localStorage.getItem('bt-mystyles')||'[]')}catch(e){return[]}},mySet=a=>{try{localStorage.setItem('bt-mystyles',JSON.stringify(a))}catch(e){}};
 const curStyle=()=>Object.fromEntries(STYLEF.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]));
 function myList(){const a=myGet(),cur=JSON.stringify(curStyle());
-  $('mylist').innerHTML=a.map((x,i)=>`<span class="${JSON.stringify(Object.fromEntries(STYLEF.map(k=>[k,x.f[k]])))===cur?'on':''}"><button data-i="${i}" class="use">${esc(x.name)}</button><button data-i="${i}" class="x" aria-label="删除 ${esc(x.name)}">×</button></span>`).join('');
+  $('mylist').innerHTML=a.map((x,i)=>`<span class="${JSON.stringify(Object.fromEntries(STYLEF.map(k=>[k,x.f[k]])))===cur?'on':''}"><button data-i="${i}" class="use" translate="no">${esc(x.name)}</button><button data-i="${i}" class="x" aria-label="删除 ${esc(x.name)}">×</button></span>`).join('');
   $('myhint').hidden=!!a.length}
 $('mysave').addEventListener('click',()=>{$('myadd').hidden=false;$('myname').value='';$('myname').focus()});
 $('myno').addEventListener('click',()=>{$('myadd').hidden=true});
@@ -2303,7 +2312,7 @@ function pageOfLine(line,needle){const L=bodyPages();if(!L.length)return -1;let 
   if(nd)for(let j=k;j<L.length&&book.pages[L[j]].ln===ln;j++)if(pageText(L[j]).includes(nd))return L[j];
   return L[k]}
 function hitHTML(i,ty,line,pos,len){const a=Math.max(0,pos-16),ctx=esc(line.slice(a,pos))+'<mark>'+esc(line.slice(pos,pos+len)||' ')+'</mark>'+esc(line.slice(pos+len,pos+len+16));
-  return`<li data-i="${i}" data-q="${esc(line.slice(pos,pos+len))}" data-c="${esc(line.slice(Math.max(0,pos-6),pos+len+6))}"><b>${i>=0?`第 ${i-book.front+1} 页`:'书稿开头'}</b>${ty?`<span class="ty">${esc(ty)}</span>`:''}<span class="cx">${a?'…':''}${ctx}${pos+len+16<line.length?'…':''}</span></li>`}
+  return`<li data-i="${i}" data-q="${esc(line.slice(pos,pos+len))}" data-c="${esc(line.slice(Math.max(0,pos-6),pos+len+6))}"><b>${i>=0?`第 ${i-book.front+1} 页`:'书稿开头'}</b>${ty?`<span class="ty">${esc(ty)}</span>`:''}<span class="cx" translate="no">${a?'…':''}${ctx}${pos+len+16<line.length?'…':''}</span></li>`}
 function goHit(li){const i=+li.dataset.i;if(i<0)return;edMode('page');pgLoad(i);const ta=$('pgtxt'),c=li.dataset.c,q=li.dataset.q;
   let p=c?ta.value.indexOf(c):-1;p=p>-1?p+c.indexOf(q):ta.value.indexOf(q);
   setTimeout(()=>{const r=$('edmode').getBoundingClientRect();scrollTo({top:scrollY+r.top-90,behavior:'smooth'});if(p>-1){ta.focus({preventScroll:true});ta.setSelectionRange(p,p+q.length)}},60)}
@@ -2474,7 +2483,7 @@ const EXTRA=[{name:'按页改',kw:'页码 改某一页 跳页',path:['文件','�
   {name:'生成 PDF',kw:'pdf 下载 导出',path:['右上角'],act:()=>openGo()},{name:'我的书架',kw:'书架 以前的书 历史 记录',path:['菜单'],act:()=>openSheet()},{name:'使用说明',kw:'帮助 教程 引导',path:['菜单'],act:()=>guide(0)}];
 function srIndex(){const out=[],seen=new Set(),roots=[...document.querySelectorAll('[id^="p-"]'),$('menu')];
   const where=el=>{const pane=el.closest('[id^="p-"]'),tab=pane?pane.id.slice(2):el.closest('#menu')?'menu':null;const sec=(el.closest('section.card')||{querySelector:()=>null}).querySelector('h3'),det=el.closest('details');
-    return{tab,path:[TABN[tab],sec&&sec.textContent,det&&det.querySelector('summary b').textContent].filter((x,i,a)=>x&&a.indexOf(x)===i)}};
+    return{tab,path:[trText(TABN[tab]),sec&&sec.textContent,det&&det.querySelector('summary b').textContent].filter((x,i,a)=>x&&a.indexOf(x)===i)}};
   const add=(name,el,kw)=>{name=(name||'').replace(/\s+/g,' ').replace(/[（(].*$/,'').trim();if(!name||name.length>24||!el)return;const w=where(el);if(!w.tab||!TABN[w.tab])return;const k=name+'|'+w.path.join();if(seen.has(k))return;seen.add(k);out.push({name,el,kw:(kw||'')+' '+(SYN[el.id]||''),...w})};
   for(const r of roots){
     r.querySelectorAll('details.acc>summary').forEach(sm=>add(sm.querySelector('b').textContent,sm.parentElement,(sm.querySelector('span')||{}).textContent));
@@ -2543,8 +2552,54 @@ $('pardel').addEventListener('click',()=>{if(!PAR)return;VKEEP=PAR.i;txtEdit(raw
     else if(a==='brk'){VKEEP=i;txtEdit(raw=>raw.splice(ln,0,'---'));toast('已从这段起另起一页')}
     else if(a==='blank'){VKEEP=i;txtEdit(raw=>raw.splice(pgEnd(i),0,'--- 空白页 ---'));toast('已插入一页空白页')}})}
 
+/* ---------- 版式里的预览细条 ---------- */
+let LVI=-1,LVraf=0,LVLN=null,LVTX='';
+function lvPick(){if(!book)return -1;let best=-1,bn=0;for(let i=book.front;i<Math.min(book.pages.length,book.front+14);i++){const p=book.pages[i];if(p.kind!=='body')continue;const n=p.ops.filter(o=>o.k==='t').length;if(n>bn*1.2){bn=n;best=i}if(bn>200)break}return best<0?book.front:best}
+function lvDraw(){LVraf=0;const box=$('lvstrip');if(!book||$('p-text').hidden){box.hidden=!book;return}box.hidden=false;
+  /* 盯住同一段文字：第一次挑一页正文里的一段，之后不管怎么调，都显示这段所在的位置 */
+  const raw=$('txt').value.split('\n');if(LVLN==null||LVTX!==(raw[LVLN]||'')){const j=lvPick(),q=book.pages[j];const o=q&&q.ops.find(o=>o.k==='t'&&o.ln!=null&&!/^#/.test(raw[o.ln]||'')&&(raw[o.ln]||'').length>40);LVLN=o?o.ln:null;LVTX=LVLN!=null?raw[LVLN]:''}
+  let i=-1,yy=null;if(LVLN!=null)for(let a=book.front;a<book.pages.length&&i<0;a++)for(const o of book.pages[a].ops)if(o.k==='t'&&o.ln===LVLN){i=a;yy=yy==null?o.y:Math.min(yy,o.y);if(S.vert)break}
+  if(i<0){i=lvPick();yy=null}LVI=i;const p=book.pages[i];if(!p)return;
+  const W=$('lvbox').clientWidth||340,dpr=Math.min(3,devicePixelRatio||1),k=W*dpr/book.PW,off=document.createElement('canvas');drawPage(off,p,k);
+  const mini=box.classList.contains('mini'),hh=Math.round((mini?44:Math.min(190,W*.52))*dpr),y0=Math.max(0,Math.min(off.height-hh,(S.vert||yy==null?Math.min(S.mt*MM*.55,book.PH*.08):yy-S.fs*S.lh*1.1)*k)),h=Math.round(Math.min(off.height-y0,hh));
+  const cv=$('lvcv');cv.width=off.width;cv.height=h;const c=cv.getContext('2d');c.drawImage(off,0,y0,off.width,h,0,0,off.width,h);
+  const g=c.createLinearGradient(0,h-26*dpr,0,h);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,1)');c.fillStyle=g;c.fillRect(0,h-26*dpr,off.width,26*dpr)}
+const lvSoon=()=>{if(!LVraf)LVraf=requestAnimationFrame(lvDraw)};
+$('lvbox').addEventListener('click',()=>{if(LVI<0)return;openV();setTimeout(()=>{const f=$('desk').querySelector(`[data-i="${LVI}"]`);if(f)f.scrollIntoView({block:'start'})},120)});
+$('lvtog').addEventListener('click',()=>{const m=$('lvstrip').classList.toggle('mini');$('lvtog').textContent=m?'展开':'收起';try{localStorage.setItem('bt-lvmini',m?'1':'0')}catch(e){}lvDraw()});
+try{if(localStorage.getItem('bt-lvmini')==='1'){$('lvstrip').classList.add('mini');$('lvtog').textContent='展开'}}catch(e){}
+addEventListener('resize',lvSoon);
+
+/* ---------- 界面语言：简体（原样）、繁體（OpenCC 逐句转换）、English（词表） ----------
+   只翻译界面上的字；书名、正文、目录、查找结果这些书里的内容不动（标了 translate="no"） */
+const UIL={cur:'zh-Hans',cache:new Map(),cc:null,en:null};
+function enTr(t){const E=UIL.en;if(!E)return t;let r=E.d[t];if(r!=null)return r;
+  for(const[re,to]of E.rx){const m=t.match(re);if(m){if(to.startsWith('SIZE:')){const nm=m[1];return(E.s[nm]||enTr(nm))+' ('+m[2]+'×'+m[3]+')'}return m[0].replace(re,to).replace(/⟦(.*?)⟧/g,(_,x)=>enTr(x))}}
+  if(t.includes(' · ')){const ps=t.split(' · ');const o=ps.map(enTr);if(o.some((x,i)=>x!==ps[i]))return o.join(' · ')}
+  if(t.includes('、')&&t.length<40){const ps=t.split('、');const o=ps.map(enTr);if(o.every((x,i)=>x!==ps[i]))return o.join(', ')}
+  return t}
+function trText(s0){if(UIL.cur==='zh-Hans'||!s0)return s0;const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s0),core=m[2];if(!core||!/[㐀-鿿]/.test(core))return s0;
+  let r=UIL.cache.get(core);if(r==null){r=UIL.cur==='en'?enTr(core):(UIL.cc?UIL.cc(core):core);UIL.cache.set(core,r)}return m[1]+r+m[3]}
+const I18N_SKIP='script,style,textarea,[translate=no]',I18N_AT=['placeholder','title','aria-label'];
+function i18nText(n){const p=n.parentElement;if(!p||p.closest(I18N_SKIP))return;if(n._set!==n.nodeValue)n._o=n.nodeValue;const v=trText(n._o);n._set=v;if(v!==n.nodeValue)n.nodeValue=v}
+function i18nEl(e){if(e.closest(I18N_SKIP))return;for(const a of I18N_AT){if(!e.hasAttribute(a))continue;const cur=e.getAttribute(a);e._oa=e._oa||{};e._sa=e._sa||{};if(e._sa[a]!==cur)e._oa[a]=cur;const v=trText(e._oa[a]);e._sa[a]=v;if(v!==cur)e.setAttribute(a,v)}}
+function i18nTree(root){if(root.nodeType===3){i18nText(root);return}if(root.nodeType!==1)return;if(root.closest&&root.closest(I18N_SKIP))return;i18nEl(root);root.querySelectorAll('*').forEach(i18nEl);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())i18nText(n)}
+const I18N_MO=new MutationObserver(ms=>{if(UIL.cur==='zh-Hans'&&!UIL.restoring)return;for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(i18nTree);else if(m.type==='characterData')i18nText(m.target);else if(m.type==='attributes')i18nEl(m.target)}});
+I18N_MO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_AT});
+const DOCT=document.title;
+async function setLang(l,quiet){if(l==='zh-Hant'&&!UIL.cc){try{await load(LIB.occ);UIL.cc=window.OpenCC.Converter({from:'cn',to:'tw'})}catch(e){if(!quiet)toast('繁體词库没加载成功，请稍后再试');l='zh-Hans'}}
+  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    const E=window.I18N_EN;UIL.en={d:E.d,s:E.s,rx:E.r.map(([a,b])=>[new RegExp(a),b])}}catch(e){if(!quiet)toast('English 词表没加载成功，请稍后再试');l='zh-Hans'}}
+  UIL.cur=l;UIL.cache.clear();try{localStorage.setItem('bt-lang',l)}catch(e){}
+  document.documentElement.lang=l==='en'?'en':l==='zh-Hant'?'zh-TW':'zh-CN';i18nTree(document.body);document.title=trText(DOCT);
+  for(const b of [...$('lang').children].filter(x=>x.tagName==='BUTTON'))b.classList.toggle('on',b.dataset.v===l);try{lens()}catch(e){}}
+$('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.v!==UIL.cur)setLang(b.dataset.v)});
+{let l='zh-Hans';try{l=localStorage.getItem('bt-lang')||'zh-Hans'}catch(e){}
+  for(const b of [...$('lang').children].filter(x=>x.tagName==='BUTTON'))b.classList.toggle('on',b.dataset.v===l);if(l!=='zh-Hans')setLang(l,true)}
+
 /* ---------- 左上角菜单 ---------- */
-const openMenu=()=>{$('menu').hidden=false;document.body.classList.add('lock');$('mver').textContent=(document.querySelector('.ver')||{}).textContent||''};
+const openMenu=()=>{$('menu').hidden=false;document.body.classList.add('lock');$('mver').textContent=(()=>{const v=document.querySelector('.ver'),t=v&&v.firstChild;return t?trText(t._o||t.nodeValue):''})()};
 const closeMenu=()=>{$('menu').hidden=true;document.body.classList.remove('lock')};
 $('menub').addEventListener('click',openMenu);$('menux').addEventListener('click',closeMenu);$('menu').addEventListener('click',e=>{if(e.target===$('menu'))closeMenu()});
 $('m-shelf').addEventListener('click',()=>{closeMenu();openSheet()});
@@ -2555,7 +2610,7 @@ function chStats(){const box=$('chstat');if(!book){box.innerHTML='<p class="sub"
   const bl=parse($('txt').value,S),rows=[];let cur=null;for(const b of bl){if(b.t==='h1'){cur={t:b.s,n:0};rows.push(cur);continue}if(!cur){cur={t:'（第一章之前）',n:0};rows.push(cur)}if(b.s)cur.n+=plain(b.s).replace(/\s/g,'').length;if(b.rows)cur.n+=b.rows.flat().join('').length}
   const tc=book.toc.filter(e=>e.lv<2);rows.forEach(r=>{const i=tc.findIndex(e=>e.s===r.t);if(i>=0){r.p=tc[i].p;r.pe=(tc[i+1]?tc[i+1].p:book.body)-tc[i].p}});
   const max=Math.max(1,...rows.map(r=>r.n)),avg=rows.reduce((a,r)=>a+r.n,0)/Math.max(1,rows.length);
-  box.innerHTML=rows.filter(r=>r.n).map(r=>`<div class="chrow"><div class="n"><b>${esc(r.t.length>18?r.t.slice(0,18)+'…':r.t)}</b><span>${(r.n/10000).toFixed(r.n>=10000?1:2)} 万字${r.pe?` · ${r.pe} 页`:''}</span></div><i style="width:${(r.n/max*100).toFixed(1)}%;${r.n<avg*.5||r.n>avg*1.8?'background:#d99a2b':''}"></i></div>`).join('')+`<p class="sub" style="margin-top:8px">平均每章 ${(avg/10000).toFixed(2)} 万字。黄色的明显比平均短或长。</p>`}
+  box.innerHTML=rows.filter(r=>r.n).map(r=>`<div class="chrow"><div class="n"><b translate="no">${esc(r.t.length>18?r.t.slice(0,18)+'…':r.t)}</b><span>${(r.n/10000).toFixed(r.n>=10000?1:2)} 万字${r.pe?` · ${r.pe} 页`:''}</span></div><i style="width:${(r.n/max*100).toFixed(1)}%;${r.n<avg*.5||r.n>avg*1.8?'background:#d99a2b':''}"></i></div>`).join('')+`<p class="sub" style="margin-top:8px">平均每章 ${(avg/10000).toFixed(2)} 万字。黄色的明显比平均短或长。</p>`}
 /* 印前检查 */
 let PFN=0;
 function preflight(){let imp=0;const L=[],add=(lv,t,im)=>{if(lv==='bad'||(lv==='warn'&&im))imp++;L.push(`<li class="${lv}"><b>${lv==='ok'?'✓':'!'}</b><span>${t}</span></li>`)};if(!book){$('pflist').innerHTML='<li class="warn"><b>!</b><span>先导入一本书稿。</span></li>';PFN=0;return 0}
@@ -2728,7 +2783,8 @@ $('lbx').addEventListener('click',lbClose);$('lbsc').addEventListener('click',e=
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lbox').hidden)lbClose()});
 
 $('cpp').addEventListener('change',()=>cpInfo());
-function cpFill(){const A=cpAuto(),P0=cpParse($('copy').value);let n=0;for(const k of ['title','author','pub','kb','sheets','words','ed','pr'])if(!P0[k]&&A[k]){cpSet(k,A[k]);n++}
+function cpFill(){const A=cpAuto(),c0=$('copy').value,P0=cpParse(c0);let n=0;const has={ed:/第\s*[\d一二三四五六七八九十]+\s*版(?!权)/.test(c0),pr:/第\s*[\d一二三四五六七八九十]+\s*次\s*印/.test(c0)};
+  for(const k of ['title','author','pub','kb','sheets','words','ed','pr'])if(!P0[k]&&!has[k]&&A[k]){cpSet(k,A[k]);n++}
   if(!RIGHTS.test($('copy').value)){const ta=$('copy');ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n':'')+(isTrad()?'版權所有　翻印必究':'版权所有　侵权必究');ta.dispatchEvent(new Event('input'));n++}return n}
 let AUTOCP=false;
 $('cp').addEventListener('change',()=>{if(!U.applying&&$('cp').checked&&!$('copy').value.trim()&&book)cpFill()});
@@ -2755,7 +2811,7 @@ function histCount(n){$('histbtn').hidden=!n;$('histn').textContent=n?`书架 ${
 function newBook(focus){CUR=null;CPSRC=null;$('txt').value='';for(const id of BOOKF)setVal(id,'');$('cpp').value='front';setCover('');setBack('');loadImgs({});msg('msg','');pdf=null;schedule(true);if(focus)$('txt').focus()}
 async function openSheet(){const all=await hAll(),ul=$('hlist');
   ul.innerHTML=all.length?all.map(e=>{const d=new Date(e.t),ds=`${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-    return`<li data-id="${e.id}"><img alt="" src="${/^data:image\/jpeg;base64,/.test(e.thumb||'')?e.thumb:''}"><div><div class="t">${esc(e.title)}</div><div class="m">${esc(ds)} · ${e.pages} 页 · ${Number(e.chars).toLocaleString('zh-CN')} 字${e.id===CUR?' · <span class="now">正在编辑</span>':''}</div></div><div class="acts"><button class="b" data-a="open">打开</button><button class="b" data-a="del" aria-label="删除这条记录">删除</button></div></li>`}).join(''):'<li class="empty">还没有记录。导入书稿后会自动保存在这里。</li>';
+    return`<li data-id="${e.id}"><img alt="" src="${/^data:image\/jpeg;base64,/.test(e.thumb||'')?e.thumb:''}"><div><div class="t" translate="no">${esc(e.title)}</div><div class="m">${esc(ds)} · ${e.pages} 页 · ${Number(e.chars).toLocaleString('zh-CN')} 字${e.id===CUR?' · <span class="now">正在编辑</span>':''}</div></div><div class="acts"><button class="b" data-a="open">打开</button><button class="b" data-a="del" aria-label="删除这条记录">删除</button></div></li>`}).join(''):'<li class="empty">还没有记录。导入书稿后会自动保存在这里。</li>';
   $('sheet').hidden=false;document.body.classList.add('lock')}
 function closeSheet(){$('sheet').hidden=true;document.body.classList.remove('lock')}
 $('histbtn').addEventListener('click',openSheet);$('sheetx').addEventListener('click',closeSheet);
