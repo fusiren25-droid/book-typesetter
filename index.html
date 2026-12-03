@@ -70,7 +70,18 @@ textarea{height:340px;resize:vertical;line-height:1.75}
 .rng{margin:16px 0 2px}
 .rng .h{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--mut)}
 .rng output{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
-input[type=range]{width:100%;height:32px;accent-color:var(--red);margin:0}
+input[type=range]{width:100%;height:34px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:pan-y;--f:.5;--sx:1;-webkit-tap-highlight-color:transparent}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(90deg,var(--red) calc(15px + (100% - 30px)*var(--f)),var(--line) 0)}
+input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:linear-gradient(90deg,var(--red) calc(15px + (100% - 30px)*var(--f)),var(--line) 0)}
+/* 滑块：平时是白色药丸；拖的时候变成透明的液态玻璃，能看到下面的进度条，松手 Q 弹回去 */
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:20px;margin-top:-7px;border:0;border-radius:999px;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.2),0 3px 8px rgba(0,0,0,.08);transform:scale(var(--sx),1);transition:transform .5s cubic-bezier(.22,1.55,.36,1),background .2s,box-shadow .2s}
+input[type=range]::-moz-range-thumb{width:30px;height:20px;border:0;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2),0 3px 8px rgba(0,0,0,.08);transition:transform .5s cubic-bezier(.22,1.55,.36,1),background .2s,box-shadow .2s}
+input[type=range].gl::-webkit-slider-thumb{transform:scale(calc(1.45*var(--sx)),1.55);background:light-dark(rgba(255,255,255,.12),rgba(255,255,255,.07));
+  -webkit-backdrop-filter:blur(.6px) saturate(125%);backdrop-filter:blur(.6px) saturate(125%);
+  box-shadow:inset 0 0 0 .7px rgba(255,255,255,.85),inset 0 1px 1px rgba(255,255,255,.75),inset 0 -1px 2px rgba(0,0,0,.08),0 2px 10px rgba(0,0,0,.14);transition:transform .18s cubic-bezier(.3,1.4,.5,1),background .2s,box-shadow .2s}
+input[type=range].gl::-moz-range-thumb{transform:scale(1.45,1.55);background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 .7px rgba(255,255,255,.85),0 2px 10px rgba(0,0,0,.14)}
 .sw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin-top:8px}
 .sw label{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
 .sw input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;margin:0;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .25s;--x:0px;--sx:1;--sy:1;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
@@ -80,8 +91,10 @@ input[type=range]{width:100%;height:32px;accent-color:var(--red);margin:0}
   transition:transform .55s cubic-bezier(.22,1.55,.36,1),background .22s,box-shadow .22s,-webkit-backdrop-filter .22s,backdrop-filter .22s}
 .sw input:checked{background:var(--red);--x:16px}
 .sw input.press{--sx:1.42;--sy:1.42}
-.sw input.press::after{background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(1.5px) saturate(150%) brightness(1.05);backdrop-filter:blur(1.5px) saturate(150%) brightness(1.05);
-  box-shadow:inset 0 0 0 .8px rgba(255,255,255,.85),inset 0 1px 1.5px rgba(255,255,255,.9),inset 0 -1.5px 3px rgba(0,0,0,.1),0 3px 12px rgba(0,0,0,.16)}
+.sw input.press::after{background:light-dark(rgba(255,255,255,.07),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(.6px) saturate(125%);backdrop-filter:blur(.6px) saturate(125%);
+  box-shadow:inset 0 0 0 .7px rgba(255,255,255,.8),inset 0 1px 1px rgba(255,255,255,.75),inset 0 -1px 2px rgba(0,0,0,.06),0 2px 10px rgba(0,0,0,.12)}
+/* 打开时玻璃里透出的是开关的颜色，整块都是“开”的颜色 */
+.sw input.press:checked::after{background:color-mix(in srgb,var(--red) 22%,transparent)}
 .sw input.drag::after{transition:background .22s,box-shadow .22s,-webkit-backdrop-filter .22s,backdrop-filter .22s}
 .presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
 .presets button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font-family:inherit;cursor:pointer;min-height:44px}
@@ -501,7 +514,7 @@ html{background:var(--bg)}
       </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.03 · 23</p>
+    <p class="ver">版本 2026.12.03 · 24</p>
   </div>
 </main>
 
@@ -603,7 +616,8 @@ const CTRL=['title','author','series','sub','pub','copy','cover','cp','cpp','cpd
 const DEF={};for(const id of CTRL){const el=$(id);DEF[id]=el.type==='checkbox'?el.checked:el.value}
 DEF.pw='148';DEF.ph='210';
 function setVal(id,v){const el=$(id);if(!el)return;el.type==='checkbox'?el.checked=!!v:el.value=v}
-function syncOut(){for(const list of Object.values(RNG))for(const[id]of list){const el=$(id);$(id+'-o').textContent=(+el.value)+' '+el.dataset.u}}
+function syncOut(){for(const list of Object.values(RNG))for(const[id]of list){const el=$(id);$(id+'-o').textContent=(+el.value)+' '+el.dataset.u}rngFill()}
+function rngFill(){for(const r of document.querySelectorAll('input[type=range]')){const mn=+r.min||0,mx=+r.max||100;r.style.setProperty('--f',Math.max(0,Math.min(1,((+r.value)-mn)/((mx-mn)||1))).toFixed(4))}}
 function syncSize(){const s=SIZES[$('size').value];if(s){$('pw').value=s[0];$('ph').value=s[1]}}
 const loaded={};
 /* 随网页附带的思源宋体、思源黑体（常用字），离线也能排版；繁体名称共用同一套字形 */
@@ -1826,6 +1840,15 @@ U.base=U.cap();
     for(const p of ['--x','--sx','--sy'])i.style.removeProperty(p);setTimeout(()=>i.classList.remove('press'),moved?90:170);d=null};
   document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
   document.addEventListener('click',e=>{const lb=e.target.closest('.sw label');const i=lb&&lb.querySelector('input');if(i&&i.dataset.skip){e.preventDefault();delete i.dataset.skip}},true)}
+
+/* ---------- 滑块拖动时的液态玻璃 ---------- */
+{let cur=null,lx=0,lt=0;
+  document.addEventListener('input',e=>{if(e.target.type==='range'){const r=e.target,mn=+r.min||0,mx=+r.max||100;r.style.setProperty('--f',(((+r.value)-mn)/((mx-mn)||1)).toFixed(4))}},true);
+  document.addEventListener('pointerdown',e=>{const r=e.target.closest&&e.target.closest('input[type=range]');if(!r||e.button)return;cur=r;r.classList.add('gl');lx=e.clientX;lt=performance.now()},true);
+  document.addEventListener('pointermove',e=>{if(!cur)return;const now=performance.now(),v=Math.abs(e.clientX-lx)/Math.max(8,now-lt);lx=e.clientX;lt=now;cur.style.setProperty('--sx',(1+Math.min(.22,v*.3)).toFixed(3))},true);
+  const up=()=>{if(!cur)return;const r=cur;cur=null;r.style.setProperty('--sx','1');setTimeout(()=>r.classList.remove('gl'),60)};
+  document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+  rngFill()}
 
 /* ---------- 版权页：格子和全文同步 ---------- */
 let CPSRC=null;
