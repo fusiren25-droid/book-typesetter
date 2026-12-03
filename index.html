@@ -413,7 +413,7 @@ html{background:var(--bg)}
 
 /* 选中块：停着是扁平的浅色胶囊；按住、滑动时变成透明的液态玻璃（亮边、彩色折射边、微微鼓起），停下后慢慢变回扁平 */
 .lens,.slens{background:light-dark(rgba(90,55,40,.11),rgba(255,255,255,.13))!important;box-shadow:none!important;
-  -webkit-backdrop-filter:none;backdrop-filter:none;transition:width .3s cubic-bezier(.3,1.3,.5,1),opacity .2s,background .45s ease,box-shadow .45s ease!important}
+  -webkit-backdrop-filter:none;backdrop-filter:none;transition:width .3s cubic-bezier(.3,1.3,.5,1),opacity .2s,background .14s ease,box-shadow .14s ease!important}
 .lens.live,.slens.live{transition:width .3s cubic-bezier(.3,1.3,.5,1),opacity .2s,background .12s ease,box-shadow .12s ease!important}
 .vbar .slens{background:rgba(255,255,255,.16)!important}
 .tabs button svg,.seg.lg button{transition:transform .3s cubic-bezier(.3,1.5,.5,1),color .2s}
@@ -422,7 +422,7 @@ html{background:var(--bg)}
 @media(prefers-reduced-motion:reduce){.lens.live,.slens.live{background:light-dark(rgba(90,55,40,.11),rgba(255,255,255,.13))!important;box-shadow:none!important;backdrop-filter:none}}
 
 /* ---------- 玻璃（v41）：停着扁平；动起来是透明玻璃，里面的字放大，只有字经过边缘才有彩边 ---------- */
-.lens.live,.slens.live{z-index:2;background:light-dark(rgba(255,255,255,.2),rgba(255,255,255,.06))!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);box-shadow:inset 0 0 0 1px light-dark(rgba(255,255,255,.75),rgba(255,255,255,.18))!important}
+.lens.live,.slens.live{z-index:2;background:light-dark(rgba(255,255,255,.2),rgba(255,255,255,.06))!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px light-dark(rgba(120,85,65,.22),rgba(255,255,255,.2))!important}
 .gview{position:absolute;inset:0;border-radius:inherit;overflow:hidden;opacity:0;pointer-events:none}
 .lens:not(.gon) .gview,.slens:not(.gon) .gview{display:none}
 .gw{position:absolute;inset:0}.gw>div{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
@@ -723,7 +723,7 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.04 · 43</p>
+    <p class="ver">版本 2026.12.04 · 44</p>
   </div>
 </main>
 
@@ -2104,7 +2104,7 @@ function Spring(el,o){const S={x:0,y:0,vx:0,vy:0,tx:0,ty:0,drag:false,press:0,ra
     S.press+=((S.drag?1:0)-S.press)*Math.min(1,dt*14);
     /* 按住或正在滑：变成透明的液态玻璃、微微鼓起；停稳一小会儿后再慢慢变回扁平 */
     const want=S.drag?1:Math.min(1,Math.hypot(S.x-S.tx,S.y-S.ty)/22+Math.hypot(S.vx,S.vy)/520);
-    S.pop+=(want-S.pop)*Math.min(1,dt*(want>S.pop?16:11));const live=S.pop>.04;
+    S.pop+=(want-S.pop)*Math.min(1,dt*(want>S.pop?16:26));const live=S.pop>.04;
     if(live!==S.live){S.live=live;el.classList.toggle('live',live);host&&host.classList.toggle('glive',live)}
     draw();
     if(S.drag||live||Math.abs(S.x-S.tx)>.05||Math.abs(S.y-S.ty)>.05||Math.abs(S.vx)>.5||Math.abs(S.vy)>.5||S.press>.01||S.pop>.004)S.raf=requestAnimationFrame(tick);
@@ -2127,7 +2127,7 @@ function Elastic(el,o){const S={x:0,y:0,vx:0,vy:0,drag:false,press:0,raf:0,last:
     else{S.x=S.y=S.vx=S.vy=S.press=0;S.raf=0;S.last=0;el.style.transform=''}};
   const go=()=>{if(RM){draw();return}if(!S.raf){S.last=0;S.raf=requestAnimationFrame(tick)}};
   S.grab=()=>{S.drag=true;go()};S.move=(x,y)=>{S.x=x;S.y=y;go()};S.drop=()=>{S.drag=false;go()};return S}
-window.LENS=Spring($('lens'),{k:520,c:29,lift:.04,squish:.00016,popx:.16,popy:.42,onDraw:S=>glassView($('lens'),S,.2)});lens(true);addEventListener('resize',()=>lens(true));
+window.LENS=Spring($('lens'),{k:520,c:29,lift:.04,squish:.00016,popx:.16,popy:.42});lens(true);addEventListener('resize',()=>lens(true));
 /* 底部导航：栏本身不动；按住小球可以在原地上下左右拉，左右滑有磨砂阻力，松手弹回 */
 {const bar=document.querySelector('.tabs'),L=$('lens');let st=null,justDragged=false;
   /* 磨砂感：小球只跟手指走八成多，而且在每个栏位附近会“粘”一下，越过中间才跳到下一格 */
@@ -2157,7 +2157,7 @@ window.LENS=Spring($('lens'),{k:520,c:29,lift:.04,squish:.00016,popx:.16,popy:.4
 
 /* ---------- 分段按钮的玻璃滑块：点哪格就弹过去；按住选中那格可以左右拖，松手停在最近的一格 ---------- */
 function segLens(seg){if(seg._lens||!seg.querySelector('button'))return;const L=document.createElement('span');L.className='slens';L.setAttribute('aria-hidden','true');seg.prepend(L);seg.classList.add('lg');seg._lens=L;
-  const SP=Spring(L,{k:600,c:32,lift:.03,squish:.0001,popx:.1,popy:.3,onDraw:S=>glassView(L,S,.13)}),btns=()=>[...seg.children].filter(x=>x.tagName==='BUTTON');
+  const SP=Spring(L,{k:600,c:32,lift:.03,squish:.0001,popx:.1,popy:.3}),btns=()=>[...seg.children].filter(x=>x.tagName==='BUTTON');
   const place=now=>{const b=seg.querySelector('button.on');if(!b||!seg.offsetWidth){if(!b)L.style.opacity='0';return}
     const first=L.style.opacity!=='1';L.style.width=b.offsetWidth+'px';L.style.height=b.offsetHeight+'px';SP.to(b.offsetLeft,b.offsetTop,now||first);L.style.opacity='1'};
   seg._place=place;
