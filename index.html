@@ -697,8 +697,8 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
     <section class="card">
       <h3>PDF 设置</h3><p class="sub">右上角的“生成 PDF”按这里的设置生成；在它弹出的用途里点一下，这里也会跟着换。</p>
       <p class="pfok" id="pfok" hidden>✓ 印前检查没有发现问题</p>
-      <label class="f">清晰度</label>
-      <div class="seg" id="dpiseg" aria-label="清晰度"><button data-v="phone">手机</button><button data-v="150">150</button><button data-v="220">220</button><button data-v="300">300 印刷</button></div>
+      <label class="f">清晰度（dpi）</label>
+      <div class="seg" id="dpiseg" aria-label="清晰度"><button data-v="phone">125</button><button data-v="150">150</button><button data-v="220">220</button><button data-v="300">300</button></div>
       <p class="sub" id="dpihint" style="margin:8px 0 0"></p>
       <select id="dpi" hidden><option value="phone">手机阅读版 · 文件最小</option><option value="150">150 dpi · 电脑阅读</option><option value="220" selected>220 dpi · 通用</option><option value="300">300 dpi · 送印刷</option></select>
       <div class="sw"><label>文字可以选中、搜索<input id="pdftxt" type="checkbox" checked></label><label>印刷用：3 毫米出血和裁切线<input id="pdfprint" type="checkbox"></label></div>
@@ -733,7 +733,7 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.04 · 47</p>
+    <p class="ver">版本 2026.12.04 · 48</p>
   </div>
 </main>
 
@@ -1873,7 +1873,7 @@ async function makePdf(){if(!book){msg('msg2','还没有书稿：先在“文件
 $('go').addEventListener('click',()=>{if(pdf&&!$('save').hidden){$('save').click();return}openGo()});
 {const lbl=()=>{$('go').textContent=pdf&&!$('save').hidden?'下载 PDF':'生成 PDF'};new MutationObserver(lbl).observe($('save'),{attributes:true,attributeFilter:['hidden']});lbl()}
 $('go2').addEventListener('click',makePdf);
-const DPIH={phone:'手机版：文件最小（约 125 dpi），适合手机、平板看，发微信方便。','150':'150 dpi：电脑屏幕上看，文件小。','220':'220 dpi：通用，屏幕看和普通打印都清楚。','300':'300 dpi：送印刷厂用。记得打开下面的“印刷用”。'};
+const DPIH={phone:'125 dpi：文件最小，适合手机、平板看，发微信方便。','150':'150 dpi：电脑屏幕上看，文件小。','220':'220 dpi：通用，屏幕看和普通打印都清楚。','300':'300 dpi：送印刷厂用。记得打开下面的“印刷用”。'};
 function sumPdf(){const v=$('dpi').value;for(const b of [...$('dpiseg').children].filter(x=>x.tagName==='BUTTON'))b.classList.toggle('on',b.dataset.v===v);$('dpihint').textContent=v==='300'&&$('pdfprint').checked?'300 dpi：送印刷厂用，已带 3 毫米出血和裁切线。':DPIH[v]||''}
 $('dpiseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('dpi').value===b.dataset.v)return;$('dpi').value=b.dataset.v;$('dpi').dispatchEvent(new Event('change'))});
 for(const id of ['dpi','pdfprint','pdftxt'])$(id).addEventListener('change',sumPdf);sumPdf();
