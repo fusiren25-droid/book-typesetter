@@ -271,61 +271,6 @@ body{background:transparent}
     </section>
   </div>
 
-  <div id="p-page" hidden>
-    <section class="card">
-      <h3>版面</h3><p class="sub">点一项展开调整，再点一下收起。</p>
-      <div class="acc-list">
-      <details class="acc" id="acc-size" open><summary><b>开本</b><span id="sum-size"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
-        <label class="f" for="size">常用开本</label><select id="size"></select>
-        <div class="two">
-          <div><label class="f" for="pw">宽（毫米）</label><input id="pw" type="number" inputmode="decimal" min="50" max="420" step="1"></div>
-          <div><label class="f" for="ph">高（毫米）</label><input id="ph" type="number" inputmode="decimal" min="50" max="420" step="1"></div>
-        </div>
-      </div></details>
-      <details class="acc" id="acc-margin"><summary><b>页边距</b><span id="sum-margin"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
-        <div class="mpv" id="mpv" aria-hidden="true"><div><i></i></div><div><i></i></div></div>
-        <p class="sub" style="text-align:center">中间是装订的一边（内侧），通常比外侧宽一点。</p>
-        <div id="c-margin"></div>
-      </div></details>
-      <details class="acc" id="acc-head"><summary><b>章节标题</b><span id="sum-head"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
-        <div id="c-head"></div>
-        <label class="f" for="h1a">章标题对齐</label><select id="h1a"><option value="c">居中</option><option value="l">靠左</option></select>
-        <div class="sw"><label>篇、部分标题单独占一页<input id="partpg" type="checkbox"></label><label>每章从右页起（会留空白页）<input id="odd" type="checkbox"></label><label>自动识别“第X章”<input id="auto" type="checkbox" checked></label></div>
-      </div></details>
-      <details class="acc" id="acc-parts"><summary><b>书的组成</b><span id="sum-parts"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
-        <div class="sw"><label>封面图<input id="cover" type="checkbox" checked></label><label>扉页<input id="tp" type="checkbox" checked></label><label>自动目录<input id="toc" type="checkbox" checked></label><label>目录含节标题<input id="toc2" type="checkbox"></label></div>
-        <p class="sub" style="margin-top:10px">书名、作者、版权页在“版权”分区里改。</p>
-      </div></details>
-      <details class="acc" id="acc-hdr"><summary><b>页眉与页码</b><span id="sum-hdr"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
-        <div class="sw"><label>页眉<input id="hdr" type="checkbox" checked></label><label>页码<input id="pno" type="checkbox" checked></label></div>
-        <label class="f" for="pnp">页码位置</label><select id="pnp"><option value="c">底部居中</option><option value="o">底部外侧</option><option value="t">顶部外侧</option></select>
-      </div></details>
-      </div>
-    </section>
-  </div>
-
-  <div id="p-text" hidden>
-    <section class="card">
-      <h3>字体</h3>
-      <label class="f" for="font">正文字体</label><select id="font"></select>
-    </section>
-    <section class="card">
-      <h3>一键套用</h3><p class="sub">先选一个接近的样式，再用下面的滑块细调。</p>
-      <div class="presets" id="presets">
-        <button data-p="std"><i class="pv" style="--g:5px;--h:2px"></i><b>标准</b><small>大多数书</small></button>
-        <button data-p="air"><i class="pv" style="--g:7px;--h:2.4px"></i><b>宽松易读</b><small>散文、成长</small></button>
-        <button data-p="tight"><i class="pv" style="--g:3.6px;--h:1.8px"></i><b>紧凑省页</b><small>厚书、资料</small></button>
-        <button data-p="big"><i class="pv" style="--g:7px;--h:3.2px"></i><b>大字版</b><small>长辈阅读</small></button>
-      </div>
-    </section>
-    <section class="card">
-      <h3>字号与间距</h3><p class="sub">拖动滑块微调，点“预览”看效果。</p>
-      <div id="c-text"></div>
-      <label class="f" for="ind">段首缩进</label><select id="ind"><option value="2">2 字</option><option value="1">1 字</option><option value="0">不缩进</option></select>
-      <div class="sw"><label>两端对齐<input id="just" type="checkbox" checked></label></div>
-    </section>
-  </div>
-
   <div id="p-copy" hidden>
     <section class="card">
       <h3>扉页</h3><p class="sub">书名、作者会印在扉页上。导入 Word 时会自动从稿件开头识别填好。</p>
@@ -368,6 +313,61 @@ body{background:transparent}
     </section>
   </div>
 
+  <div id="p-text" hidden>
+    <section class="card">
+      <h3>字体</h3>
+      <label class="f" for="font">正文字体</label><select id="font"></select>
+    </section>
+    <section class="card">
+      <h3>一键套用</h3><p class="sub">先选一个接近的样式，再用下面的滑块细调。</p>
+      <div class="presets" id="presets">
+        <button data-p="std"><i class="pv" style="--g:5px;--h:2px"></i><b>标准</b><small>大多数书</small></button>
+        <button data-p="air"><i class="pv" style="--g:7px;--h:2.4px"></i><b>宽松易读</b><small>散文、成长</small></button>
+        <button data-p="tight"><i class="pv" style="--g:3.6px;--h:1.8px"></i><b>紧凑省页</b><small>厚书、资料</small></button>
+        <button data-p="big"><i class="pv" style="--g:7px;--h:3.2px"></i><b>大字版</b><small>长辈阅读</small></button>
+      </div>
+    </section>
+    <section class="card">
+      <h3>字号与间距</h3><p class="sub">拖动滑块微调，点“预览”看效果。</p>
+      <div id="c-text"></div>
+      <label class="f" for="ind">段首缩进</label><select id="ind"><option value="2">2 字</option><option value="1">1 字</option><option value="0">不缩进</option></select>
+      <div class="sw"><label>两端对齐<input id="just" type="checkbox" checked></label></div>
+    </section>
+  </div>
+
+  <div id="p-page" hidden>
+    <section class="card">
+      <h3>版面</h3><p class="sub">点一项展开调整，再点一下收起。</p>
+      <div class="acc-list">
+      <details class="acc" id="acc-size" open><summary><b>开本</b><span id="sum-size"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <label class="f" for="size">常用开本</label><select id="size"></select>
+        <div class="two">
+          <div><label class="f" for="pw">宽（毫米）</label><input id="pw" type="number" inputmode="decimal" min="50" max="420" step="1"></div>
+          <div><label class="f" for="ph">高（毫米）</label><input id="ph" type="number" inputmode="decimal" min="50" max="420" step="1"></div>
+        </div>
+      </div></details>
+      <details class="acc" id="acc-margin"><summary><b>页边距</b><span id="sum-margin"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <div class="mpv" id="mpv" aria-hidden="true"><div><i></i></div><div><i></i></div></div>
+        <p class="sub" style="text-align:center">中间是装订的一边（内侧），通常比外侧宽一点。</p>
+        <div id="c-margin"></div>
+      </div></details>
+      <details class="acc" id="acc-head"><summary><b>章节标题</b><span id="sum-head"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <div id="c-head"></div>
+        <label class="f" for="h1a">章标题对齐</label><select id="h1a"><option value="c">居中</option><option value="l">靠左</option></select>
+        <div class="sw"><label>篇、部分标题单独占一页<input id="partpg" type="checkbox"></label><label>每章从右页起（会留空白页）<input id="odd" type="checkbox"></label><label>自动识别“第X章”<input id="auto" type="checkbox" checked></label></div>
+      </div></details>
+      <details class="acc" id="acc-parts"><summary><b>书的组成</b><span id="sum-parts"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <div class="sw"><label>封面图<input id="cover" type="checkbox" checked></label><label>扉页<input id="tp" type="checkbox" checked></label><label>自动目录<input id="toc" type="checkbox" checked></label><label>目录含节标题<input id="toc2" type="checkbox"></label></div>
+        <p class="sub" style="margin-top:10px">书名、作者、版权页在“版权”分区里改。</p>
+      </div></details>
+      <details class="acc" id="acc-hdr"><summary><b>页眉与页码</b><span id="sum-hdr"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <div class="sw"><label>页眉<input id="hdr" type="checkbox" checked></label><label>页码<input id="pno" type="checkbox" checked></label></div>
+        <label class="f" for="pnp">页码位置</label><select id="pnp"><option value="c">底部居中</option><option value="o">底部外侧</option><option value="t">顶部外侧</option></select>
+      </div></details>
+      </div>
+    </section>
+  </div>
+
   <div id="p-out" hidden>
     <section class="card">
       <h3>生成 PDF</h3><p class="sub">每一页都是高清图像，和预览完全一致；文字不能选中或搜索。</p>
@@ -386,16 +386,16 @@ body{background:transparent}
       <h3>恢复默认</h3><p class="sub">只重置版式设置，书稿保持不变。</p>
       <div class="row"><button class="b" id="reset">恢复默认版式</button></div>
     </section>
-    <p class="ver">版本 2026.12.03 · 12</p>
+    <p class="ver">版本 2026.12.03 · 13</p>
   </div>
 </main>
 
 <div class="dock">
   <nav class="tabs glass" role="tablist" aria-label="设置分区"><span class="lens" id="lens" aria-hidden="true"></span>
     <button role="tab" data-t="file" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>文件</span></button>
-    <button role="tab" data-t="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 7h8v10H8z" stroke-dasharray="2 2"/></svg><span>版面</span></button>
-    <button role="tab" data-t="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>文字</span></button>
     <button role="tab" data-t="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.6a3.4 3.4 0 1 0 0 4.8"/></svg><span>版权</span></button>
+    <button role="tab" data-t="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>文字</span></button>
+    <button role="tab" data-t="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 7h8v10H8z" stroke-dasharray="2 2"/></svg><span>版面</span></button>
     <button role="tab" data-t="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>导出</span></button>
   </nav>
   <button class="fab glass" id="fab" aria-label="翻书预览"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6.5C9.8 5 7 4.6 3.5 5v13c3.5-.4 6.3 0 8.5 1.5 2.2-1.5 5-1.9 8.5-1.5V5C17 4.6 14.2 5 12 6.5Z"/><path d="M12 6.5v13"/></svg><em id="fabn">…</em></button>
