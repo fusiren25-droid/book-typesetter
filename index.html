@@ -186,6 +186,10 @@ body{background:transparent}
 .fab svg{width:24px;height:24px;color:var(--red)}
 .fab em{font-size:11px;background:none;color:var(--mut);padding:0;font-weight:500}
 .wrap{padding-bottom:140px}
+#edmode{margin:10px 0 2px}
+.pgnav{display:flex;gap:8px;align-items:center}.pgnav select{flex:1;min-width:0}.pgnav .b{flex:none;width:48px;min-height:46px;padding:0;font-size:22px;line-height:1}
+#pgtxt{height:min(52vh,420px)}
+.pg figcaption button{margin-left:8px;border:1px solid #6b665f;background:none;color:#d8d3cc;border-radius:999px;padding:2px 10px;font:12px/1.6 inherit;font-family:inherit;cursor:pointer}
 .stp{display:inline-flex;align-items:center;gap:6px}
 .stp output{min-width:62px;text-align:center}
 .st{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--field);color:var(--ink);font:500 18px/1 system-ui,sans-serif;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:transform .12s,background .12s}
@@ -262,8 +266,16 @@ body{background:transparent}
     </section>
     <section class="card">
       <h3>书稿</h3><p class="sub">可以直接在这里修改，书页会跟着更新。</p>
-      <label class="f" for="txt">正文</label>
-      <textarea id="txt" spellcheck="false"></textarea>
+      <div class="seg" id="edmode" role="tablist" aria-label="修改方式"><button data-m="all" class="on">全文</button><button data-m="page">按页修改</button></div>
+      <div id="edall"><label class="f" for="txt">正文</label>
+      <textarea id="txt" spellcheck="false"></textarea></div>
+      <div id="edpage" hidden>
+        <label class="f" for="pgsel">选一页</label>
+        <div class="pgnav"><button class="b" id="pgprev" aria-label="上一页">‹</button><select id="pgsel"></select><button class="b" id="pgnext" aria-label="下一页">›</button></div>
+        <p class="sub" id="pghint" style="margin-top:8px"></p>
+        <textarea id="pgtxt" spellcheck="false" aria-label="这一页的文字"></textarea>
+        <div class="row"><button class="b" id="pgview">翻到这一页看看</button></div>
+      </div>
       <div class="row"><button class="b" id="s2t">简 → 繁</button><button class="b" id="t2s">繁 → 简</button><button class="b" id="tidy">整理稿件</button><button class="b" id="clr">清空</button></div>
       <details><summary>书稿标记说明</summary>
         <p><code>#</code> 章标题，另起一页 · <code>##</code> 节标题 · <code>###</code> 小标题 · <code>&gt;</code> 引文 · <code>---</code> 强制分页 · <code>***</code> 分隔符。一行一段。从 Word 复制粘贴进来的稿件，可以点“整理稿件”，把开头的书名、作者和原有目录移走。没有标记时，“第一章”“前言”“后记”等行会被自动识别为章。</p>
@@ -386,7 +398,7 @@ body{background:transparent}
       <h3>恢复默认</h3><p class="sub">只重置版式设置，书稿保持不变。</p>
       <div class="row"><button class="b" id="reset">恢复默认版式</button></div>
     </section>
-    <p class="ver">版本 2026.12.03 · 13</p>
+    <p class="ver">版本 2026.12.03 · 14</p>
   </div>
 </main>
 
@@ -521,14 +533,15 @@ const CAP=/^(图|圖|表|插图|插圖)\s*[0-9０-９一二三四五六七八九
 const NOTE=/^(资料|資料|来源|來源|数据来源|數據來源|資料來源|资料来源|注|註|说明|說明)[：:]/;
 const BARE=/^(第[^\s　]{1,6}(部分|[章篇部卷回讲講辑輯])|[上中下][篇编編卷部])$/;
 function parse(t,S){
-  const lines=t.replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean),out=[];let kick=null;
+  const lines=[],lnos=[];t.replace(/\r/g,'').split('\n').forEach((l,n)=>{l=l.trim();if(l){lines.push(l);lnos.push(n)}});
+  const out=[];let kick=null,curLn=0;const push=x=>{x.ln=curLn;out.push(x)};
   const headish=l=>/^#\s/.test(l)||(S.auto&&plain(l).length<=40&&CH.test(plain(l)));
-  for(let i=0;i<lines.length;i++){const l=lines[i];let m,b;
-    if(/^(-{3,}|={3,})$/.test(l)){out.push({t:'br'});continue}
-    if(/^(\*\s*){3,}$/.test(l)){out.push({t:'orn'});continue}
-    if(l[0]==='|'){const rows=[];while(i<lines.length&&lines[i][0]==='|'){const r=lines[i];if(!/^\|[\s\-:|]+\|?$/.test(r))rows.push(r.replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim()));i++}i--;if(rows.length)out.push({t:'tb',rows});continue}
-    if(m=l.match(/^!\[[^\]]*\]\((img:[\w-]+)\)$/)){out.push({t:'img',id:m[1].slice(4)});continue}
-    if(/^[■□◆◇●○★☆※＊*·•▪◼\s　]{1,9}$/.test(l)&&!/^(\*\s*){3,}$/.test(l)){if(!(lines[i+1]&&headish(lines[i+1])))out.push({t:'orn'});continue}
+  for(let i=0;i<lines.length;i++){const l=lines[i];let m,b;curLn=lnos[i];
+    if(/^(-{3,}|={3,})$/.test(l)){push({t:'br'});continue}
+    if(/^(\*\s*){3,}$/.test(l)){push({t:'orn'});continue}
+    if(l[0]==='|'){const rows=[];while(i<lines.length&&lines[i][0]==='|'){const r=lines[i];if(!/^\|[\s\-:|]+\|?$/.test(r))rows.push(r.replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim()));i++}i--;if(rows.length)push({t:'tb',rows});continue}
+    if(m=l.match(/^!\[[^\]]*\]\((img:[\w-]+)\)$/)){push({t:'img',id:m[1].slice(4)});continue}
+    if(/^[■□◆◇●○★☆※＊*·•▪◼\s　]{1,9}$/.test(l)&&!/^(\*\s*){3,}$/.test(l)){if(!(lines[i+1]&&headish(lines[i+1])))push({t:'orn'});continue}
     const prv=out[out.length-1];
     if(m=l.match(/^(#{1,6})\s*(.+)$/))b={t:'h'+Math.min(3,m[1].length),s:plain(m[2]).trim()};
     else if(CAP.test(plain(l))&&plain(l).length<=60)b={t:'cap',s:plain(l).trim()};
@@ -546,7 +559,7 @@ function parse(t,S){
       if(ps.length<=25&&!/[。！？，；：]$/.test(ps)&&!CH.test(ps)){p.s+='　'+ps;p.merged=1;p.part=PART.test(p.s);continue}}
     if(p&&p.t==='h1'&&!p.sub&&(b.t==='p'||b.t==='h1'||b.t==='h2')){const ps=plain(b.s).trim();
       if(b.t==='p'&&(p.part?ps.length<=40:ps.length<=24&&!/[。！？，；：…”」』）)]$/.test(ps))){p.sub=ps;continue}}
-    out.push(b)}
+    push(b)}
   return out.filter(b=>b.t==='br'||b.t==='orn'||b.t==='tb'||b.t==='img'||b.s)}
 
 let mc=document.createElement('canvas').getContext('2d');const wc=new Map();let LS=0;
@@ -588,9 +601,9 @@ function build(S,blocks){
   const PW=S.w*MM,PH=S.h*MM,top=S.mt*MM,bot=PH-S.mb*MM,inn=S.mi*MM,out=S.mo*MM,TW=Math.max(40,PW-inn-out),fs=S.fs,L=fs*S.lh,fam=S.fam;
   const FC={},F=(wt,sz)=>FC[wt+'/'+sz]||(FC[wt+'/'+sz]=`${wt} ${sz}px ${STACK(fam)}`),X=i=>i%2?out:inn,AL=S.just?'j':'l';
   const Sec=()=>{const o={pages:[],pg:null,y:0,chap:''};
-    o.np=k=>{o.pg={ops:[],kind:k||'body',chap:o.chap};o.pages.push(o.pg);o.y=top;return o.pg};
+    o.np=k=>{o.pg={ops:[],kind:k||'body',chap:o.chap,ln:o.ln,cont:!!o.started};o.pages.push(o.pg);o.y=top;return o.pg};
     o.need=h=>{if(!o.pg||o.y+h>bot+.5)o.np()};
-    o.put=(lines,sz,wt,c,lh,dx)=>{for(const ln of lines){o.need(lh);const x=X(o.pages.length-1)+(dx||0);for(const t of ln.toks)o.pg.ops.push({k:'t',x:x+t.x,y:o.y+lh/2,s:t.s,f:F(t.b?700:wt,sz),c});o.y+=lh}};
+    o.put=(lines,sz,wt,c,lh,dx)=>{for(const ln of lines){o.need(lh);const x=X(o.pages.length-1)+(dx||0);for(const t of ln.toks)o.pg.ops.push({k:'t',x:x+t.x,y:o.y+lh/2,s:t.s,f:F(t.b?700:wt,sz),c});o.y+=lh;o.started=1}};
     o.rule=(y,w)=>{const x=X(o.pages.length-1);o.pg.ops.push({k:'l',x1:x,x2:x+TW,y,w,c:'#222'})};
     return o};
   const B=Sec(),toc=[];
@@ -612,7 +625,7 @@ function build(S,blocks){
     B.need(H.h+lh*2);B.rule(B.y,1);draw(H,true);
     for(const r of rows.slice(1)){const R=row(r,false);if(B.y+R.h>bot+.5){B.rule(B.y,1);B.np();B.rule(B.y,1);draw(H,true)}draw(R,false)}
     B.rule(B.y,1);B.y+=L*.6};
-  for(const b of blocks){
+  for(const b of blocks){B.ln=b.ln;B.started=0;
     if(b.t==='br'){if(B.pg&&B.pg.ops.length)B.np();continue}
     if(b.t==='h1'){
       const join=!b.part&&!S.partpg&&B.pg&&B.pg.part&&B.y<top+(bot-top)*.55;
@@ -714,7 +727,7 @@ function label(i){if(book.pages[i].kind==='copy')return'版权页';if(i>=book.fr
 const isOpen=()=>!$('viewer').hidden;
 function preview(){if(!book||!isOpen())return;const d=$('desk'),sp=$('spread').checked,avail=$('vscroll').clientWidth-28,w=Math.max(100,Math.min(+$('zoom').value,Math.floor(sp?avail/2:avail)));
   d.classList.toggle('one',!sp);d.style.setProperty('--pw',w+'px');io.disconnect();
-  d.innerHTML=book.pages.map((p,i)=>`<figure class="pg ${i%2?'v':'r'}" data-i="${i}" style="height:${(w*book.PH/book.PW).toFixed(1)}px"><canvas></canvas><figcaption>${label(i)}</figcaption></figure>`).join('');
+  d.innerHTML=book.pages.map((p,i)=>`<figure class="pg ${i%2?'v':'r'}" data-i="${i}" style="height:${(w*book.PH/book.PW).toFixed(1)}px"><canvas></canvas><figcaption>${label(i)}${/^(body|open)$/.test(p.kind)&&p.ln!=null?`<button class="pged" data-i="${i}">改这页</button>`:''}</figcaption></figure>`).join('');
   d.querySelectorAll('.pg').forEach(f=>io.observe(f));
   for(const b of $('mode').children)b.classList.toggle('on',(b.dataset.m==='2')===sp)}
 function fillJump(){const opts=[['0','从头开始']];{const ti=book.pages.findIndex(p=>p.kind==='toc');if(ti>-1)opts.push([String(ti),'目录'])}for(const e of book.toc)if(e.lv<2)opts.push([String(book.front+e.p-1),(e.lv===1&&book.toc.some(x=>x.lv===0)?'　':'')+e.s]);
@@ -749,7 +762,7 @@ async function render(){const my=++run;S=readS();const text=$('txt').value;
   /* 每次重排都换新画布量字宽：浏览器会在旧画布里缓存字体换上之前量过的结果 */
   FVseen=FV;wc.clear();advM.clear();CW.clear();SAMP.length=0;mc=document.createElement('canvas').getContext('2d');advC=document.createElement('canvas').getContext('2d');
   if(!text.trim()){book=null;empty();sums();cpInfo();try{szSync()}catch(e){}pdf=null;$('save').hidden=true;persist();return}
-  book=build(S,parse(text,S));hero();fillJump();preview();sums();cpInfo();try{szSync()}catch(e){}
+  book=build(S,parse(text,S));hero();fillJump();preview();sums();cpInfo();if(PGE.on){fillPages();if(PGE.i<0)pgLoad(+$('pgsel').value)}try{szSync()}catch(e){}
   /* 排完再核对：如果字体在排版途中才换上，量出来的字宽会对不上，自动重排一次 */
   {let n=0;const chk=()=>{if(my!==run)return;const nc=document.createElement('canvas').getContext('2d');
     if(SAMP.some(([f,t,w])=>{nc.font=f;return Math.abs(nc.measureText(t).width/100-w)>.002})){if(++redo<4){FV++;schedule(true)}}else if(++n<3)setTimeout(chk,700)};setTimeout(chk,250)}
@@ -1250,6 +1263,32 @@ function accOpen(id){const d=$(id);for(const o of ACC)if(o!==d&&o.open)accSet(o,
   document.addEventListener('click',e=>{const b=e.target.closest('.st');if(b&&e.detail===0)bump(b)})}
 /* 点书名、作者，直接去“版权”里改 */
 for(const id of ['hTitle','hBy'])$(id).addEventListener('click',()=>{if(!book)return;showTab('copy');scrollTo({top:0})});
+
+/* ---------- 书稿按页修改：选一页，只改这一页的文字 ---------- */
+const PGE={on:false,i:-1,start:0,len:0,self:false};
+const bodyPages=()=>book?book.pages.map((p,i)=>[p,i]).filter(([p])=>/^(body|open)$/.test(p.kind)&&p.ln!=null):[];
+function fillPages(){const sel=$('pgsel'),list=bodyPages(),cur=PGE.i;
+  sel.innerHTML=list.map(([p,i])=>{const n=i-book.front+1,t=p.kind==='open'&&p.chap?' · '+(p.chap.length>16?p.chap.slice(0,16)+'…':p.chap):'';return`<option value="${i}">第 ${n} 页${esc(t)}</option>`}).join('');
+  if(list.some(([,i])=>i===cur))sel.value=String(cur);else if(list.length){sel.value=String(list[0][1])}
+  $('pgprev').disabled=$('pgnext').disabled=!list.length}
+function pgLoad(i){if(!book)return;const p=book.pages[i];if(!p||p.ln==null)return;const raw=$('txt').value.replace(/\r/g,'').split('\n');
+  let end=raw.length;for(let k=i+1;k<book.pages.length;k++){const q=book.pages[k];if(q.ln!=null&&q.ln>p.ln){end=q.ln;break}}
+  while(end>p.ln+1&&!raw[end-1].trim())end--;
+  PGE.i=i;PGE.start=p.ln;PGE.len=end-p.ln;$('pgsel').value=String(i);
+  $('pgtxt').value=raw.slice(PGE.start,end).join('\n');$('pgtxt').scrollTop=0;
+  const np=$('pgtxt').value.split('\n').filter(x=>x.trim()).length;
+  $('pghint').textContent=`第 ${i-book.front+1} 页对应原稿里的 ${np} 段。`+(p.cont?'这一页开头的那段是从上一页接过来的，所以从段首开始显示。':'')+'改完书页马上更新，全文也会跟着改。'}
+function edMode(m){PGE.on=m==='page';for(const b of $('edmode').children)b.classList.toggle('on',b.dataset.m===m);$('edall').hidden=PGE.on;$('edpage').hidden=!PGE.on;
+  if(PGE.on){if(!book){$('pghint').textContent='先导入一本书稿，或者在“全文”里粘贴文字。';$('pgtxt').value='';return}fillPages();pgLoad(+$('pgsel').value)}}
+$('edmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)edMode(b.dataset.m)});
+$('pgsel').addEventListener('change',()=>pgLoad(+$('pgsel').value));
+for(const[id,d]of[['pgprev',-1],['pgnext',1]])$(id).addEventListener('click',()=>{const o=[...$('pgsel').options],k=o.findIndex(x=>x.selected)+d;if(k>=0&&k<o.length){pgLoad(+o[k].value)}});
+$('pgtxt').addEventListener('input',()=>{const t=$('txt'),raw=t.value.replace(/\r/g,'').split('\n'),nl=$('pgtxt').value.split('\n');
+  raw.splice(PGE.start,PGE.len,...nl);PGE.len=nl.length;PGE.self=true;t.value=raw.join('\n');t.dispatchEvent(new Event('input'))});
+$('txt').addEventListener('input',()=>{if(PGE.self){PGE.self=false;return}PGE.i=-1});
+$('pgview').addEventListener('click',()=>{const i=PGE.i;openV();setTimeout(()=>{const f=$('desk').querySelector(`[data-i="${i}"]`);if(f)f.scrollIntoView({block:'start'})},120)});
+$('desk').addEventListener('click',e=>{const b=e.target.closest('.pged');if(!b)return;const i=+b.dataset.i;closeV();showTab('file');edMode('page');pgLoad(i);
+  setTimeout(()=>{const r=$('edmode').getBoundingClientRect();scrollTo({top:scrollY+r.top-90,behavior:'smooth'})},60)});
 
 /* ---------- 版权页：格子和全文同步 ---------- */
 let CPSRC=null;
