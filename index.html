@@ -391,11 +391,11 @@ html{background:var(--bg)}
 .cprow .x:hover{color:var(--red);border-color:var(--red)}
 
 /* 分段按钮（风格、单栏双栏、横竖排、外观、书稿修改方式、对开单页……）：选中的那块是一颗会滑动的玻璃，和底栏一样 */
-.seg.lg{position:relative;background:light-dark(rgba(150,105,80,.1),rgba(0,0,0,.2));border-color:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));box-shadow:inset 0 1px 3px light-dark(rgba(120,60,40,.1),rgba(0,0,0,.35));touch-action:pan-y;-webkit-user-select:none;user-select:none;border-radius:14px}
-.seg.lg button{position:relative;z-index:1;border-radius:11px;transition:color .2s}
+.seg.lg{position:relative;background:light-dark(rgba(150,105,80,.1),rgba(0,0,0,.2));border-color:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));box-shadow:inset 0 1px 3px light-dark(rgba(120,60,40,.1),rgba(0,0,0,.35));touch-action:pan-y;-webkit-user-select:none;user-select:none;border-radius:999px;padding:4px;gap:2px}
+.seg.lg button{position:relative;z-index:1;border-radius:999px;transition:color .2s}
 .seg.lg button.on{background:none!important;box-shadow:none!important;color:var(--ink);font-weight:600}
 .seg.lg button.hov{color:var(--red)}
-.slens{position:absolute;left:0;top:0;z-index:0;border-radius:11px;pointer-events:none;opacity:0;transition:opacity .2s,width .3s cubic-bezier(.3,1.3,.5,1),height .3s;will-change:transform;transform-origin:center;
+.slens{position:absolute;left:0;top:0;z-index:0;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .2s,width .3s cubic-bezier(.3,1.3,.5,1);will-change:transform;transform-origin:center;
   background:linear-gradient(180deg,light-dark(rgba(255,255,255,.95),rgba(255,255,255,.17)),light-dark(rgba(255,255,255,.62),rgba(255,255,255,.07)));
   box-shadow:inset 0 1px 0 #fff9,inset 0 -2px 5px light-dark(rgba(200,50,31,.08),rgba(0,0,0,.22)),0 3px 10px light-dark(rgba(120,60,40,.16),rgba(0,0,0,.4))}
 .vbar .seg.lg{background:rgba(0,0,0,.28)!important;border-color:rgba(255,255,255,.1)!important}
@@ -680,7 +680,7 @@ html{background:var(--bg)}
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.03 · 37</p>
+    <p class="ver">版本 2026.12.03 · 38</p>
   </div>
 </main>
 
@@ -2089,24 +2089,27 @@ window.LENS=Spring($('lens'),{k:420,c:24,lift:.12,squish:.00028});lens(true);add
 
 /* ---------- 分段按钮的玻璃滑块：点哪格就弹过去；按住选中那格可以左右拖，松手停在最近的一格 ---------- */
 function segLens(seg){if(seg._lens||!seg.querySelector('button'))return;const L=document.createElement('span');L.className='slens';L.setAttribute('aria-hidden','true');seg.prepend(L);seg.classList.add('lg');seg._lens=L;
-  const SP=Spring(L,{k:640,c:26,lift:.1,squish:.00026}),btns=()=>[...seg.querySelectorAll('button')];
+  const SP=Spring(L,{k:560,c:30,lift:.07,squish:.00012}),btns=()=>[...seg.querySelectorAll('button')];
   const place=now=>{const b=seg.querySelector('button.on');if(!b||!seg.offsetWidth){if(!b)L.style.opacity='0';return}
     const first=L.style.opacity!=='1';L.style.width=b.offsetWidth+'px';L.style.height=b.offsetHeight+'px';SP.to(b.offsetLeft,b.offsetTop,now||first);L.style.opacity='1'};
   seg._place=place;
   new MutationObserver(()=>place()).observe(seg,{attributes:true,subtree:true,attributeFilter:['class']});
   try{new ResizeObserver(()=>place(true)).observe(seg)}catch(e){}
   let st=null,just=false;
-  const near=()=>{const cx=SP.x+L.offsetWidth/2;let best=null,bd=1e9;for(const b of btns()){const d=Math.abs(b.offsetLeft+b.offsetWidth/2-cx);if(d<bd){bd=d;best=b}}return best};
+  let pick=null;const near=()=>{const cx=SP.x+L.offsetWidth/2;let best=null,bd=1e9;for(const b of btns()){const d=Math.abs(b.offsetLeft+b.offsetWidth/2-cx);if(d<bd){bd=d;best=b}}return best};
   seg.addEventListener('pointerdown',e=>{if(e.button)return;const on=seg.querySelector('button.on'),b=e.target.closest('button');if(!on||b!==on)return;st={x:e.clientX,y:e.clientY,id:e.pointerId,ox:SP.x,moved:false};SP.grab()});
   seg.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.moved&&Math.abs(dx)<6)return;
     if(!st.moved){st.moved=true;try{seg.setPointerCapture(e.pointerId)}catch(_){}}
     const max=seg.clientWidth-L.offsetWidth-3,raw=st.ox+dx*.9,x=raw<3?3+rubber(raw-3,8):raw>max?max+rubber(raw-max,8):raw;SP.move(x,(seg.querySelector('button.on')||{offsetTop:0}).offsetTop+rubber(dy,5));
     const n=near();for(const b of btns())b.classList.toggle('hov',b===n&&!b.classList.contains('on'))});
   const end=e=>{if(!st||e.pointerId!==st.id)return;const moved=st.moved;st=null;SP.drop();for(const b of btns())b.classList.remove('hov');
-    if(moved){const n=near(),on=seg.querySelector('button.on');if(n&&n!==on)n.click();else place();just=true;setTimeout(()=>just=false,0)}else place()};
+    if(moved){const n=near(),on=seg.querySelector('button.on');if(n&&n!==on)pick(n);else place();just=true;setTimeout(()=>just=false,0)}else place()};
   seg.addEventListener('pointerup',end);seg.addEventListener('pointercancel',end);
-  seg.addEventListener('click',e=>{if(just){e.stopImmediatePropagation();e.preventDefault()}},true);
-  place(true)}
+  const HEAVY=/^(themeseg|colseg|dirseg|mode)$/.test(seg.id);
+  pick=n=>{for(const b of btns())b.classList.toggle('on',b===n);place();setTimeout(()=>{seg._pass=true;try{n.click()}finally{seg._pass=false}},HEAVY?320:0)};
+  seg.addEventListener('click',e=>{if(seg._pass)return;if(just){e.stopImmediatePropagation();e.preventDefault();return}
+    const b=e.target.closest('button');if(!b||b.classList.contains('on'))return;e.stopImmediatePropagation();pick(b)},true);
+  seg._pick=pick;place(true)}
 document.querySelectorAll('.seg').forEach(segLens);
 
 /* 顶栏两块玻璃：按住在原地上下左右拉，松手弹回；拉过就不触发里面的按钮 */
