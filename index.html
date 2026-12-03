@@ -660,7 +660,7 @@ html{background:var(--bg)}
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.03 · 35</p>
+    <p class="ver">版本 2026.12.03 · 36</p>
   </div>
 </main>
 
@@ -1381,7 +1381,7 @@ $('jump').addEventListener('change',()=>{const f=$('desk').querySelector(`[data-
 const tabs=[...document.querySelectorAll('.tabs button')];
 function lens(now){const b=tabs.find(x=>x.getAttribute('aria-selected')==='true');if(!b)return;$('lens').style.width=b.offsetWidth+'px';if(window.LENS)LENS.to(b.offsetLeft-6,0,now===true)}
 addEventListener('resize',lens);
-function showTab(t){for(const b of tabs){const on=b.dataset.t===t;b.setAttribute('aria-selected',on);$('p-'+b.dataset.t).hidden=!on}lens();try{location.hash!=='#'+t&&history.replaceState(null,'','#'+t)}catch(e){}}
+function showTab(t){if(t==='copy')requestAnimationFrame(()=>{const r=$('cprows');r&&r._refit&&r._refit()});for(const b of tabs){const on=b.dataset.t===t;b.setAttribute('aria-selected',on);$('p-'+b.dataset.t).hidden=!on}lens();try{location.hash!=='#'+t&&history.replaceState(null,'','#'+t)}catch(e){}}
 tabs.forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.t);scrollTo({top:0})}));
 /* 三步引导 */
 function steps(){if(!$('steps'))return;const t=$('txt').value.trim(),own=t&&!t.startsWith('# 前言\n这是一份示例稿件');const li=document.querySelectorAll('#steps li');
@@ -2578,7 +2578,10 @@ for(const k of CPIN)$(cfid(k)).addEventListener('input',e=>cpSet(k,e.target.valu
 $('copy').addEventListener('input',()=>cpInfo());
 /* 版权页里不属于固定项目的行（在版编目、地址、版权声明等），一行一个输入框 */
 let CPSIG='';
-const cpFit=el=>{el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'};
+const cpFit=el=>{if(!el.offsetWidth)return;el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px'};
+{let w0=0;const fitAll=()=>{const w=$('cprows').offsetWidth;if(!w||w===w0)return;w0=w;$('cprows').querySelectorAll('textarea').forEach(cpFit)};
+  try{new ResizeObserver(fitAll).observe($('cprows'))}catch(e){}addEventListener('resize',()=>{w0=0;fitAll()});
+  $('cprows')._refit=()=>{w0=0;fitAll()}}
 function cpRows(P0){const L=$('copy').value.split('\n'),fld=new Set(Object.values(P0||cpParse($('copy').value)).map(o=>o.i)),idx=[];L.forEach((l,i)=>{if(l.trim()&&!fld.has(i))idx.push(i)});
   const box=$('cprows'),sig=idx.join(',')+'|'+L.length;
   if(sig===CPSIG&&box.children.length===idx.length){[...box.querySelectorAll('textarea')].forEach((el,k)=>{if(el!==document.activeElement&&el.value!==L[idx[k]]){el.value=L[idx[k]];cpFit(el)}});return}
