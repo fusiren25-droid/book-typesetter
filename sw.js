@@ -1,7 +1,7 @@
 /* 离线缓存：第一次打开后，断网也能使用 */
-const V='book-typesetter-v24';
+const V='book-typesetter-v26';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
-  './vendor/jszip.min.js','./vendor/pdf.js','./vendor/pdf.worker.js',
+  './vendor/jszip.min.js','./vendor/opencc.js','./vendor/pdf.js','./vendor/pdf.worker.js',
   './fonts/noto-serif-sc-400.js','./fonts/noto-serif-sc-700.js','./fonts/noto-sans-sc-400.js','./fonts/noto-sans-sc-700.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

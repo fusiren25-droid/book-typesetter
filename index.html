@@ -315,7 +315,7 @@ html{background:var(--bg)}
   <div id="p-file">
     <section class="card">
       <div class="hrow"><h3>导入文件</h3><button class="hist" id="histbtn" aria-label="转换记录" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="histn">记录</span></button></div><p class="sub" id="impsub">读出文字后自动排成书页；多个文件按顺序合并。</p>
-      <label class="drop" id="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg><strong id="dropt">拖入文件，或点这里选择</strong><small>PDF · Word · TXT · Markdown · EPUB · HTML · ODT · RTF</small><input id="file" type="file" multiple accept=".pdf,.docx,.doc,.txt,.md,.markdown,.epub,.html,.htm,.xhtml,.odt,.rtf"></label>
+      <label class="drop" id="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg><strong id="dropt">拖入文件，或点这里选择</strong><small>PDF · Word · TXT · Markdown · EPUB · HTML · ODT · RTF</small><input id="file" type="file" multiple accept=".pdf,.docx,.doc,.txt,.md,.markdown,.epub,.html,.htm,.xhtml,.odt,.rtf,.btbook"></label>
       <div class="msg" id="msg" role="status"></div>
     </section>
     <section class="card">
@@ -414,6 +414,9 @@ html{background:var(--bg)}
   <div id="p-text" hidden>
     <section class="card">
       <h3>一键套用</h3>
+      <div class="seg" id="themeseg" aria-label="整体风格"><button data-v="plain">简约</button><button data-v="lit">文学</button><button data-v="biz">商业</button><button data-v="classic">古典</button></div>
+      <select id="theme" hidden><option value="plain">简约</option><option value="lit">文学</option><option value="biz">商业</option><option value="classic">古典</option></select>
+      <p class="sub" id="themehint" style="margin:8px 0 12px"></p>
       <div class="presets" id="presets">
         <button data-p="std"><i class="pv" style="--g:5px;--h:2px"></i><b>标准</b><small>大多数书</small></button>
         <button data-p="air"><i class="pv" style="--g:7px;--h:2.4px"></i><b>宽松易读</b><small>散文、成长</small></button>
@@ -470,6 +473,7 @@ html{background:var(--bg)}
       </div></details>
       <details class="acc" id="acc-parts"><summary><b>书的组成</b><span id="sum-parts"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <div class="sw"><label>封面图<input id="cover" type="checkbox" checked></label><label>扉页<input id="tp" type="checkbox" checked></label><label>自动目录<input id="toc" type="checkbox" checked></label><label>目录含节标题<input id="toc2" type="checkbox"></label></div>
+        <label class="f" for="fnpos">注释（脚注、尾注）放在</label><select id="fnpos"><option value="page">当页下面</option><option value="end">每章末尾</option></select>
         <p class="sub" style="margin-top:10px">书名、作者、版权页在“版权”分区里改。</p>
       </div></details>
       <details class="acc" id="acc-hdr"><summary><b>页眉与页码</b><span id="sum-hdr"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
@@ -484,7 +488,7 @@ html{background:var(--bg)}
     <section class="card">
       <h3>生成 PDF</h3><p class="sub">和预览完全一致，文字可以搜索、复制。送印刷厂时打开“印刷用”。</p>
       <label class="f" for="dpi">清晰度</label>
-      <select id="dpi"><option value="150">150 dpi · 手机阅读，文件小</option><option value="220" selected>220 dpi · 通用</option><option value="300">300 dpi · 送印刷</option></select>
+      <select id="dpi"><option value="phone">手机阅读版 · 文件最小</option><option value="150">150 dpi · 电脑阅读</option><option value="220" selected>220 dpi · 通用</option><option value="300">300 dpi · 送印刷</option></select>
       <div class="sw"><label>文字可以选中、搜索<input id="pdftxt" type="checkbox" checked></label><label>印刷用：3 毫米出血和裁切线<input id="pdfprint" type="checkbox"></label></div>
       <div class="row"><button class="b pri" id="go2">生成 PDF</button><button class="b" id="save" hidden>下载 PDF</button></div>
       <div class="prog" id="prog"><i></i></div>
@@ -493,6 +497,11 @@ html{background:var(--bg)}
     <section class="card">
       <h3>更多导出</h3>
       <div class="acc-list">
+      <details class="acc"><summary><b>备份工程文件</b><span>换设备接着改</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <p class="sub">把书稿、插图、封面、版式、版权页打包成一个 .btbook 文件。换手机、换电脑，或者清了浏览器，把它拖进“导入文件”就能原样恢复。</p>
+        <div class="row"><button class="b pri" id="exbak">下载备份文件</button></div>
+        <div class="msg" id="msg5" role="status"></div>
+      </div></details>
       <details class="acc"><summary><b>电子书和文字稿</b><span>EPUB · Markdown · TXT</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <p class="sub">电子书（EPUB）可以放进 Apple 图书、Kindle 等阅读器，字号读者自己调；竖排的书导出后也是竖排。</p>
       <div class="row"><button class="b" id="exepub">电子书（.epub）</button><button class="b" id="exmd">Markdown（.md）</button><button class="b" id="extxt">纯文本（.txt）</button></div>
@@ -504,6 +513,7 @@ html{background:var(--bg)}
         <div><label class="f" for="paper">内文纸张</label><select id="paper"><option value="0.085">70 克胶版纸</option><option value="0.1" selected>80 克胶版纸</option><option value="0.13">80 克轻型纸</option><option value="0.12">100 克胶版纸</option><option value="0.11">105 克铜版纸</option></select></div>
         <div><label class="f" for="cvcolor">书脊和底色</label><input id="cvcolor" type="color" value="#3b4a5c" class="clr"></div>
       </div>
+      <label class="f" for="cvtpl">没有封面图时的文字封面</label><select id="cvtpl"><option value="solid">整面底色 · 书名居中</option><option value="band">色块 · 上深下浅</option><option value="frame">线框 · 米白纸面</option><option value="vert">竖排 · 书名在右</option></select>
       <p class="sub" id="spinfo" style="margin-top:10px"></p>
       <div class="row"><button class="b pri" id="cvgo">生成封面展开图</button><button class="b" id="cvsave" hidden>下载 PDF</button><button class="b" id="cvjpg" hidden>下载图片</button></div>
       <div class="msg" id="msg4" role="status"></div>
@@ -514,7 +524,7 @@ html{background:var(--bg)}
       </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.03 · 24</p>
+    <p class="ver">版本 2026.12.03 · 26</p>
   </div>
 </main>
 
@@ -612,7 +622,7 @@ const SAMPLE=`# 前言
 这是示例稿件的最后一页。换上你自己的书稿，调好版式，满意以后点“生成 PDF”就可以下载。`;
 
 /* ---------- 设置 ---------- */
-const CTRL=['title','author','series','sub','pub','copy','cover','cp','cpp','cpdir','vert','size','pw','ph','mt','mb','mi','mo','font','fs','lh','ls','ps','ind','just','h1s','h1t','h2s','h1a','partpg','odd','auto','tp','toc','toc2','hdr','pno','pnp','dpi','zoom','spread','pdftxt','pdfprint'];
+const CTRL=['title','author','series','sub','pub','copy','cover','cp','cpp','cpdir','vert','fnpos','theme','size','pw','ph','mt','mb','mi','mo','font','fs','lh','ls','ps','ind','just','h1s','h1t','h2s','h1a','partpg','odd','auto','tp','toc','toc2','hdr','pno','pnp','dpi','zoom','spread','pdftxt','pdfprint'];
 const DEF={};for(const id of CTRL){const el=$(id);DEF[id]=el.type==='checkbox'?el.checked:el.value}
 DEF.pw='148';DEF.ph='210';
 function setVal(id,v){const el=$(id);if(!el)return;el.type==='checkbox'?el.checked=!!v:el.value=v}
@@ -631,7 +641,7 @@ function localFont(fam){const f=FONTFILE[fam];if(!f)return Promise.resolve();
   return FONTDONE[f]||(FONTDONE[f]=Promise.all([400,700].map(w=>tag(`fonts/${f}-${w}.js`).catch(()=>{}))).then(()=>Promise.all(window.__fontwait||[])))}
 const tag=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.appendChild(s)});
 /* 先用随网页附带的本地组件（离线可用），没有再从网上取 */
-const LOCAL={[LIB.zip]:'vendor/jszip.min.js',[LIB.pdf]:'vendor/pdf.js',[LIB.pdfw]:'vendor/pdf.worker.js'};
+const LOCAL={[LIB.zip]:'vendor/jszip.min.js',[LIB.pdf]:'vendor/pdf.js',[LIB.pdfw]:'vendor/pdf.worker.js',[LIB.occ]:'vendor/opencc.js'};
 function load(src){return loaded[src]||(loaded[src]=(LOCAL[src]?tag(LOCAL[src]).catch(()=>tag(src)):tag(src)).catch(e=>{delete loaded[src];throw e}))}
 let fresh=true;const BOOKF=['title','author','series','sub','pub','copy'];
 try{const v4=localStorage.getItem('bookset-v4'),st=JSON.parse(v4||localStorage.getItem('bookset-v3')||localStorage.getItem('bookset-v2')||'null');if(st){fresh=false;for(const id of CTRL)if(id in st.f&&(v4||id!=='odd')&&!BOOKF.includes(id))setVal(id,st.f[id])}}catch(e){}
@@ -643,7 +653,7 @@ if(!$('pw').value)syncSize();
 syncOut();
 function persist(){try{const f={};for(const id of CTRL){const el=$(id);f[id]=el.type==='checkbox'?el.checked:el.value}localStorage.setItem('bookset-v4',JSON.stringify({f}))}catch(e){}histSoon()}
 const num=(id,lo,hi,d)=>{const v=+$(id).value;return isFinite(v)&&v>=lo&&v<=hi?v:d};
-function readS(){return{title:$('title').value.trim(),author:$('author').value.trim(),series:$('series').value.trim(),sub:$('sub').value.trim(),pub:$('pub').value.trim(),copy:$('copy').value,cover:$('cover').checked,cp:$('cp').checked,cpp:$('cpp').value,cpv:$('cpdir').value==='v',vert:$('vert').value==='v',trad:isTrad(),w:num('pw',50,420,148),h:num('ph',50,420,210),fam:FONTS[$('font').value]||'Noto Serif SC',
+function readS(){return{title:$('title').value.trim(),author:$('author').value.trim(),series:$('series').value.trim(),sub:$('sub').value.trim(),pub:$('pub').value.trim(),copy:$('copy').value,cover:$('cover').checked,cp:$('cp').checked,cpp:$('cpp').value,cpv:$('cpdir').value==='v',vert:$('vert').value==='v',fnpos:$('fnpos').value,theme:$('theme').value,trad:isTrad(),w:num('pw',50,420,148),h:num('ph',50,420,210),fam:FONTS[$('font').value]||'Noto Serif SC',
   fs:num('fs',6,20,10.5),lh:num('lh',1,3,1.8),ls:num('ls',-10,30,0)/100,ps:num('ps',0,2,0),ind:num('ind',0,4,2),just:$('just').checked,
   mt:num('mt',3,60,20),mb:num('mb',3,60,20),mi:num('mi',3,60,20),mo:num('mo',3,60,16),h1s:num('h1s',1,4,1.9),h1t:num('h1t',0,60,14)/100,h2s:num('h2s',1,3,1.3),h1a:$('h1a').value,
   odd:$('odd').checked,partpg:$('partpg').checked,auto:$('auto').checked,tp:$('tp').checked,toc:$('toc').checked,toc2:$('toc2').checked,hdr:$('hdr').checked,pno:$('pno').checked,pnp:$('pnp').value}}
@@ -658,7 +668,7 @@ const BARE=/^(第[^\s　]{1,6}(部分|[章篇部卷回讲講辑輯])|第[\s　]*
 const LAB=/^(序章|序言|前言|引言|引子|楔子|导论|導論|导言|導言|结语|結語|尾声|尾聲|后记|後記|跋|终章|終章|附录\s*[A-Za-z0-9一二三四五六七八九十]*|附錄\s*[A-Za-z0-9一二三四五六七八九十]*)$/;
 const CHAP=/^第[\s　]*[0-9０-９零〇一二三四五六七八九十百千两]+(?:[\s　]+[0-9０-９]+)*[\s　]*[章回讲講](?:[\s　：:]|$)/;
 function parse(t,S){
-  const lines=[],lnos=[];t.replace(/\r/g,'').split('\n').forEach((l,n)=>{l=l.trim();if(l){lines.push(l);lnos.push(n)}});
+  const lines=[],lnos=[],notes={};t.replace(/\r/g,'').split('\n').forEach((l,n)=>{l=l.trim();if(!l)return;const fm=l.match(/^\[\^([^\]\s]+)\]:\s*(.*)$/);if(fm){notes[fm[1]]=fm[2];return}lines.push(l);lnos.push(n)});
   const out=[];let kick=null,curLn=0;const seen=new Set(),chKey=x=>{const m=x.match(/^第[\s　]*([0-9０-９零〇一二三四五六七八九十百千两\s]+?)[\s　]*[章回讲講]/);return m?m[1].replace(/\s/g,''):null};const push=x=>{x.ln=curLn;out.push(x)};
   const headish=l=>/^#\s/.test(l)||(S.auto&&plain(l).length<=40&&CH.test(plain(l)));
   for(let i=0;i<lines.length;i++){const l=lines[i];let m,b;curLn=lnos[i];
@@ -686,12 +696,12 @@ function parse(t,S){
     if(p&&p.t==='h1'&&!p.sub&&(b.t==='p'||b.t==='h1'||b.t==='h2')){const ps=plain(b.s).trim();
       if(b.t==='p'&&(p.part?ps.length<=40:ps.length<=24&&!/[。！？，；：…”」』）)]$/.test(ps))){p.sub=ps;continue}}
     push(b)}
-  return out.filter(b=>b.t==='br'||b.t==='orn'||b.t==='tb'||b.t==='img'||b.s)}
+  const res=out.filter(b=>b.t==='br'||b.t==='orn'||b.t==='tb'||b.t==='img'||b.s);res.notes=notes;return res}
 
 let mc=document.createElement('canvas').getContext('2d');const wc=new Map();let LS=0;
 /* 字宽一律按单个字量、再相加：排版和绘制用同一组数字，不受浏览器整串缓存的影响 */
 const SAMP=[],CW=new Map();
-function cw1(f,ch){const k=f+'|'+ch;let w=CW.get(k);if(w===undefined){mc.font=f;w=mc.measureText(ch).width/100;CW.set(k,w);if(SAMP.length<60&&(SAMP.length<20||/[0-9A-Za-z]/.test(ch)))SAMP.push([f,ch,w])}return w}
+function cw1(f,ch){const k=f+'|'+ch;let w=CW.get(k);if(w===undefined){const cc=ch.charCodeAt(0);if(cc>=0xE000&&cc<0xF000){w=cc<0xE800?.62:1.05;CW.set(k,w);return w}mc.font=f;w=mc.measureText(ch).width/100;CW.set(k,w);if(SAMP.length<60&&(SAMP.length<20||/[0-9A-Za-z]/.test(ch)))SAMP.push([f,ch,w])}return w}
 function tw(s,fam,wt){const k=fam+wt+s;let w=wc.get(k);if(w===undefined){const f=`${wt} 100px ${STACK(fam)}`;w=0;for(const ch of s)w+=cw1(f,ch);wc.set(k,w)}return w}
 function wrap(str,W,fam,wt,sz,ind,align){
   const toks=[];
@@ -743,6 +753,7 @@ function vwrap(str,H,fam,wt,sz,ind,align){
   let gid=0;
   const mk=(raw,b)=>{const w=b?700:wt;raw=VQ[raw]||raw;
     if(/^[^\S　]+$/.test(raw))return[{s:' ',a:sz*.35,b,sp:1}];
+    {const cc=raw.charCodeAt(0);if(raw.length===1&&cc>=0xE000&&cc<0xF000)return[{s:raw,a:cc<0xE800?A*.55:A,b}]}
     if(/^\d{1,2}$/.test(raw)){const f=tw(raw,fam,w);return[{s:raw,a:A,b,sx:f>.9?.9/f:0}]}
     const g=++gid,up=c=>/[.,:·]/.test(c)?{s:c,a:A*.5,b,p:1,g}:/[-–]/.test(c)?{s:c,a:A*.6,b,r:1,g}:{s:c,a:A,b,g};
     if(/\d/.test(raw)&&/^[0-9.,:%％/+\-–]+$/.test(raw))return[...raw].map(up);
@@ -772,13 +783,43 @@ function build(S,blocks){
   LS=S.ls;
   const PW=S.w*MM,PH=S.h*MM,top=S.mt*MM,bot=PH-S.mb*MM,inn=S.mi*MM,out=S.mo*MM,TW=Math.max(40,PW-inn-out),fs=S.fs,L=fs*S.lh,fam=S.fam;
   const FC={},F=(wt,sz)=>FC[wt+'/'+sz]||(FC[wt+'/'+sz]=`${wt} ${sz}px ${STACK(fam)}`),X=i=>S.vert?(i%2?inn:out):(i%2?out:inn),AL=S.just?'j':'l';
-  const Sec=()=>{const o={pages:[],pg:null,y:0,chap:''};
-    o.np=k=>{o.pg={ops:[],kind:k||'body',chap:o.chap,ln:o.ln,cont:!!o.started};o.pages.push(o.pg);o.y=top;if(o.onNew&&!o.busy){o.busy=1;o.onNew();o.busy=0}return o.pg};
-    o.need=h=>{if(!o.pg||o.y+h>bot+.5)o.np()};
-    o.put=(lines,sz,wt,c,lh,dx)=>{for(const ln of lines){o.need(lh);const x=X(o.pages.length-1)+(dx||0);for(const t of ln.toks)o.pg.ops.push({k:'t',x:x+t.x,y:o.y+lh/2,s:t.s,f:F(t.b?700:wt,sz),c});o.y+=lh;o.started=1}};
+  /* 注释：正文里的 [^1] 换成带圈的小编号（每章从 1 起），注释放在当页下面，或者每章末尾 */
+  const NOTES=blocks.notes||{},fnEnd=S.vert||S.fnpos==='end',nsz=fs*.78,nlh=nsz*1.6;let fnN=0,fnCur={},fnLate=[];
+  const fnMarkS=s=>String(s).replace(/\[\^([^\]\s]+)\]/g,(m,id)=>{if(!(id in NOTES))return m;fnN=Math.min(fnN+1,2047);fnCur[fnN]=NOTES[id];if(fnEnd)fnLate.push(fnN);return String.fromCharCode(0xE000+fnN)});
+  const fnLines=n=>wrap(String.fromCharCode(0xE800+n)+'　'+(fnCur[n]||''),TW,fam,400,nsz,0,AL);
+  const Sec=()=>{const o={pages:[],pg:null,y:0,chap:'',res:0};
+    o.lim=()=>bot-o.res;
+    o.np=k=>{o.pg={ops:[],kind:k||'body',chap:o.chap,ln:o.ln,cont:!!o.started,fns:[]};o.pages.push(o.pg);o.y=top;o.res=0;if(o.onNew&&!o.busy){o.busy=1;o.onNew();o.busy=0}return o.pg};
+    o.need=h=>{if(!o.pg||o.y+h>o.lim()+.5)o.np()};
+    o.put=(lines,sz,wt,c,lh,dx)=>{for(const ln of lines){
+        let ms=[];if(!fnEnd)for(const t of ln.toks){const cc=t.s.charCodeAt(0);if(t.s.length===1&&cc>=0xE000&&cc<0xE800)ms.push(cc-0xE000)}
+        const fh=()=>{let h=0;for(const n of ms){const l=fnLines(n);const hh=l.length*nlh;if(hh>(bot-top)*.4){if(!fnLate.includes(n))fnLate.push(n);continue}h+=hh}return h?h+(o.res?0:nsz*1.4):0};
+        let add=fh();if(!o.pg||o.y+lh>bot-o.res-add+.5){o.np();add=fh()}
+        const x=X(o.pages.length-1)+(dx||0);for(const t of ln.toks)o.pg.ops.push({k:'t',x:x+t.x,y:o.y+lh/2,s:t.s,f:F(t.b?700:wt,sz),c});o.y+=lh;o.started=1;
+        if(add){o.res+=add;for(const n of ms)if(!fnLate.includes(n))o.pg.fns.push({n,l:fnLines(n)})}}};
     o.rule=(y,w)=>{const x=X(o.pages.length-1);o.pg.ops.push({k:'l',x1:x,x2:x+TW,y,w,c:'#222'})};
     return o};
   const B=Sec(),toc=[],used=new Set();
+  /* 成品风格的章首页：文学（章号小字在上、标题居中、无横线）、商业（大号阿拉伯数字章号、标题靠左、整条粗线）、古典（章号两边各一条线、标题下一个小菱形） */
+  const CNV={零:0,〇:0,一:1,二:2,两:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9},cn2n=t=>{if(/^\d+$/.test(t))return+t;let n=0,cur=0;for(const ch of t){if(ch==='十'){n+=(cur||1)*10;cur=0}else if(ch==='百'){n+=(cur||1)*100;cur=0}else if(ch in CNV)cur=CNV[ch];else return null}return n+cur};
+  const themeOpen=b=>{const TH=S.theme,x0=X(B.pages.length-1),cx=x0+TW/2,sz=fs*S.h1s,m=b.s.match(/^(第[\s　]*([^\s　]{1,6}?)[\s　]*[章回篇讲講])[\s　：:]+(.+)$/),label=m?m[1]:(b.k||''),name=m?m[3]:b.s;
+    if(TH==='biz'){B.y=top+(bot-top)*Math.max(.1,S.h1t*.55);const num=m?cn2n(m[2].replace(/\s/g,'')):null;
+      if(num!=null){const ns=fs*4.4;B.pg.ops.push({k:'t',x:x0,y:B.y+ns*.5,s:String(num).padStart(2,'0'),f:F(400,ns),c:'#c3bdb4'});B.y+=ns*1.15}
+      else if(label){B.pg.ops.push({k:'t',x:x0,y:B.y+fs,s:label,f:F(400,fs*1.2),c:'#8f8981'});B.y+=fs*2.4}
+      B.put(wrap(name,TW,fam,700,sz,0,'l'),sz,700,'#111',sz*1.4,0);B.y+=fs*.7;B.pg.ops.push({k:'l',x1:x0,x2:x0+TW,y:B.y,w:1.6,c:'#222'});B.y+=fs*1.2;
+      if(b.sub){const ss=fs*1.1;B.put(wrap(b.sub,TW,fam,400,ss,0,'l'),ss,400,'#555',ss*1.5,0)}B.y+=L*2;return}
+    if(TH==='lit'){B.y=top+(bot-top)*Math.max(.24,S.h1t);if(label){B.pg.ops.push({k:'t',x:cx,y:B.y+fs*.7,s:[...label].join(' '),f:F(400,fs*1.05),c:'#7d776f',a:'c'});B.y+=fs*2.8}
+      B.put(wrap(name,TW*.8,fam,700,sz,0,'c'),sz,700,'#111',sz*1.5,TW*.1);B.y+=fs*1.2;
+      if(b.sub){const ss=fs*1.05;B.put(wrap(b.sub,TW*.8,fam,400,ss,0,'c'),ss,400,'#666',ss*1.6,TW*.1)}B.y+=L*3;return}
+    /* 古典 */
+    B.y=top+(bot-top)*Math.max(.22,S.h1t);if(label){const ls=fs*1.1,lw=tw(label,fam,400)*ls;B.pg.ops.push({k:'t',x:cx,y:B.y+ls*.6,s:label,f:F(400,ls),c:'#333',a:'c'},
+        {k:'l',x1:cx-lw/2-fs*4.2,x2:cx-lw/2-fs*.9,y:B.y+ls*.6,w:.5,c:'#555'},{k:'l',x1:cx+lw/2+fs*.9,x2:cx+lw/2+fs*4.2,y:B.y+ls*.6,w:.5,c:'#555'});B.y+=fs*2.6}
+    B.put(wrap(name,TW*.84,fam,700,sz,0,'c'),sz,700,'#111',sz*1.45,TW*.08);B.pg.ops.push({k:'t',x:cx,y:B.y+fs*.9,s:'◆',f:F(400,fs*.55),c:'#555',a:'c'});B.y+=fs*2;
+    if(b.sub){const ss=fs*1.08;B.put(wrap(b.sub,TW*.84,fam,400,ss,0,'c'),ss,400,'#555',ss*1.55,TW*.08)}B.y+=L*2.6};
+  const fnTitle=S.trad?'註釋':'注释',fnMarkB=b=>{if(b.s&&b.s.includes('[^'))b.s=fnMarkS(b.s);if(b.rows)b.rows=b.rows.map(r=>r.map(c=>String(c).includes('[^')?fnMarkS(c):c))};
+  const fnFlushH=()=>{if(!fnLate.length)return;const list=fnLate.splice(0);B.need(L*3);if(B.y>top+1)B.y+=L*.8;
+    B.put(wrap(fnTitle,TW,fam,700,fs*.95,0,'l'),fs*.95,700,'#222',fs*.95*1.8,0);
+    for(const n of list){B.put(fnLines(n),nsz,400,'#333',nlh,0);B.y+=nsz*.35}};
   /* 图片和紧跟着的图说、资料说明是一组，一起放，不会分在两页 */
   const group=b=>{const i=blocks.indexOf(b),g={img:b,cap:null,note:null};const c=blocks[i+1];if(c&&c.t==='cap'){g.cap=c;used.add(c);const n=blocks[i+2];if(n&&n.t==='note'){g.note=n;used.add(n)}}else if(c&&c.t==='note'){g.note=c;used.add(c)}return g};
   const table=rows=>{
@@ -797,7 +838,7 @@ function build(S,blocks){
     const H=row(rows[0],true);
     if(B.pg&&B.y>top+1)B.y+=L*.5;
     B.need(H.h+lh*2);B.rule(B.y,1);draw(H,true);
-    for(const r of rows.slice(1)){const R=row(r,false);if(B.y+R.h>bot+.5){B.rule(B.y,1);B.np();B.rule(B.y,1);draw(H,true)}draw(R,false)}
+    for(const r of rows.slice(1)){const R=row(r,false);if(B.y+R.h>B.lim()+.5){B.rule(B.y,1);B.np();B.rule(B.y,1);draw(H,true)}draw(R,false)}
     B.rule(B.y,1);B.y+=L*.6};
   /* 竖排正文 */
   const vbody=()=>{const H=bot-top,V={pages:[],pg:null,x:0,chap:'',ln:0,started:0,solo:0};
@@ -808,6 +849,20 @@ function build(S,blocks){
         V.pg.ops.push({k:'t',x,y,s:t.s,f,c:color,a:'c',r:t.r||0,sx:t.sx||0,v:1})}};
     V.put=(cols,sz,wt,color,pitch,y0)=>{for(const c of cols){if(!V.pg||V.x-sz<lft()-.5)V.np();col(c,V.x-sz/2,y0||0,sz,wt,color);V.x-=pitch;V.started=1}};
     const atTop=()=>V.pg&&V.x>=rgt()-1;
+    /* 竖排表格：每一行变成一列，从右往左排；表头在最右边，加粗，后面一条细线；太宽就接到下一页，表头再出现一次 */
+    const vtable=rows=>{const nc=Math.max(...rows.map(r=>r.length)),sz=fs*.86,pad=fs*.45,pitch=sz*1.45;
+      const need=Array(nc).fill(sz*2+pad*2);rows.forEach(r=>r.forEach((c,i)=>{need[i]=Math.max(need[i],Math.min(H*.6,[...plain(c)].length*sz*(1+LS)+pad*2))}));
+      const tot=need.reduce((a,b)=>a+b,0),hs=need.map(h=>h*H/tot);
+      const colOf=(r,head)=>{const cells=hs.map((h,i)=>vwrap(plain(r[i]||''),Math.max(sz,h-pad*2),fam,head?700:400,sz,0,'l'));return{cells,head,w:Math.max(1,...cells.map(c=>c.length))*pitch+pad*1.2}};
+      const draw=C=>{let y=top;C.cells.forEach((cols,i)=>{cols.forEach((cl,j)=>{const cx=V.x-pad*.6-pitch*j-sz/2;
+          for(const t of cl.toks){if(t.sp)continue;const f=F(C.head||t.b?700:400,sz);let xx=cx,yy=y+pad+t.y;if(t.p){const d=vink(f,t.s);xx+=d[0]*sz;yy+=d[1]*sz}V.pg.ops.push({k:'t',x:xx,y:yy,s:t.s,f,c:'#111',a:'c',r:t.r||0,sx:t.sx||0,v:1})}});
+          y+=hs[i];if(i<hs.length-1&&!C.head)V.pg.ops.push({k:'l',x1:V.x-C.w,x2:V.x,y,w:.3,c:'#bbb'})});
+        V.x-=C.w;if(C.head)V.pg.ops.push({k:'lv',x:V.x,y1:top,y2:bot,w:.5})};
+      const edge=()=>V.pg.ops.push({k:'lv',x:V.x,y1:top,y2:bot,w:1,c:'#222'});
+      if(V.pg&&!atTop())V.x-=L*.6;const head=colOf(rows[0],true),cols=rows.slice(1).map(r=>colOf(r,false));
+      if(!V.pg||V.x-head.w-(cols[0]?cols[0].w:0)<lft()-.5)V.np();edge();draw(head);
+      for(const C of cols){if(V.x-C.w<lft()-.5){edge();V.np();edge();draw(head)}draw(C)}
+      edge();V.x-=L*.6};
     /* 竖排插图：和横排一样，放不下就先排文字，图挪到下一页开头 */
     const vCap=g=>g.cap?vwrap(g.cap.s,H*.9,fam,700,fs*.86,0,'l'):[],vNote=g=>g.note?vwrap(g.note.s,H,fam,400,fs*.78,0,'l'):[];
     const vSize=g=>{const im=IMGS[g.img.id].el,r=im.naturalHeight/im.naturalWidth;let w=TW*.62,h=w*r;if(h>H){h=H;w=h/r}return{w,h,r}};
@@ -819,7 +874,11 @@ function build(S,blocks){
       if(g.cap)V.put(vCap(g),fs*.86,700,'#222',fs*.86*1.6,H*.05);if(g.note)V.put(vNote(g),fs*.78,400,'#666',fs*.78*1.5,0)};
     V.pend=[];const vNew=()=>{while(V.pend.length){const g=V.pend[0],sz=vFits(g,false);if(!sz&&!atTop())break;V.pend.shift();vPlace(g,sz||vSize(g))}};
     const vFlush=()=>{while(V.pend.length)V.np()};
+    const fnFlushV=()=>{if(!fnLate.length)return;const list=fnLate.splice(0);if(V.pg&&!atTop())V.x-=L*1.2;
+      V.put(vwrap(fnTitle,H,fam,700,fs*.95,0,'l'),fs*.95,700,'#222',fs*.95*1.8,fs*2);
+      for(const n of list){V.put(vwrap(String.fromCharCode(0xE800+n)+'　'+(fnCur[n]||''),H,fam,400,nsz,0,AL),nsz,400,'#333',nsz*1.6,0);V.x-=nsz*.3}};
     for(const b of blocks){if(used.has(b))continue;V.ln=b.ln;V.started=0;
+      if(b.t==='h1'){vFlush();fnFlushV();fnN=0;fnCur={}}fnMarkB(b);
       if(V.solo&&b.t!=='h1'){V.np();V.solo=0}
       if(b.t==='br'){vFlush();if(V.pg&&V.pg.ops.length)V.np();continue}
       if(b.t==='h1'){vFlush();V.solo=0;
@@ -844,15 +903,15 @@ function build(S,blocks){
       if(b.t==='li'){V.put(vwrap((b.n?cnum(b.n)+'、':'・')+b.s,H-fs,fam,400,fs,0,AL),fs,400,'#111',L,fs);continue}
       if(b.t==='q'){const sz=fs*.95;if(V.pg&&!atTop())V.x-=L*.3;V.put(vwrap(b.s,H-fs*2,fam,400,sz,0,AL),sz,400,'#444',L*.95,fs*2);V.x-=L*.3;continue}
       if(b.t==='orn'){if(V.pg&&!atTop())V.x-=L*.5;if(!V.pg||V.x-fs<lft())V.np();const cx=V.x-fs/2;for(const d of [-1,0,1])V.pg.ops.push({k:'t',x:cx,y:top+H/2+d*fs*1.6,s:'＊',f:F(400,fs*.9),c:'#555',a:'c',v:1});V.x-=L*1.5;continue}
-      if(b.t==='tb'){if(V.pg&&!atTop())V.x-=L*.5;b.rows.forEach((r,ri)=>V.put(vwrap(r.map(plain).join('　'),H,fam,ri?400:700,fs*.9,0,'l'),fs*.9,ri?400:700,'#111',L*.9,0));V.x-=L*.5;continue}
+      if(b.t==='tb'){vtable(b.rows);continue}
       V.put(vwrap(b.s,H,fam,400,fs,S.ind*fs*(1+S.ls),AL),fs,400,'#111',L,0);
       if(S.ps&&V.pg&&!atTop())V.x-=L*S.ps}
-    vFlush();B.pages=V.pages;B.np=V.np};
+    vFlush();fnFlushV();B.pages=V.pages;B.np=V.np};
   /* 横排插图：这一页放得下就放；差一点就把图缩小一些放下；实在放不下，先用文字把这一页排满，图挪到下一页开头 */
   const capLines=g=>g.cap?wrap(g.cap.s,TW*.9,fam,700,fs*.86,0,'c'):[],noteLines=g=>g.note?wrap(g.note.s,TW,fam,400,fs*.78,0,'l'):[];
   const hSize=g=>{const im=IMGS[g.img.id].el,r=im.naturalHeight/im.naturalWidth;let w=TW,h=w*r;const mh=(bot-top)*.62;if(h>mh){h=mh;w=h/r}return{w,h,r}};
   const hExtra=g=>capLines(g).length*fs*.86*1.6+(g.cap?L*.2:0)+noteLines(g).length*fs*.78*1.6+(g.note?L*.4:0)+L*.5;
-  const hFits=(g,shrink)=>{const{w,h,r}=hSize(g),before=B.pg&&B.y>top+1?L*.6:0;if(!B.pg)return null;const room=bot-B.y-before-hExtra(g);
+  const hFits=(g,shrink)=>{const{w,h,r}=hSize(g),before=B.pg&&B.y>top+1?L*.6:0;if(!B.pg)return null;const room=B.lim()-B.y-before-hExtra(g);
     if(room>=h-.5)return{w,h};if(shrink&&room>=h*.72&&B.y>top+1)return{w:room/r,h:room};return null};
   const hPlace=(g,sz)=>{if(!sz){B.np();sz=hFits(g,false)||hSize(g)}const{w,h}=sz;if(B.y>top+1)B.y+=L*.6;
     B.pg.ops.push({k:'img',id:g.img.id,x:X(B.pages.length-1)+(TW-w)/2,y:B.y,w,h});B.pg.hasImg=1;B.y+=h+L*.5;
@@ -862,6 +921,7 @@ function build(S,blocks){
   const flushPend=()=>{while(B.pend.length)B.np()};
   if(S.vert)vbody();else
   for(const b of blocks){if(used.has(b))continue;B.ln=b.ln;B.started=0;
+    if(b.t==='h1'){flushPend();fnFlushH();fnN=0;fnCur={}}fnMarkB(b);
     if(b.t==='br'){flushPend();if(B.pg&&B.pg.ops.length)B.np();continue}
     if(b.t==='h1'){flushPend();
       const join=!b.part&&!S.partpg&&B.pg&&B.pg.part&&B.y<top+(bot-top)*.55;
@@ -874,6 +934,7 @@ function build(S,blocks){
       if(!B.pg||B.pg.ops.length)B.np();
       if(S.odd&&(B.pages.length-1)%2){B.pg.kind='blank';B.np()}
       B.chap=b.s;B.pg.chap=b.s;B.pg.kind='open';B.pg.part=b.part?1:0;
+      if(!b.part&&S.theme&&S.theme!=='plain'){themeOpen(b);toc.push({s:b.s,lv:1,p:B.pages.length});continue}
       const c=S.h1a==='c'||b.part,x0=X(B.pages.length-1),cx=c?x0+TW/2:x0,dx=c?TW*.07:0,ww=c?TW*.86:TW,al=c?'c':'l';
       B.y=top+(bot-top)*(b.part?Math.max(.28,S.h1t):S.h1t);
       if(b.k){B.pg.ops.push({k:'t',x:cx,y:B.y+fs*.8,s:b.k,f:F(400,fs*1.6),c:'#9a958d',a:al});B.y+=fs*2.8}
@@ -886,8 +947,10 @@ function build(S,blocks){
     if(b.t==='h2'||b.t==='h3'){
       const two=b.t==='h2',sz=fs*(two?S.h2s:Math.max(1,(S.h2s+1)/2.2)),lh=sz*1.55,ls=wrap(b.s,TW,fam,700,sz,0,'l');
       const before=B.pg&&B.y>top+1?L*(two?1:.5):0;
-      if(!B.pg||B.y+before+ls.length*lh+L*2>bot)B.np();else B.y+=before;
-      B.put(ls,sz,700,'#111',lh,0);B.y+=L*(two?.4:.15);
+      if(!B.pg||B.y+before+ls.length*lh+L*2>B.lim())B.np();else B.y+=before;
+      if(two&&S.theme==='biz'){const y0=B.y,x0=X(B.pages.length-1);B.put(wrap(b.s,TW-fs,fam,700,sz,0,'l'),sz,700,'#111',lh,fs*.9);B.pg.ops.push({k:'lv',x:x0+fs*.15,y1:y0+lh*.18,y2:B.y-lh*.18,w:2.6,c:'#333'})}
+      else if(two&&S.theme==='classic')B.put(wrap(b.s,TW*.9,fam,700,sz,0,'c'),sz,700,'#111',lh,TW*.05);
+      else B.put(ls,sz,700,'#111',lh,0);B.y+=L*(two?.4:.15);
       if(two&&S.toc2)toc.push({s:b.s,lv:2,p:B.pages.length});continue}
     if(b.t==='tb'){table(b.rows);continue}
     if(b.t==='img'){const im=IMGS[b.id]&&IMGS[b.id].el;if(!im||!im.naturalWidth)continue;const g=group(b);
@@ -901,12 +964,20 @@ function build(S,blocks){
     if(b.t==='orn'){B.need(L*2);if(B.y>top)B.y+=L*.5;B.pg.ops.push({k:'t',x:X(B.pages.length-1)+TW/2,y:B.y+L/2,s:'＊　＊　＊',f:F(400,fs*.9),c:'#555',a:'c'});B.y+=L*1.5;continue}
     B.put(wrap(b.s,TW,fam,400,fs,S.ind*fs*(1+S.ls),AL),fs,400,'#111',L,0);
     if(S.ps&&B.pg&&B.y>top)B.y+=L*S.ps}
-  if(!S.vert)flushPend();
+  if(!S.vert){flushPend();fnFlushH()}
+  /* 当页注释画在页面最下面：一条短线，下面是注释 */
+  if(!S.vert)B.pages.forEach((p,i)=>{if(!p.fns||!p.fns.length)return;const x=X(i);let H=nsz*1.4;for(const f of p.fns)H+=f.l.length*nlh;let y=bot-H;
+    p.ops.push({k:'l',x1:x,x2:x+TW*.3,y:y+nsz*.55,w:.5,c:'#888'});y+=nsz*1.4;
+    for(const f of p.fns)for(const ln of f.l){for(const t of ln.toks)p.ops.push({k:'t',x:x+t.x,y:y+nlh/2,s:t.s,f:F(t.b?700:400,nsz),c:'#333'});y+=nlh}});
   if(!B.pages.length)B.np();
   B.pages.forEach((p,i)=>{if(p.kind==='blank'||p.kind==='back')return;const x=X(i),rec=S.vert?i%2===1:i%2===0,ns=fs*.85,s=String(i+1);
     if(S.pno){if(S.pnp==='c')p.ops.push({k:'t',x:x+TW/2,y:PH-S.mb*MM*.5,s,f:F(400,ns),c:'#333',a:'c'});
       else{const y=S.pnp==='t'?top-fs*1.7:PH-S.mb*MM*.5;if(S.pnp!=='t'||p.kind!=='open')p.ops.push({k:'t',x:rec?x+TW:x,y,s,f:F(400,ns),c:'#333',a:rec?'r':'l'})}}
-    if(S.hdr&&p.kind!=='open'){const t=i%2?S.title:(p.chap||S.title);if(t){const hs=fs*.8;p.ops.push({k:'t',x:x+TW/2,y:top-fs*1.7,s:fit(t,fam,hs,TW*.7),f:F(400,hs),c:'#555',a:'c'},{k:'l',x1:x,x2:x+TW,y:top-fs*.8,w:.4,c:'#999'})}}});
+    if(S.hdr&&p.kind!=='open'){const t=i%2?S.title:(p.chap||S.title);if(t){const hs=fs*.8,TH=S.theme||'plain',ft=fit(t,fam,hs,TW*.7);
+      if(TH==='biz')p.ops.push({k:'t',x:rec?x+TW:x,y:top-fs*1.7,s:ft,f:F(700,hs),c:'#333',a:rec?'r':'l'},{k:'l',x1:x,x2:x+TW,y:top-fs*.8,w:.8,c:'#333'});
+      else if(TH==='lit')p.ops.push({k:'t',x:x+TW/2,y:top-fs*1.5,s:ft,f:F(400,hs*.95),c:'#777',a:'c'});
+      else if(TH==='classic')p.ops.push({k:'t',x:x+TW/2,y:top-fs*1.9,s:ft,f:F(400,hs),c:'#444',a:'c'},{k:'l',x1:x,x2:x+TW,y:top-fs*1.05,w:.6,c:'#555'},{k:'l',x1:x,x2:x+TW,y:top-fs*.8,w:.3,c:'#555'});
+      else p.ops.push({k:'t',x:x+TW/2,y:top-fs*1.7,s:ft,f:F(400,hs),c:'#555',a:'c'},{k:'l',x1:x,x2:x+TW,y:top-fs*.8,w:.4,c:'#999'})}}});
   const T=Sec();
   if(S.toc&&toc.length&&S.vert){T.np();const H=bot-top,tsz=fs*1.6,hasPart=toc.some(e=>e.lv===0),lft=()=>X(T.pages.length-1);let x=lft()+TW;
     const tt=S.trad?'目錄':'目录';[...tt].forEach((ch,j)=>T.pg.ops.push({k:'t',x:x-tsz/2,y:top+H*.06+tsz/2+j*tsz*1.8,s:ch,f:F(700,tsz),c:'#111',a:'c',v:1}));x-=tsz*2.6;
@@ -919,7 +990,8 @@ function build(S,blocks){
         x-=L*1.05})}
     T.pages.forEach(p=>p.kind='toc')}
   else if(S.toc&&toc.length){T.np();const ts=fs*1.6,hasPart=toc.some(e=>e.lv===0);T.y=top+(bot-top)*.06;
-    T.pg.ops.push({k:'t',x:X(0)+TW/2,y:T.y+ts,s:S.trad?'目　錄':'目　录',f:F(700,ts),c:'#111',a:'c'});T.y+=ts*2+L*1.2;
+    if(S.theme==='biz'){T.pg.ops.push({k:'t',x:X(0),y:T.y+ts,s:S.trad?'目錄':'目录',f:F(700,ts*1.1),c:'#111'},{k:'l',x1:X(0),x2:X(0)+TW,y:T.y+ts*2,w:1.6,c:'#222'});T.y+=ts*2.4+L}
+    else{T.pg.ops.push({k:'t',x:X(0)+TW/2,y:T.y+ts,s:S.trad?'目　錄':'目　录',f:F(700,ts),c:'#111',a:'c'});if(S.theme==='classic'){const cx=X(0)+TW/2;T.pg.ops.push({k:'l',x1:cx-fs*7,x2:cx-fs*3,y:T.y+ts,w:.5,c:'#555'},{k:'l',x1:cx+fs*3,x2:cx+fs*7,y:T.y+ts,w:.5,c:'#555'})}T.y+=ts*2+L*1.2}
     for(const e of toc){const sz=e.lv===2?fs*.92:fs,wt=e.lv===0?700:400,ind=e.lv===0?0:e.lv===1?(hasPart?fs*1.5:0):(hasPart?fs*3.5:fs*2),n=String(e.p),nw=tw(n,fam,400)*sz,lh=L*1.05;
       const ls=wrap(e.s,TW-ind-nw-fs*3,fam,wt,sz,0,'l');if(!ls.length)continue;
       if(e.lv<2&&T.y>top+L*4)T.y+=L*(e.lv===0?.8:.3);
@@ -973,6 +1045,7 @@ function drawPage(cv,p,k,pr){const m=pr?pr.m:0,bl=pr?pr.b:0,PW=book.PW,PH=book.P
       const ch=[...o.s];
       if(o.r){/* 竖排里横躺的字：括号、破折号、英文数字 */c.translate((o.x+m)*k,(o.y+m)*k);c.rotate(Math.PI/2);c.textAlign='left';
         const ws=ch.map(x=>adv(o.f,x)),tot=ws.reduce((a,b)=>a+b,0);let x=-tot/2;for(let j=0;j<ch.length;j++){c.fillText(ch[j],x*k,0);x+=ws[j]}}
+      else if(ch.length<2&&o.s.charCodeAt(0)>=0xE000&&o.s.charCodeAt(0)<0xF000){const px=+o.f.match(/([\d.]+)px/)[1]*k,x0=(o.x+m)*k,y0=(o.y+m)*k;fnMark(c,o.s.charCodeAt(0),o.a==='c'?x0:x0,y0,px,o.c||'#111',!!o.v,o.a==='c')}
       else if(ch.length<2){c.textAlign=o.a==='c'?'center':o.a==='r'?'right':'left';c.fillText(o.s,(o.x+m)*k,(o.y+m)*k)}
       else if(o.sx){/* 竖排的两位数：横着挤进一格 */c.translate((o.x+m)*k,(o.y+m)*k);c.scale(o.sx,1);c.textAlign='left';const ws=ch.map(x=>adv(o.f,x)),tot=ws.reduce((a,b)=>a+b,0);let x=-tot/2;for(let j=0;j<ch.length;j++){c.fillText(ch[j],x*k,0);x+=ws[j]}}
       else{const ws=ch.map(x=>adv(o.f,x)),tot=ws.reduce((a,b)=>a+b,0);let x=o.a==='c'?o.x-tot/2:o.a==='r'?o.x-tot:o.x;c.textAlign='left';
@@ -980,10 +1053,16 @@ function drawPage(cv,p,k,pr){const m=pr?pr.m:0,bl=pr?pr.b:0,PW=book.PW,PH=book.P
       c.restore()}
     else if(o.k==='img'&&o.id){const im=IMGS[o.id]&&IMGS[o.id].el;if(im&&im.naturalWidth)c.drawImage(im,o.x,o.y,o.w,o.h);else{c.fillStyle='#eee';c.fillRect(o.x,o.y,o.w,o.h)}}
     else if(o.k==='img'){/* 整页图（封面、封底）：印刷时铺满出血 */const im=o.img,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(iw&&ih){const s=Math.max((PW+2*bl)/iw,(PH+2*bl)/ih);c.drawImage(im,(PW-iw*s)/2,(PH-ih*s)/2,iw*s,ih*s)}}
+    else if(o.k==='lv'){c.beginPath();c.strokeStyle=o.c||'#222';c.lineWidth=o.w||.5;c.setLineDash([]);c.moveTo(o.x,o.y1);c.lineTo(o.x,o.y2);c.stroke()}
     else if(o.k==='dv'){c.beginPath();c.strokeStyle=o.c||'#777';c.lineWidth=.7;c.lineCap='round';c.setLineDash([.01,2.6]);c.moveTo(o.x,o.y1);c.lineTo(o.x,o.y2);c.stroke()}
     else{c.beginPath();c.strokeStyle=o.c||'#777';c.lineWidth=o.k==='d'?.7:o.w||.5;c.lineCap=o.k==='d'?'round':'butt';c.setLineDash(o.k==='d'?[.01,2.6]:[]);c.moveTo(o.x1,o.y);c.lineTo(o.x2,o.y);c.stroke()}}
   c.setLineDash([]);
   if(pr&&pr.marks)cropMarks(c,k,m,bl,PW,PH)}
+/* 注释编号：画一个小圆圈，里面是数字。正文里的小一点、靠上；注释列表里的正常大小 */
+function fnMark(c,code,x,y,px,color,vert,centered){const sup=code<0xE800,n=String(code&0x7FF),r=px*(sup?.25:.4);let cx,cy;
+  if(vert){cx=x+(sup?px*.28:0);cy=y}else{cx=x+(sup?px*.31:px*.5);cy=y-(sup?px*.3:0)}
+  c.save();c.setTransform(1,0,0,1,0,0);c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.strokeStyle=color;c.lineWidth=Math.max(.6,px*.05);c.stroke();
+  c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.font=`600 ${(r*(n.length>1?1.05:1.3)).toFixed(2)}px ${STACK('Noto Sans SC')}`;c.fillText(n,cx,cy+r*.06);c.restore()}
 /* 裁切线：在出血外面，四个角各两条细线 */
 function cropMarks(c,k,m,bl,W,H){c.setTransform(k,0,0,k,0,0);c.strokeStyle='#000';c.lineWidth=.3;c.setLineDash([]);c.beginPath();
   const g=bl+1.5*MM,len=m-g-.5*MM;
@@ -1047,7 +1126,7 @@ for(const id of CTRL){if(['dpi','zoom','spread','pdftxt','pdfprint'].includes(id
 $('txt').addEventListener('input',e=>{redo=0;schedule(e)});
 $('zoom').addEventListener('input',()=>{preview();persist()});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('spread').checked=b.dataset.m==='2';preview();persist()});
-for(const id of ['dpi','pdftxt','pdfprint'])$(id).addEventListener('change',()=>{pdf=null;$('save').hidden=true;persist();if(id==='pdfprint'&&$('pdfprint').checked&&+$('dpi').value<300){$('dpi').value='300';msg('msg2','印刷用的 PDF 已把清晰度调到 300 dpi。')}});
+for(const id of ['dpi','pdftxt','pdfprint'])$(id).addEventListener('change',()=>{pdf=null;$('save').hidden=true;persist();if(id==='pdfprint'&&$('pdfprint').checked&&($('dpi').value==='phone'||+$('dpi').value<300)){$('dpi').value='300';msg('msg2','印刷用的 PDF 已把清晰度调到 300 dpi。')}});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(preview,200)});
 let lastFocus=null;
 function openV(){if(!book){showTab('file');msg('msg','先导入一本书稿，再来翻看。');return}lastFocus=document.activeElement;$('viewer').hidden=false;document.body.classList.add('lock');preview();$('vscroll').scrollTop=0;$('closev').focus()}
@@ -1194,6 +1273,7 @@ async function docxToHtml(buf){
   const runs=async(el,acc)=>{for(const c of el.children){const n=c.localName;
     if(n==='r'){const pr=kid(c,'rPr'),b=on(kid(pr,'b'));let s='';
       for(const t of c.children){const m=t.localName;if(m==='t')s+=esc(t.textContent);else if(m==='tab'||m==='ptab')s+='\t';else if(m==='br'||m==='cr'){if(at(t,'type')!=='page')s+='<br>'}
+        else if(m==='footnoteReference')s+=`[^f${at(t,'id')}]`;else if(m==='endnoteReference')s+=`[^e${at(t,'id')}]`;
         else if(m==='noBreakHyphen')s+='-';else if(m==='sym'){const ch=parseInt(at(t,'char')||'',16);if(ch)s+=String.fromCharCode(ch>=0xF000?ch-0xF000:ch)}
         else if(m==='drawing'||m==='pict'||m==='object'||m==='AlternateContent'){for(const bl of[...t.getElementsByTagNameNS('*','blip'),...t.getElementsByTagNameNS('*','imagedata')]){const id=bl.getAttribute('r:embed')||bl.getAttribute('r:id')||[...bl.attributes].find(a=>/(embed|id)$/.test(a.name))?.value;if(id){acc.img+=await img(id);break}}}}
       if(s)acc.h+=b&&s.replace(/<br>|\t|\s/g,'')?`<strong>${s}</strong>`:s}
@@ -1213,6 +1293,11 @@ async function docxToHtml(buf){
       out.push(`<table>${rows.join('')}</table>`)}
     else if(n==='sdt'||n==='sdtContent'||n==='customXml'||n==='ins')await block(c)}};
   const body=doc.getElementsByTagNameNS(W,'body')[0];if(body)await block(body);if(list)out.push(`</${list.tag}>`);
+  /* 脚注、尾注：正文里记成 [^f1]，注释内容放在稿件最后，一条一行 */
+  for(const[file,tag,pre]of[['word/footnotes.xml','footnote','f'],['word/endnotes.xml','endnote','e']]){const x=await rd(file);if(!x)continue;
+    for(const n of X(x).getElementsByTagNameNS(W,tag)){const id=at(n,'id'),ty=at(n,'type');if(ty&&ty!=='normal')continue;const a={h:'',img:''};
+      for(const p of n.getElementsByTagNameNS(W,'p')){if(a.h)a.h+=' ';await runs(p,a)}const t=a.h.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').trim();
+      if(t)out.push(`<p>[^${pre}${id}]: ${esc(t)}</p>`)}}
   return out.join('')}
 
 async function readFile(f){const ext=(f.name.split('.').pop()||'').toLowerCase(),buf=await f.arrayBuffer();
@@ -1356,7 +1441,9 @@ function applyInfo(i,fallbackTitle,fresh){const notes=[];
   if(i.size){const name=Object.keys(SIZES).find(k=>SIZES[k][0]===i.size[0]&&SIZES[k][1]===i.size[1]);$('size').value=name||'自定义';$('pw').value=i.size[0];$('ph').value=i.size[1];notes.push(`按版权页上的开本设成 ${i.size[0]}×${i.size[1]} 毫米`)}
   if(i.drop)notes.push('封面上的其他文字（'+i.drop.join('、')+'）没有用上');
   return notes}
-async function importFiles(list){const files=[...list];if(!files.length)return;const parts=[],fails=[],imgs={};let info=null,cover=null,back=null;
+async function importFiles(list){const files=[...list];if(!files.length)return;
+  /* 工程备份文件：书稿、图片、封面、版式、版权页原样恢复 */
+  if(files.length===1&&/\.(btbook|json)$/i.test(files[0].name)){try{const d=JSON.parse(await files[0].text());if(d&&d.format==='book-typesetter'){restoreBackup(d);return}}catch(e){if(/\.btbook$/i.test(files[0].name)){msg('msg','这个备份文件打不开，可能已经损坏。');return}}}const parts=[],fails=[],imgs={};let info=null,cover=null,back=null;
   for(const f of files){msg('msg',`正在读取《${f.name}》…`);try{const r=await readFile(f);const raw=(r.text||'').trim();
       if(!raw){fails.push(f.name+'（没有读到文字）');continue}
       const c=cleanImport(raw);if(!info){info=c.info;cover=r.cover}else if(c.info.toc)info.toc=true;Object.assign(imgs,r.imgs||{});if(r.back)back=r.back;
@@ -1415,7 +1502,7 @@ function textLayer(p,m,PH){const f=v=>(+v.toFixed(2)).toString(),runs=[];let cur
       if(cur&&cur.v&&Math.abs(cur.x-o.x)<sz*.6&&Math.abs(cur.sz-sz)<.01&&y0>=cur.y1-sz*.6&&y0-cur.y1<sz*3){cur.t+=o.s;cur.y1=y1}else{cur={v:1,x:o.x,y0,y1,sz,t:o.s};runs.push(cur)}}
     else{const x0=o.a==='c'?o.x-w/2:o.a==='r'?o.x-w:o.x,x1=x0+w;
       if(cur&&!cur.v&&Math.abs(cur.y-o.y)<.5&&Math.abs(cur.sz-sz)<.01&&x0>=cur.x1-.5&&x0-cur.x1<sz*3){cur.t+=o.s;cur.x1=x1}else{cur={v:0,y:o.y,x0,x1,sz,t:o.s};runs.push(cur)}}}
-  let out='';for(const r of runs){const hex=[...Array(r.t.length)].map((_,i)=>r.t.charCodeAt(i).toString(16).padStart(4,'0')).join('').toUpperCase(),n=r.t.length;
+  let out='';for(const r of runs){r.t=r.t.replace(/[\uE000-\uEFFF]/g,c=>String(c.charCodeAt(0)&0x7FF));const hex=[...Array(r.t.length)].map((_,i)=>r.t.charCodeAt(i).toString(16).padStart(4,'0')).join('').toUpperCase(),n=r.t.length;
     if(r.v){const tc=-(((r.y1-r.y0)-n*r.sz)/n);out+=`BT /F2 ${f(r.sz)} Tf 3 Tr ${f(tc)} Tc 1 0 0 1 ${f(r.x+m)} ${f(PH+m-r.y0)} Tm <${hex}> Tj ET\n`}
     else{const tc=((r.x1-r.x0)-n*r.sz)/n;out+=`BT /F1 ${f(r.sz)} Tf 3 Tr ${f(tc)} Tc 1 0 0 1 ${f(r.x0+m)} ${f(PH+m-r.y-r.sz*.35)} Tm <${hex}> Tj ET\n`}}
   return out}
@@ -1423,7 +1510,7 @@ const deflate=async str=>{const zs=new CompressionStream('deflate'),wr=zs.writab
 async function makePdf(){if(!book){msg('msg2','还没有书稿：先在“文件”里导入。');return}const gos=[$('go'),$('go2')];gos.forEach(b=>b.disabled=true);
   const bar=$('prog'),fill=bar.firstElementChild;bar.style.display='block';fill.style.width='0';msg('msg2','正在准备…');$('save').hidden=true;pdf=null;
   const snap=book,set=S,withText=$('pdftxt').checked,printing=$('pdfprint').checked,pr=printing?{m:9*MM,b:3*MM,marks:1}:null,m=pr?pr.m:0;
-  try{const k=(+$('dpi').value||220)/72,{PW,PH,pages}=snap,n=pages.length,f=v=>(+v.toFixed(3)).toString(),MW=PW+2*m,MH=PH+2*m;
+  try{const phone=$('dpi').value==='phone',k=(phone?125:(+$('dpi').value||220))/72,{PW,PH,pages}=snap,n=pages.length,f=v=>(+v.toFixed(3)).toString(),MW=PW+2*m,MH=PH+2*m;
     const parts=[],xref=[];let off=0;
     const put=x=>{parts.push(x);off+=typeof x==='string'?x.length:x.size};
     const obj=(id,body)=>{xref[id]=off;put(`${id} 0 obj\n${body}\nendobj\n`)};
@@ -1439,11 +1526,14 @@ async function makePdf(){if(!book){msg('msg2','还没有书稿：先在“文件
       let img,head;
       if(window.CompressionStream&&!pages[i].ops.some(o=>o.k==='img')){
         /* 纯文字页：16 级灰度无损压缩，字边清晰，体积只有彩色 JPEG 的三分之一左右 */
-        const d=cv.getContext('2d').getImageData(0,0,W,H).data,rb=(W+1)>>1,g=new Uint8Array(rb*H);
-        for(let y=0;y<H;y++){const ro=y*rb,so=y*W*4;for(let x=0;x<W;x++){const p=so+x*4,v=((d[p]*77+d[p+1]*150+d[p+2]*29)>>8)*15+127>>8&15;if(x&1)g[ro+(x>>1)]|=v;else g[ro+(x>>1)]=v<<4}}
+        const d=cv.getContext('2d').getImageData(0,0,W,H).data;let g,bpc;
+        if(phone){/* 手机阅读版：4 级灰度，体积再小一半 */const rb=(W+3)>>2;g=new Uint8Array(rb*H);bpc=2;
+          for(let y=0;y<H;y++){const ro=y*rb,so=y*W*4;for(let x=0;x<W;x++){const p=so+x*4,v=((d[p]*77+d[p+1]*150+d[p+2]*29)>>8)*3+127>>8&3;g[ro+(x>>2)]|=v<<(6-2*(x&3))}}}
+        else{const rb=(W+1)>>1;g=new Uint8Array(rb*H);bpc=4;
+          for(let y=0;y<H;y++){const ro=y*rb,so=y*W*4;for(let x=0;x<W;x++){const p=so+x*4,v=((d[p]*77+d[p+1]*150+d[p+2]*29)>>8)*15+127>>8&15;if(x&1)g[ro+(x>>1)]|=v;else g[ro+(x>>1)]=v<<4}}}
         const zs=new CompressionStream('deflate'),wr=zs.writable.getWriter();wr.write(g);wr.close();img=await new Response(zs.readable).blob();
-        head=`/ColorSpace /DeviceGray /BitsPerComponent 4 /Filter /FlateDecode`}
-      else{img=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('mem')),'image/jpeg',.9));head=`/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`}
+        head=`/ColorSpace /DeviceGray /BitsPerComponent ${bpc} /Filter /FlateDecode`}
+      else{img=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('mem')),'image/jpeg',phone?.72:.9));head=`/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`}
       xref[iid]=off;put(`${iid} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} ${head} /Length ${img.size} >>\nstream\n`);put(img);put('\nendstream\nendobj\n');
       const cs=`q ${f(MW)} 0 0 ${f(MH)} 0 0 cm /Im Do Q\n`+(withText?textLayer(pages[i],m,PH):'');
       if(window.CompressionStream&&cs.length>200){const z=await deflate(cs);xref[cid]=off;put(`${cid} 0 obj\n<< /Length ${z.size} /Filter /FlateDecode >>\nstream\n`);put(z);put('\nendstream\nendobj\n')}
@@ -1496,16 +1586,35 @@ function drawSpread(k){const W=book.PW,H=book.PH,sp=spineMM()*MM,bl=3*MM,M=9*MM,
   /* 封底 */
   if(BACK)coverFit(c,BACK,-bl,-bl,W+bl,H+2*bl);
   else if(S.pub){c.fillStyle=ink;c.globalAlpha=.85;c.font=`400 ${S.fs*1.1}px ${STACK(S.fam)}`;c.textAlign='center';c.textBaseline='middle';c.fillText(S.pub,W/2,H*.9);c.globalAlpha=1}
-  /* 封面 */
-  const fx=W+sp;
+  /* 封面：有封面图就用图；没有就按选的模板排一个文字封面 */
+  const fx=W+sp,tpl=$('cvtpl').value,PAPER='#f3efe6',font=(w,z)=>`${w} ${z}px ${STACK(S.fam)}`;
+  const lines=(t,ww,wt,z,x,y,lh,col,al)=>{c.fillStyle=col;c.font=font(wt,z);c.textBaseline='middle';c.textAlign='left';for(const ln of wrap(t,ww,S.fam,wt,z,0,al||'c')){for(const t2 of ln.toks)c.fillText(t2.s,x+t2.x,y);y+=lh}return y};
   if(COVER)coverFit(c,COVER,fx,-bl,W+bl,H+2*bl);
+  else if(tpl==='band'){/* 色块：上面大块底色压书名，下面留白写作者 */
+    c.fillStyle=PAPER;c.fillRect(fx,H*.62,W+bl,H*.38+bl);const ts=Math.min(W*.1,S.fs*2.8);
+    let y=H*.28;if(S.series){lines(S.series,W*.8,400,S.fs,fx+W*.1,y-ts*1.5,S.fs*1.5,ink)}
+    y=lines(S.title||'未命名',W*.8,700,ts,fx+W*.1,y,ts*1.32,ink);if(S.sub)lines(S.sub,W*.8,400,S.fs*1.15,fx+W*.1,y+S.fs*.5,S.fs*1.8,ink);
+    if(S.author)lines(S.author,W*.8,400,S.fs*1.25,fx+W*.1,H*.74,S.fs*1.8,'#2a2723');if(S.pub)lines(S.pub,W*.8,400,S.fs,fx+W*.1,H*.92,S.fs*1.6,'#5a554e')}
+  else if(tpl==='frame'){/* 线框：米白纸面，细双框，书名用底色 */
+    c.fillStyle=PAPER;c.fillRect(fx,-bl,W+bl,H+2*bl);c.strokeStyle=bg;c.lineWidth=1.2;c.strokeRect(fx+W*.08,H*.06,W*.84,H*.88);c.lineWidth=.5;c.strokeRect(fx+W*.08+4,H*.06+4,W*.84-8,H*.88-8);
+    const ts=Math.min(W*.1,S.fs*2.7);let y=H*.3;if(S.series)lines(S.series,W*.7,400,S.fs,fx+W*.15,y-ts*1.5,S.fs*1.5,'#6b655d');
+    y=lines(S.title||'未命名',W*.7,700,ts,fx+W*.15,y,ts*1.32,bg);c.fillStyle=bg;c.fillRect(fx+W/2-S.fs*1.2,y+S.fs*.2,S.fs*2.4,.8);
+    if(S.sub)lines(S.sub,W*.7,400,S.fs*1.1,fx+W*.15,y+S.fs*1.6,S.fs*1.7,'#4a453f');if(S.author)lines(S.author,W*.7,400,S.fs*1.2,fx+W*.15,H*.7,S.fs*1.7,'#2a2723');
+    if(S.pub)lines(S.pub,W*.7,400,S.fs,fx+W*.15,H*.86,S.fs*1.6,'#5a554e')}
+  else if(tpl==='vert'){/* 竖排：书名大字竖排在右侧，作者在左边一列 */
+    const ts=Math.min(W*.13,S.fs*3.2);const used=vText(c,S.title||'未命名',fx+W*.72,H*.12,H*.62,ts,700,ink);
+    if(S.sub)vText(c,S.sub,fx+W*.72-ts*1.3,H*.12+ts*.6,H*.55,S.fs*1.1,400,ink);
+    if(S.author)vText(c,S.author,fx+W*.3,H*.42,H*.35,S.fs*1.2,400,ink);if(S.pub)vText(c,S.pub,fx+W*.14,H*.62,H*.28,S.fs,400,ink);
+    c.fillStyle=ink;c.globalAlpha=.6;c.fillRect(fx+W*.72-ts*.5,H*.12+used+ts*.6,ts,.8);c.globalAlpha=1}
   else{c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';const cx=fx+W/2,ts=Math.min(W*.11,S.fs*3);let y=H*.3;
-    if(S.series){c.globalAlpha=.75;c.font=`400 ${S.fs}px ${STACK(S.fam)}`;c.fillText(S.series,cx,y-ts*1.4);c.globalAlpha=1}
-    for(const ln of wrap(S.title||'未命名',W*.78,S.fam,700,ts,0,'c')){c.font=`700 ${ts}px ${STACK(S.fam)}`;c.textAlign='left';for(const t of ln.toks)c.fillText(t.s,fx+W*.11+t.x,y);y+=ts*1.35}
-    c.textAlign='center';
-    if(S.sub){c.globalAlpha=.85;c.font=`400 ${S.fs*1.2}px ${STACK(S.fam)}`;y+=S.fs*.6;for(const ln of wrap(S.sub,W*.78,S.fam,400,S.fs*1.2,0,'c')){c.textAlign='left';for(const t of ln.toks)c.fillText(t.s,fx+W*.11+t.x,y);y+=S.fs*1.9}c.globalAlpha=1;c.textAlign='center'}
-    if(S.author){c.font=`400 ${S.fs*1.3}px ${STACK(S.fam)}`;c.fillText(S.author,cx,H*.66)}
-    if(S.pub){c.globalAlpha=.85;c.font=`400 ${S.fs*1.05}px ${STACK(S.fam)}`;c.fillText(S.pub,cx,H*.9);c.globalAlpha=1}}
+    if(S.series){c.globalAlpha=.75;c.font=font(400,S.fs);c.fillText(S.series,cx,y-ts*1.4);c.globalAlpha=1}
+    y=lines(S.title||'未命名',W*.78,700,ts,fx+W*.11,y,ts*1.35,ink);
+    if(S.sub){c.globalAlpha=.85;y=lines(S.sub,W*.78,400,S.fs*1.2,fx+W*.11,y+S.fs*.6,S.fs*1.9,ink);c.globalAlpha=1}
+    c.textAlign='center';c.fillStyle=ink;if(S.author){c.font=font(400,S.fs*1.3);c.fillText(S.author,cx,H*.66)}
+    if(S.pub){c.globalAlpha=.85;c.font=font(400,S.fs*1.05);c.fillText(S.pub,cx,H*.9);c.globalAlpha=1}}
+  /* 线框模板的封底也用纸色 */
+  if(!COVER&&!BACK&&tpl==='frame'){c.fillStyle=PAPER;c.fillRect(-bl,-bl,W+bl,H+2*bl);if(S.pub){c.fillStyle='#5a554e';c.font=font(400,S.fs*1.05);c.textAlign='center';c.fillText(S.pub,W/2,H*.9)}}
+  if(!COVER&&!BACK&&tpl==='band'){c.fillStyle=PAPER;c.fillRect(-bl,H*.62,W+bl,H*.38+bl)}
   /* 书脊：书名、作者、出版社，从上往下 */
   c.fillStyle=bg;c.fillRect(W,-bl,sp,H+2*bl);
   let thin=false;
@@ -1543,8 +1652,8 @@ $('cvjpg').addEventListener('click',()=>{if(CVJPG)saveFile((S.title||'图书')+'
 
 /* ---------- 电子书 EPUB ---------- */
 async function makeEpub(){if(!book){msg('msg3','先导入一本书稿。');return}msg('msg3','正在生成电子书…');
-  try{await load(LIB.zip);const Z=new window.JSZip();Z.file('mimetype','application/epub+zip',{compression:'STORE'});const S0=readS(),trad=S0.trad,lang=trad?'zh-TW':'zh-CN',vert=S0.vert,X=t=>esc(t),inl=t=>X(plain(t).length===t.length?t:t).replace(/\*\*([^*]+?)\*\*/g,'<strong>$1</strong>').replace(/\*\*/g,'');
-    const blocks=parse($('txt').value,S0),uid='urn:uuid:'+(crypto.randomUUID?crypto.randomUUID():String(Date.now())),items=[],spine=[],nav=[];
+  try{await load(LIB.zip);const Z=new window.JSZip();Z.file('mimetype','application/epub+zip',{compression:'STORE'});const S0=readS(),trad=S0.trad,lang=trad?'zh-TW':'zh-CN',vert=S0.vert,X=t=>esc(t),inl=t=>X(t).replace(/\*\*([^*]+?)\*\*/g,'<strong>$1</strong>').replace(/\*\*/g,'').replace(/\[\^([^\]\s]+)\]/g,(m,id)=>{if(!(id in NOTESE))return m;const k=chN.length+1;chN.push(NOTESE[id]);const a=`n${n+1}-${k}`;return`<sup><a epub:type="noteref" href="#${a}" id="r${a}">${k}</a></sup>`});
+    const blocks=parse($('txt').value,S0),NOTESE=blocks.notes||{},uid='urn:uuid:'+(crypto.randomUUID?crypto.randomUUID():String(Date.now())),items=[],spine=[],nav=[];
     const page=(title,body,cls)=>`<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${lang}" lang="${lang}"><head><meta charset="utf-8"/><title>${X(title)}</title><link rel="stylesheet" href="style.css"/></head><body${cls?` class="${cls}"`:''}>\n${body}\n</body></html>`;
     const add=(id,href,type,data,props)=>{items.push(`<item id="${id}" href="${href}" media-type="${type}"${props?` properties="${props}"`:''}/>`);Z.file('OEBPS/'+href,data,{createFolders:false})};
     const dataURL=u=>{const m=/^data:([^;,]+)(;base64)?,(.*)$/.exec(u||'');if(!m)return null;const raw=m[2]?atob(m[3]):decodeURIComponent(m[3]),a=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return{type:m[1],data:a,ext:({'image/jpeg':'jpg','image/png':'png','image/gif':'gif','image/webp':'webp','image/svg+xml':'svg'})[m[1]]||'img'}};
@@ -1555,8 +1664,8 @@ async function makeEpub(){if(!book){msg('msg3','先导入一本书稿。');retur
     const cl=S0.cp?S0.copy.split('\n').map(x=>x.trim()).filter(Boolean):[];
     if(cl.length){add('copy','copyright.xhtml','application/xhtml+xml',page(trad?'版權頁':'版权页',`<div class="cp">${cl.map(l=>`<p>${X(l)}</p>`).join('')}</div>`));spine.push('copy')}
     /* 正文：按章分文件 */
-    const imgDone={};let ch=[],chTitle='',n=0,secN=0;
-    const flush=()=>{if(!ch.length)return;n++;const id='c'+String(n).padStart(3,'0');add(id,id+'.xhtml','application/xhtml+xml',page(chTitle||S0.title,ch.join('\n')));spine.push(id);ch=[]};
+    const imgDone={};let ch=[],chTitle='',n=0,secN=0,chN=[];
+    const flush=()=>{if(!ch.length)return;if(chN.length){ch.push(`<section class="notes"><h3>${trad?'註釋':'注释'}</h3>`+chN.map((t,i)=>`<aside epub:type="footnote" id="n${n+1}-${i+1}"><p><a href="#rn${n+1}-${i+1}">${i+1}</a>　${X(t)}</p></aside>`).join('')+'</section>');chN=[]}n++;const id='c'+String(n).padStart(3,'0');add(id,id+'.xhtml','application/xhtml+xml',page(chTitle||S0.title,ch.join('\n')));spine.push(id);ch=[]};
     for(const b of blocks){
       if(b.t==='h1'){flush();chTitle=b.s;secN=0;const hid='h'+(n+1);ch.push(`<h1 id="${hid}"${b.part?' class="part"':''}>${b.k?`<span class="k">${X(b.k)}</span>`:''}${X(b.s)}</h1>`+(b.sub?`<p class="hsub">${X(b.sub)}</p>`:''));nav.push({s:b.s,href:'c'+String(n+1).padStart(3,'0')+'.xhtml',lv:b.part?0:1,kids:[]});continue}
       if(!ch.length&&b.t!=='br'){chTitle=chTitle||S0.title}
@@ -1584,6 +1693,7 @@ blockquote{margin:1em 2em;color:#444}blockquote p{text-indent:0}.li{text-indent:
 .img{text-align:center;margin:1em 0}.img img{max-width:100%;max-height:90vh}table{border-collapse:collapse;margin:1em auto;font-size:.9em}td,th{border:1px solid #999;padding:.3em .6em}
 .tp{text-align:center;margin-top:30%}.tp p{text-indent:0}.bt{font-size:2em;margin:.5em 0}.series,.pub{color:#777}.subt{color:#444}.au{margin-top:3em}
 .cp{margin-top:40%;font-size:.8em}.cp p{text-indent:0;color:#444}.cover{text-align:center;margin:0;padding:0}.cover img{max-width:100%;height:100vh;object-fit:contain}
+sup{font-size:.7em;line-height:0}sup a{text-decoration:none}.notes{margin-top:2em;font-size:.85em;color:#444}.notes h3{font-size:1em}.notes p{text-indent:0;margin:.3em 0}
 nav ol{list-style:none;padding-left:0}nav ol ol{padding-left:1.5em}nav li{margin:.4em 0}`;
     add('css','style.css','text/css',css);
     const now=new Date().toISOString().replace(/\.\d+Z$/,'Z');
@@ -1675,6 +1785,8 @@ window.LENS=Spring($('lens'),{k:420,c:24,lift:.12,squish:.00028});lens(true);add
   F.addEventListener('click',e=>{if(justDragged){e.stopImmediatePropagation();e.preventDefault()}},true)}
 
 /* ---------- 版面：上下展开，标题行上显示现在的设置 ---------- */
+const THH={plain:'简约：章标题居中，下面一条短线。',lit:'文学：章号小字在上，标题居中，留白多，页眉不加线，适合小说、散文。',biz:'商业：大号数字章号，标题靠左，整条粗线，节标题前有竖条，适合商业、管理类。',classic:'古典：章号两边各一条线，标题下一个小菱形，页眉双线，适合历史、文化类。'};
+$('themeseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('theme').value===b.dataset.v)return;$('theme').value=b.dataset.v;$('theme').dispatchEvent(new Event('change'))});
 $('dirseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('vert').value===b.dataset.v)return;$('vert').value=b.dataset.v;$('vert').dispatchEvent(new Event('change'))});
 function sums(){const g=id=>$(id).value,on=id=>$(id).checked;
   const sn=g('size').split('（')[0];$('sum-size').textContent=(sn==='自定义'?'':sn+' · ')+`${g('pw')}×${g('ph')} 毫米`;
@@ -1684,6 +1796,7 @@ function sums(){const g=id=>$(id).value,on=id=>$(id).checked;
   $('sum-text').textContent=`${g('fs')} pt · 行距 ${g('lh')} · 字距 ${g('ls')}%`+(+g('ps')?` · 段距 ${g('ps')}`:'');
   $('sum-para').textContent=[{2:'缩进 2 字',1:'缩进 1 字',0:'不缩进'}[g('ind')],on('just')?'两端对齐':'左对齐'].join(' · ');
   $('sum-font').textContent=g('font');
+  for(const b of $('themeseg').children)b.classList.toggle('on',b.dataset.v===g('theme'));$('themehint').textContent=THH[g('theme')]||'';
   $('sum-dir').textContent=g('vert')==='v'?'竖排 · 从右往左翻':'横排';for(const b of $('dirseg').children)b.classList.toggle('on',b.dataset.v===g('vert'));
   $('sum-cppos').textContent=($('cpp').value==='end'?'全书最后一页':'扉页背面')+(g('vert')==='v'?' · '+($('cpdir').value==='v'?'竖排':'横排'):'');
   $('sum-hdr').textContent=[on('hdr')?'页眉':'无页眉',on('pno')?{c:'页码居中',o:'页码外侧',t:'页码在上'}[g('pnp')]:'无页码'].join(' · ');
@@ -1749,7 +1862,7 @@ $('desk').addEventListener('click',e=>{const b=e.target.closest('.pged');if(!b)r
   setTimeout(()=>{const r=$('edmode').getBoundingClientRect();scrollTo({top:scrollY+r.top-90,behavior:'smooth'})},60)});
 
 /* ---------- 我的版式：存在这台设备上 ---------- */
-const STYLEF=['size','pw','ph','mt','mb','mi','mo','font','fs','lh','ls','ps','ind','just','h1s','h1t','h2s','h1a','partpg','odd','auto','tp','toc','toc2','hdr','pno','pnp','vert'];
+const STYLEF=['theme','size','pw','ph','mt','mb','mi','mo','font','fs','lh','ls','ps','ind','just','h1s','h1t','h2s','h1a','partpg','odd','auto','tp','toc','toc2','hdr','pno','pnp','vert'];
 const myGet=()=>{try{return JSON.parse(localStorage.getItem('bt-mystyles')||'[]')}catch(e){return[]}},mySet=a=>{try{localStorage.setItem('bt-mystyles',JSON.stringify(a))}catch(e){}};
 const curStyle=()=>Object.fromEntries(STYLEF.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]));
 function myList(){const a=myGet(),cur=JSON.stringify(curStyle());
@@ -1849,6 +1962,19 @@ U.base=U.cap();
   const up=()=>{if(!cur)return;const r=cur;cur=null;r.style.setProperty('--sx','1');setTimeout(()=>r.classList.remove('gl'),60)};
   document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
   rngFill()}
+
+/* ---------- 工程备份：换设备、清浏览器都不怕 ---------- */
+function makeBackup(){const f={};for(const id of CTRL)if(!['zoom','spread'].includes(id))f[id]=$(id).type==='checkbox'?$(id).checked:$(id).value;
+  const imgs={};for(const[k,v]of Object.entries(IMGS))if(v&&v.src)imgs[k]=v.src;
+  return{format:'book-typesetter',v:1,saved:new Date().toISOString(),txt:$('txt').value,f,cover:COVERSRC,back:BACKSRC,imgs,mystyles:myGet()}}
+function restoreBackup(d){CUR=null;CPSRC=null;$('txt').value=d.txt||'';for(const[k,v]of Object.entries(d.f||{}))if($(k))setVal(k,v);
+  setCover(d.cover||'');setBack(d.back||'');loadImgs(d.imgs||{},true);
+  if(Array.isArray(d.mystyles)&&d.mystyles.length){const a=myGet();for(const x of d.mystyles)if(!a.some(y=>y.name===x.name))a.push(x);mySet(a);myList()}
+  try{syncSize();syncOut();markPreset()}catch(e){}schedule(true);
+  msg('msg',`已从备份恢复《${d.f&&d.f.title||'未命名'}》：书稿、图片、封面、版式和版权页都回来了${d.saved?'（备份于 '+new Date(d.saved).toLocaleString('zh-CN',{hour12:false})+'）':''}。`);showTab('file')}
+$('exbak').addEventListener('click',async()=>{if(!$('txt').value.trim()){msg('msg5','还没有书稿可以备份。');return}
+  const blob=new Blob([JSON.stringify(makeBackup())],{type:'application/json'});await saveFile((S.title||'图书')+'.btbook',blob,'msg5','application/json');
+  msg('msg5',`已备份（${(blob.size/1048576).toFixed(1)} MB）。在另一台设备上打开网站，把这个文件拖进“导入文件”就能接着改。`)});
 
 /* ---------- 版权页：格子和全文同步 ---------- */
 let CPSRC=null;
