@@ -350,7 +350,10 @@ html{background:var(--bg)}
       <div class="hrow"><h3>版权页</h3><button class="linkb" id="cpgo" hidden>翻到版权页</button></div>
       <p class="sub" id="cpwhere"></p>
       <div class="sw"><label>加版权页<input id="cp" type="checkbox" checked></label></div>
-      <label class="f" for="cpp">放在哪里</label><select id="cpp"><option value="front">扉页背面（最常见）</option><option value="end">全书最后一页</option></select>
+      <div class="two">
+        <div><label class="f" for="cpp">放在哪里</label><select id="cpp"><option value="front">扉页背面（最常见）</option><option value="end">全书最后一页</option></select></div>
+        <div><label class="f" for="cpdir">竖排书的版权页</label><select id="cpdir"><option value="h">横排（数字好读）</option><option value="v">跟正文一样竖排</option></select></div>
+      </div>
       <div class="two">
           <div><label class="f" for="cf-ed">版次</label><input id="cf-ed" type="text" placeholder="例如 2026年12月第1版"></div>
           <div><label class="f" for="cf-pr">印次</label><input id="cf-pr" type="text" placeholder="例如 2026年12月第1次印刷"></div>
@@ -413,7 +416,7 @@ html{background:var(--bg)}
       <details class="acc" id="acc-dir"><summary><b>排版方向</b><span id="sum-dir"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <div class="seg" id="dirseg"><button data-v="h">横排</button><button data-v="v">竖排</button></div>
         <select id="vert" hidden><option value="h">横排</option><option value="v">竖排</option></select>
-        <p class="sub" style="margin-top:10px">竖排：文字从上往下、一列一列从右往左排，书从右往左翻，常用于台湾、香港的繁体书。标点放在格子正中，括号、破折号和英文会转过来；目录页码用中文数字。</p>
+        <p class="sub" style="margin-top:10px">竖排：文字从上往下、一列一列从右往左排，书从右往左翻，常用于台湾、香港的繁体书。扉页和目录也竖排；标点放在格子正中，括号、破折号和英文会转过来，目录页码用中文数字。版权页横排还是竖排，在“版权”里选。</p>
       </div></details>
       <details class="acc" id="acc-margin"><summary><b>页边距</b><span id="sum-margin"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <div class="mpv" id="mpv" aria-hidden="true"><div><i></i></div><div><i></i></div></div>
@@ -467,7 +470,7 @@ html{background:var(--bg)}
       <h3>恢复默认</h3><p class="sub">只重置版式设置，书稿保持不变。</p>
       <div class="row"><button class="b" id="reset">恢复默认版式</button></div>
     </section>
-    <p class="ver">版本 2026.12.03 · 18</p>
+    <p class="ver">版本 2026.12.03 · 19</p>
   </div>
 </main>
 
@@ -565,7 +568,7 @@ const SAMPLE=`# 前言
 这是示例稿件的最后一页。换上你自己的书稿，调好版式，满意以后点“生成 PDF”就可以下载。`;
 
 /* ---------- 设置 ---------- */
-const CTRL=['title','author','series','sub','pub','copy','cover','cp','cpp','vert','size','pw','ph','mt','mb','mi','mo','font','fs','lh','ls','ps','ind','just','h1s','h1t','h2s','h1a','partpg','odd','auto','tp','toc','toc2','hdr','pno','pnp','dpi','zoom','spread','pdftxt','pdfprint'];
+const CTRL=['title','author','series','sub','pub','copy','cover','cp','cpp','cpdir','vert','size','pw','ph','mt','mb','mi','mo','font','fs','lh','ls','ps','ind','just','h1s','h1t','h2s','h1a','partpg','odd','auto','tp','toc','toc2','hdr','pno','pnp','dpi','zoom','spread','pdftxt','pdfprint'];
 const DEF={};for(const id of CTRL){const el=$(id);DEF[id]=el.type==='checkbox'?el.checked:el.value}
 DEF.pw='148';DEF.ph='210';
 function setVal(id,v){const el=$(id);if(!el)return;el.type==='checkbox'?el.checked=!!v:el.value=v}
@@ -595,7 +598,7 @@ if(!$('pw').value)syncSize();
 syncOut();
 function persist(){try{const f={};for(const id of CTRL){const el=$(id);f[id]=el.type==='checkbox'?el.checked:el.value}localStorage.setItem('bookset-v4',JSON.stringify({f}))}catch(e){}histSoon()}
 const num=(id,lo,hi,d)=>{const v=+$(id).value;return isFinite(v)&&v>=lo&&v<=hi?v:d};
-function readS(){return{title:$('title').value.trim(),author:$('author').value.trim(),series:$('series').value.trim(),sub:$('sub').value.trim(),pub:$('pub').value.trim(),copy:$('copy').value,cover:$('cover').checked,cp:$('cp').checked,cpp:$('cpp').value,vert:$('vert').value==='v',trad:isTrad(),w:num('pw',50,420,148),h:num('ph',50,420,210),fam:FONTS[$('font').value]||'Noto Serif SC',
+function readS(){return{title:$('title').value.trim(),author:$('author').value.trim(),series:$('series').value.trim(),sub:$('sub').value.trim(),pub:$('pub').value.trim(),copy:$('copy').value,cover:$('cover').checked,cp:$('cp').checked,cpp:$('cpp').value,cpv:$('cpdir').value==='v',vert:$('vert').value==='v',trad:isTrad(),w:num('pw',50,420,148),h:num('ph',50,420,210),fam:FONTS[$('font').value]||'Noto Serif SC',
   fs:num('fs',6,20,10.5),lh:num('lh',1,3,1.8),ls:num('ls',-10,30,0)/100,ps:num('ps',0,2,0),ind:num('ind',0,4,2),just:$('just').checked,
   mt:num('mt',3,60,20),mb:num('mb',3,60,20),mi:num('mi',3,60,20),mo:num('mo',3,60,16),h1s:num('h1s',1,4,1.9),h1t:num('h1t',0,60,14)/100,h2s:num('h2s',1,3,1.3),h1a:$('h1a').value,
   odd:$('odd').checked,partpg:$('partpg').checked,auto:$('auto').checked,tp:$('tp').checked,toc:$('toc').checked,toc2:$('toc2').checked,hdr:$('hdr').checked,pno:$('pno').checked,pnp:$('pnp').value}}
@@ -707,12 +710,14 @@ function build(S,blocks){
   const PW=S.w*MM,PH=S.h*MM,top=S.mt*MM,bot=PH-S.mb*MM,inn=S.mi*MM,out=S.mo*MM,TW=Math.max(40,PW-inn-out),fs=S.fs,L=fs*S.lh,fam=S.fam;
   const FC={},F=(wt,sz)=>FC[wt+'/'+sz]||(FC[wt+'/'+sz]=`${wt} ${sz}px ${STACK(fam)}`),X=i=>S.vert?(i%2?inn:out):(i%2?out:inn),AL=S.just?'j':'l';
   const Sec=()=>{const o={pages:[],pg:null,y:0,chap:''};
-    o.np=k=>{o.pg={ops:[],kind:k||'body',chap:o.chap,ln:o.ln,cont:!!o.started};o.pages.push(o.pg);o.y=top;return o.pg};
+    o.np=k=>{o.pg={ops:[],kind:k||'body',chap:o.chap,ln:o.ln,cont:!!o.started};o.pages.push(o.pg);o.y=top;if(o.onNew&&!o.busy){o.busy=1;o.onNew();o.busy=0}return o.pg};
     o.need=h=>{if(!o.pg||o.y+h>bot+.5)o.np()};
     o.put=(lines,sz,wt,c,lh,dx)=>{for(const ln of lines){o.need(lh);const x=X(o.pages.length-1)+(dx||0);for(const t of ln.toks)o.pg.ops.push({k:'t',x:x+t.x,y:o.y+lh/2,s:t.s,f:F(t.b?700:wt,sz),c});o.y+=lh;o.started=1}};
     o.rule=(y,w)=>{const x=X(o.pages.length-1);o.pg.ops.push({k:'l',x1:x,x2:x+TW,y,w,c:'#222'})};
     return o};
-  const B=Sec(),toc=[];
+  const B=Sec(),toc=[],used=new Set();
+  /* 图片和紧跟着的图说、资料说明是一组，一起放，不会分在两页 */
+  const group=b=>{const i=blocks.indexOf(b),g={img:b,cap:null,note:null};const c=blocks[i+1];if(c&&c.t==='cap'){g.cap=c;used.add(c);const n=blocks[i+2];if(n&&n.t==='note'){g.note=n;used.add(n)}}else if(c&&c.t==='note'){g.note=c;used.add(c)}return g};
   const table=rows=>{
     const nc=Math.max(...rows.map(r=>r.length)),sz=fs*.86,pad=fs*.5,lh=sz*1.5;
     /* 列宽：先保证每列最短不可断开的内容（如“1959年”“时间”）放得下，再按内容多少分配剩余宽度 */
@@ -734,16 +739,27 @@ function build(S,blocks){
   /* 竖排正文 */
   const vbody=()=>{const H=bot-top,V={pages:[],pg:null,x:0,chap:'',ln:0,started:0,solo:0};
     const lft=()=>X(V.pages.length-1),rgt=()=>lft()+TW;
-    V.np=k=>{V.pg={ops:[],kind:k||'body',chap:V.chap,ln:V.ln,cont:!!V.started};V.pages.push(V.pg);V.x=rgt();return V.pg};
+    V.np=k=>{V.pg={ops:[],kind:k||'body',chap:V.chap,ln:V.ln,cont:!!V.started};V.pages.push(V.pg);V.x=rgt();if(!V.busy){V.busy=1;vNew();V.busy=0}return V.pg};
     const col=(c,cx,y0,sz,wt,color)=>{const f0=F(wt,sz),f1=F(700,sz);for(const t of c.toks){if(t.sp)continue;const f=t.b?f1:f0;let x=cx,y=top+y0+t.y;
         if(t.p){const d=vink(f,t.s);x+=d[0]*sz;y+=d[1]*sz}
         V.pg.ops.push({k:'t',x,y,s:t.s,f,c:color,a:'c',r:t.r||0,v:1})}};
     V.put=(cols,sz,wt,color,pitch,y0)=>{for(const c of cols){if(!V.pg||V.x-sz<lft()-.5)V.np();col(c,V.x-sz/2,y0||0,sz,wt,color);V.x-=pitch;V.started=1}};
     const atTop=()=>V.pg&&V.x>=rgt()-1;
-    for(const b of blocks){V.ln=b.ln;V.started=0;
+    /* 竖排插图：和横排一样，放不下就先排文字，图挪到下一页开头 */
+    const vCap=g=>g.cap?vwrap(g.cap.s,H*.9,fam,700,fs*.86,0,'l'):[],vNote=g=>g.note?vwrap(g.note.s,H,fam,400,fs*.78,0,'l'):[];
+    const vSize=g=>{const im=IMGS[g.img.id].el,r=im.naturalHeight/im.naturalWidth;let w=TW*.62,h=w*r;if(h>H){h=H;w=h/r}return{w,h,r}};
+    const vExtra=g=>vCap(g).length*fs*.86*1.6+vNote(g).length*fs*.78*1.5+L*.6;
+    const vFits=(g,shrink)=>{if(!V.pg)return null;const{w,h,r}=vSize(g),before=atTop()?0:L*.6,room=V.x-lft()-before-vExtra(g);
+      if(room>=w-.5)return{w,h};if(shrink&&room>=w*.72&&!atTop())return{w:room,h:room*r};return null};
+    const vPlace=(g,sz)=>{if(!sz){V.np();sz=vFits(g,false)||vSize(g)}const{w,h}=sz;if(!atTop())V.x-=L*.6;
+      V.pg.ops.push({k:'img',id:g.img.id,x:V.x-w,y:top+(H-h)/2,w,h});V.pg.hasImg=1;V.x-=w+L*.6;
+      if(g.cap)V.put(vCap(g),fs*.86,700,'#222',fs*.86*1.6,H*.05);if(g.note)V.put(vNote(g),fs*.78,400,'#666',fs*.78*1.5,0)};
+    V.pend=[];const vNew=()=>{while(V.pend.length){const g=V.pend[0],sz=vFits(g,false);if(!sz&&!atTop())break;V.pend.shift();vPlace(g,sz||vSize(g))}};
+    const vFlush=()=>{while(V.pend.length)V.np()};
+    for(const b of blocks){if(used.has(b))continue;V.ln=b.ln;V.started=0;
       if(V.solo&&b.t!=='h1'){V.np();V.solo=0}
-      if(b.t==='br'){if(V.pg&&V.pg.ops.length)V.np();continue}
-      if(b.t==='h1'){V.solo=0;
+      if(b.t==='br'){vFlush();if(V.pg&&V.pg.ops.length)V.np();continue}
+      if(b.t==='h1'){vFlush();V.solo=0;
         if(!V.pg||V.pg.ops.length)V.np();
         if(S.odd&&(V.pages.length-1)%2){V.pg.kind='blank';V.np()}
         V.chap=b.s;V.pg.chap=b.s;V.pg.kind='open';
@@ -758,10 +774,8 @@ function build(S,blocks){
         if(!V.pg||V.x-before-cs.length*pitch-L*2<lft())V.np();else V.x-=before;
         V.put(cs,sz,700,'#111',pitch,fs*2);V.x-=L*(two?.3:.1);
         if(two&&S.toc2)toc.push({s:b.s,lv:2,p:V.pages.length});continue}
-      if(b.t==='img'){const im=IMGS[b.id]&&IMGS[b.id].el;if(!im||!im.naturalWidth)continue;
-        const r=im.naturalHeight/im.naturalWidth;let w=TW*.62,h=w*r;if(h>H){h=H;w=h/r}
-        if(V.pg&&!atTop())V.x-=L*.6;if(!V.pg||V.x-w<lft()-.5)V.np();
-        V.pg.ops.push({k:'img',id:b.id,x:V.x-w,y:top+(H-h)/2,w,h});V.pg.hasImg=1;V.x-=w+L*.6;continue}
+      if(b.t==='img'){const im=IMGS[b.id]&&IMGS[b.id].el;if(!im||!im.naturalWidth)continue;const g=group(b);
+        if(V.pend.length||!vFits(g,true))V.pend.push(g);else vPlace(g,vFits(g,true));continue}
       if(b.t==='cap'){const sz=fs*.86;V.put(vwrap(b.s,H*.9,fam,700,sz,0,'l'),sz,700,'#222',sz*1.6,H*.05);continue}
       if(b.t==='note'){const sz=fs*.78;V.put(vwrap(b.s,H,fam,400,sz,0,'l'),sz,400,'#666',sz*1.5,0);continue}
       if(b.t==='li'){V.put(vwrap((b.n?cnum(b.n)+'、':'・')+b.s,H-fs,fam,400,fs,0,AL),fs,400,'#111',L,fs);continue}
@@ -770,11 +784,23 @@ function build(S,blocks){
       if(b.t==='tb'){if(V.pg&&!atTop())V.x-=L*.5;b.rows.forEach((r,ri)=>V.put(vwrap(r.map(plain).join('　'),H,fam,ri?400:700,fs*.9,0,'l'),fs*.9,ri?400:700,'#111',L*.9,0));V.x-=L*.5;continue}
       V.put(vwrap(b.s,H,fam,400,fs,S.ind*fs*(1+S.ls),AL),fs,400,'#111',L,0);
       if(S.ps&&V.pg&&!atTop())V.x-=L*S.ps}
-    B.pages=V.pages;B.np=V.np};
+    vFlush();B.pages=V.pages;B.np=V.np};
+  /* 横排插图：这一页放得下就放；差一点就把图缩小一些放下；实在放不下，先用文字把这一页排满，图挪到下一页开头 */
+  const capLines=g=>g.cap?wrap(g.cap.s,TW*.9,fam,700,fs*.86,0,'c'):[],noteLines=g=>g.note?wrap(g.note.s,TW,fam,400,fs*.78,0,'l'):[];
+  const hSize=g=>{const im=IMGS[g.img.id].el,r=im.naturalHeight/im.naturalWidth;let w=TW,h=w*r;const mh=(bot-top)*.62;if(h>mh){h=mh;w=h/r}return{w,h,r}};
+  const hExtra=g=>capLines(g).length*fs*.86*1.6+(g.cap?L*.2:0)+noteLines(g).length*fs*.78*1.6+(g.note?L*.4:0)+L*.5;
+  const hFits=(g,shrink)=>{const{w,h,r}=hSize(g),before=B.pg&&B.y>top+1?L*.6:0;if(!B.pg)return null;const room=bot-B.y-before-hExtra(g);
+    if(room>=h-.5)return{w,h};if(shrink&&room>=h*.72&&B.y>top+1)return{w:room/r,h:room};return null};
+  const hPlace=(g,sz)=>{if(!sz){B.np();sz=hFits(g,false)||hSize(g)}const{w,h}=sz;if(B.y>top+1)B.y+=L*.6;
+    B.pg.ops.push({k:'img',id:g.img.id,x:X(B.pages.length-1)+(TW-w)/2,y:B.y,w,h});B.pg.hasImg=1;B.y+=h+L*.5;
+    if(g.cap){const sz2=fs*.86;B.put(capLines(g),sz2,700,'#222',sz2*1.6,TW*.05);B.y+=L*.2}
+    if(g.note){const sz3=fs*.78;B.put(noteLines(g),sz3,400,'#666',sz3*1.6,0);B.y+=L*.4}};
+  B.pend=[];B.onNew=()=>{while(B.pend.length){const g=B.pend[0];const sz=hFits(g,false);if(!sz&&B.y>top+1)break;B.pend.shift();hPlace(g,sz||hSize(g))}};
+  const flushPend=()=>{while(B.pend.length)B.np()};
   if(S.vert)vbody();else
-  for(const b of blocks){B.ln=b.ln;B.started=0;
-    if(b.t==='br'){if(B.pg&&B.pg.ops.length)B.np();continue}
-    if(b.t==='h1'){
+  for(const b of blocks){if(used.has(b))continue;B.ln=b.ln;B.started=0;
+    if(b.t==='br'){flushPend();if(B.pg&&B.pg.ops.length)B.np();continue}
+    if(b.t==='h1'){flushPend();
       const join=!b.part&&!S.partpg&&B.pg&&B.pg.part&&B.y<top+(bot-top)*.55;
       if(join){B.y+=L*2.2;B.chap=b.s;B.pg.chap=b.s;
         const c=S.h1a==='c',x0=X(B.pages.length-1),cx=c?x0+TW/2:x0,al=c?'c':'l',sz=fs*S.h1s;
@@ -801,11 +827,8 @@ function build(S,blocks){
       B.put(ls,sz,700,'#111',lh,0);B.y+=L*(two?.4:.15);
       if(two&&S.toc2)toc.push({s:b.s,lv:2,p:B.pages.length});continue}
     if(b.t==='tb'){table(b.rows);continue}
-    if(b.t==='img'){const im=IMGS[b.id]&&IMGS[b.id].el;if(!im||!im.naturalWidth)continue;
-      const r=im.naturalHeight/im.naturalWidth;let w=TW,h=w*r;const mh=(bot-top)*.62;if(h>mh){h=mh;w=h/r}
-      const nx=blocks[blocks.indexOf(b)+1],capH=nx&&nx.t==='cap'?L*2.2:0;
-      if(B.pg&&B.y>top+1)B.y+=L*.6;if(!B.pg||B.y+h+capH>bot+.5)B.np();
-      B.pg.ops.push({k:'img',id:b.id,x:X(B.pages.length-1)+(TW-w)/2,y:B.y,w,h});B.pg.hasImg=1;B.y+=h+L*.5;continue}
+    if(b.t==='img'){const im=IMGS[b.id]&&IMGS[b.id].el;if(!im||!im.naturalWidth)continue;const g=group(b);
+      if(B.pend.length||!hFits(g,true))B.pend.push(g);else hPlace(g,hFits(g,true));continue}
     if(b.t==='cap'){const sz=fs*.86,nx=blocks[blocks.indexOf(b)+1];const ls=wrap(b.s,TW*.9,fam,700,sz,0,'c');
       const pv=blocks[blocks.indexOf(b)-1];if(!(pv&&pv.t==='img')&&B.pg&&B.y>top+1)B.y+=L*.5;
       B.need(ls.length*sz*1.6+(nx&&nx.t==='tb'?L*3:0));B.put(ls,sz,700,'#222',sz*1.6,TW*.05);B.y+=L*.2;continue}
@@ -815,6 +838,7 @@ function build(S,blocks){
     if(b.t==='orn'){B.need(L*2);if(B.y>top)B.y+=L*.5;B.pg.ops.push({k:'t',x:X(B.pages.length-1)+TW/2,y:B.y+L/2,s:'＊　＊　＊',f:F(400,fs*.9),c:'#555',a:'c'});B.y+=L*1.5;continue}
     B.put(wrap(b.s,TW,fam,400,fs,S.ind*fs*(1+S.ls),AL),fs,400,'#111',L,0);
     if(S.ps&&B.pg&&B.y>top)B.y+=L*S.ps}
+  if(!S.vert)flushPend();
   if(!B.pages.length)B.np();
   B.pages.forEach((p,i)=>{if(p.kind==='blank'||p.kind==='back')return;const x=X(i),rec=S.vert?i%2===1:i%2===0,ns=fs*.85,s=String(i+1);
     if(S.pno){if(S.pnp==='c')p.ops.push({k:'t',x:x+TW/2,y:PH-S.mb*MM*.5,s,f:F(400,ns),c:'#333',a:'c'});
@@ -842,12 +866,28 @@ function build(S,blocks){
     T.pages.forEach(p=>p.kind='toc')}
   /* 版权页：默认排在扉页背面，也可以放到全书最后一页（左页） */
   const cl=S.cp?S.copy.split('\n').map(s=>s.trim()).filter(Boolean):[];let cpg=null;
-  if(cl.length){cpg={ops:[],kind:'copy'};const cs=fs*.78,lh=cs*1.75,ws=cl.map(s=>wrap(s,TW,fam,400,cs,0,'l'));let yy=Math.max(top,bot-ws.reduce((a,w)=>a+Math.max(1,w.length),0)*lh);
-    for(const w of ws)for(const ln of w){for(const t of ln.toks)cpg.ops.push({k:'t',x:out+t.x,y:yy+lh/2,s:t.s,f:F(t.b?700:400,cs),c:'#333'});yy+=lh}}
+  const VX=S.vert?inn:out,RX=S.vert?out:inn,H0=bot-top;
+  /* 竖排时把一段字竖着放：从 x 这一列开始往左排 */
+  const vput=(pg,str,x,y0,sz,wt,color,maxH,pitch)=>{const cols=vwrap(str,maxH,fam,wt,sz,0,'l');cols.forEach((c,ci)=>{const cx=x-sz/2-ci*(pitch||sz*1.5);
+      for(const t of c.toks){if(t.sp)continue;const f=F(t.b?700:wt,sz);let xx=cx,y=y0+t.y;if(t.p){const d=vink(f,t.s);xx+=d[0]*sz;y+=d[1]*sz}pg.ops.push({k:'t',x:xx,y,s:t.s,f,c:color,a:'c',r:t.r||0,v:1})}});
+    return{n:cols.length,w:cols.length?(cols.length-1)*(pitch||sz*1.5)+sz:0,h:cols.length?Math.max(...cols.map(c=>c.end)):0}};
+  if(cl.length){cpg={ops:[],kind:'copy'};const cs=fs*.78;
+    if(S.vert&&S.cpv){/* 竖排版权页：靠左下排，一行一列 */const pitch=cs*1.75;let n=0;const all=cl.map(l=>vwrap(l,H0,fam,400,cs,0,'l'));for(const c of all)n+=Math.max(1,c.length);
+      let x=VX+Math.min(TW,n*pitch);for(const l of cl){const r=vput(cpg,l,x,top,cs,400,'#333',H0,pitch);x-=Math.max(1,r.n)*pitch}}
+    else{const lh=cs*1.75,ws=cl.map(s=>wrap(s,TW,fam,400,cs,0,'l'));let yy=Math.max(top,bot-ws.reduce((a,w)=>a+Math.max(1,w.length),0)*lh);
+      for(const w of ws)for(const ln of w){for(const t of ln.toks)cpg.ops.push({k:'t',x:VX+t.x,y:yy+lh/2,s:t.s,f:F(t.b?700:400,cs),c:'#333'});yy+=lh}}}
   if(cpg&&S.cpp==='end'){if(B.pages.length%2===0)B.pages.push({ops:[],kind:'blank'});B.pages.push(cpg)}
   const front=[];
   if(S.cover&&COVER)front.push({ops:[{k:'img',img:COVER}],kind:'cover'},{ops:[],kind:'blank'});
-  if(S.tp){const p={ops:[],kind:'title'},sz=fs*2.6,cx=inn+TW/2;let y=PH*.3;
+  if(S.tp&&S.vert){/* 竖排扉页：书名大字竖排在中间偏右，副标题在它左边，作者再往左，出版社在左下 */
+    const p={ops:[],kind:'title'},sz=fs*2.6,y0=top+H0*.1;let x=RX+TW*.66+sz/2;
+    if(S.series){vput(p,S.series,x+sz*1.3,y0,fs,400,'#777',H0*.6)}
+    const t=vput(p,S.title||'未命名',x,y0,sz,700,'#111',H0*.62,sz*1.4);x-=t.w+fs*1.4;
+    if(S.sub){const r=vput(p,S.sub,x,y0+sz*.6,fs*1.15,400,'#444',H0*.6,fs*1.9);x-=r.w+fs*1.2}
+    if(S.author)vput(p,S.author,Math.min(x,RX+TW*.4),top+H0*.46,fs*1.2,400,'#333',H0*.4);
+    if(S.pub){const len=vwrap(S.pub,H0*.4,fam,400,fs*1.05,0,'l');const L0=len.length?len[0].end:0;vput(p,S.pub,RX+fs*1.6,bot-L0,fs*1.05,400,'#333',H0*.4)}
+    front.push(p,S.cp&&S.cpp!=='end'&&cpg||{ops:[],kind:'blank'})}
+  else if(S.tp){const p={ops:[],kind:'title'},sz=fs*2.6,cx=inn+TW/2;let y=PH*.3;
     if(S.series)p.ops.push({k:'t',x:cx,y:PH*.3-sz*1.6,s:fit(S.series,fam,fs,TW),f:F(400,fs),c:'#777',a:'c'});
     for(const ln of wrap(S.title||'未命名',TW*.9,fam,700,sz,0,'c')){for(const t of ln.toks)p.ops.push({k:'t',x:inn+TW*.05+t.x,y,s:t.s,f:F(700,sz),c:'#111'});y+=sz*1.4}
     if(S.sub){y+=fs*.4;for(const ln of wrap(S.sub,TW*.9,fam,400,fs*1.15,0,'c')){for(const t of ln.toks)p.ops.push({k:'t',x:inn+TW*.05+t.x,y,s:t.s,f:F(400,fs*1.15),c:'#444'});y+=fs*1.8}}
@@ -1731,7 +1771,7 @@ const hAll=()=>tx('readonly',st=>st.getAll()).then(a=>(a||[]).sort((x,y)=>y.t-x.
 const isSample=()=>$('txt').value.startsWith('# 前言\n这是一份示例稿件');
 function histSoon(){clearTimeout(histT);histT=setTimeout(histSave,1200)}
 async function histSave(){const t=$('txt').value;if(!t.trim()||isSample()||!book)return;if(!CUR)CUR=Date.now();
-  const f={};for(const id of [...BOOKF,'size','pw','ph','cover','cp','cpp'])f[id]=$(id).type==='checkbox'?$(id).checked:$(id).value;
+  const f={};for(const id of [...BOOKF,'size','pw','ph','cover','cp','cpp','cpdir'])f[id]=$(id).type==='checkbox'?$(id).checked:$(id).value;
   let thumb='';try{thumb=$('tcv').toDataURL('image/jpeg',.7)}catch(e){}
   const e={id:CUR,t:Date.now(),title:S.title||'未命名',author:S.author||'',chars:t.replace(/\s/g,'').length,pages:book.pages.length,txt:t,f,cover:COVERSRC,back:BACKSRC,imgs:Object.fromEntries(Object.entries(IMGS).map(([k,v])=>[k,v.src])),thumb};
   try{await tx('readwrite',st=>st.put(e));const all=await hAll();for(const x of all.slice(12))await tx('readwrite',st=>st.delete(x.id));histCount(all.length)}catch(err){}}
