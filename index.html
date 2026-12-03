@@ -733,7 +733,7 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 1.0.4.9</p>
+    <p class="ver">版本 1.0.5.0</p>
   </div>
 </main>
 
@@ -805,7 +805,7 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
     <p class="sub" style="margin-top:12px">电脑上可用快捷键：⌘/Ctrl + Z 撤销 · ⌘/Ctrl + P 生成 PDF · ⌘/Ctrl + F 查找 · ⌘/Ctrl + S 下载备份 · Esc 关闭弹窗</p>
   </div></details>
   <details class="acc"><summary><b>关于</b><span>版本与许可</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
-    <p class="sub">全部在你的设备上运行，书稿不会上传。字体：思源宋体、思源黑体（SIL OFL）；简繁词库：OpenCC（Apache-2.0）；PDF 读取：PDF.js；压缩：JSZip。</p>
+    <p class="sub">全部在你的设备上运行，书稿不会上传。字体：思源宋体、思源黑体、霞鹜文楷（SIL OFL）；简繁词库：OpenCC（Apache-2.0）；PDF 读取：PDF.js；压缩：JSZip。</p>
   </div></details>
   </div>
 </div></div>
@@ -899,12 +899,15 @@ function syncSize(){const s=SIZES[$('size').value];if(s){$('pw').value=s[0];$('p
 const loaded={};
 /* 随网页附带的思源宋体、思源黑体（常用字），离线也能排版；繁体名称共用同一套字形 */
 const FONTFILE={'Noto Serif SC':'noto-serif-sc','Noto Serif TC':'noto-serif-sc','Noto Sans SC':'noto-sans-sc','Noto Sans TC':'noto-sans-sc'},FONTDONE={};
-const STACK=fam=>{const loc=/Sans/.test(fam)?'BT Sans':/WenKai/.test(fam)?'BT Serif':'BT Serif';return FONTREADY[loc]?`"${loc}", serif`:`"${fam}", "${loc}", serif`},FONTREADY={};
+const STACK=fam=>{const loc=/Sans/.test(fam)?'BT Sans':/WenKai/.test(fam)?'BT Kai':'BT Serif';return FONTREADY[loc]?`"${loc}", serif`:`"${fam}", "${loc}", "BT Serif", serif`},FONTREADY={};
 window.BOOKFONT=(fam,wt,b64)=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   /* 用独立的名字注册，避免和电脑里同名的字体混用 */
   const names=[fam.includes('Serif')?'BT Serif':'BT Sans'];
   window.__fontwait=(window.__fontwait||[]).concat(names.map(n=>{const ff=new FontFace(n,u.buffer.slice(0),{weight:String(wt)});document.fonts.add(ff);return ff.load().then(()=>{FONTREADY[n]=1}).catch(()=>{})}))};
-function localFont(fam){const f=FONTFILE[fam];if(!f)return Promise.resolve();
+function localFont(fam){
+  /* 霞鹜文楷随网页附带（woff 文件），离线也能用 */
+  if(/WenKai/.test(fam))return FONTDONE.kai||(FONTDONE.kai=Promise.all([400,700].map(w=>{const ff=new FontFace('BT Kai',`url(fonts/lxgw-wenkai-tc-${w}.woff)`,{weight:String(w)});document.fonts.add(ff);return ff.load().then(()=>{FONTREADY['BT Kai']=1}).catch(()=>{})})));
+  const f=FONTFILE[fam];if(!f)return Promise.resolve();
   return FONTDONE[f]||(FONTDONE[f]=Promise.all([400,700].map(w=>tag(`fonts/${f}-${w}.js`).catch(()=>{}))).then(()=>Promise.all(window.__fontwait||[])))}
 const tag=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.appendChild(s)});
 /* 先用随网页附带的本地组件（离线可用），没有再从网上取 */
