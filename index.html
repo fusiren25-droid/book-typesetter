@@ -466,6 +466,11 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
 .lvx{position:absolute;right:8px;top:8px;border:0;border-radius:999px;padding:4px 11px;font:12.5px/1.4 inherit;font-family:inherit;color:#5b524b;background:rgba(255,255,255,.82);box-shadow:0 1px 4px rgba(0,0,0,.15);cursor:pointer}
 .lvstrip.mini .lvbox{max-height:44px;overflow:hidden}
 
+/* 很长的书稿：全文框收起来，不让浏览器去排几百万字 */
+#txt.big{display:none}
+.bignote{margin-top:12px;padding:14px 16px;border-radius:16px;border:1px dashed var(--line);background:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.04))}
+.bignote b{display:block;font-size:15px;margin-bottom:4px}.bignote p{margin:0 0 10px;color:var(--mut);font-size:13.5px;line-height:1.6}
+
 </style>
 </head>
 <body>
@@ -496,6 +501,7 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
       <div class="hrow"><h3>书稿</h3><button class="clrb" id="clr" aria-label="清空书稿，开始新的一本"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:3px;width:15px;height:15px"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>清空</button></div><p class="sub">直接改，书页跟着更新。</p>
       <div class="seg" id="edmode" role="tablist" aria-label="修改方式"><button data-m="all" class="on">全文</button><button data-m="page">按页改</button><button data-m="find">查找替换</button><button data-m="check">检查</button></div>
       <div id="edall">
+      <div class="bignote" id="bignote" hidden><b id="bigt"></b><p>为了不卡，全文框先收起来了，书稿都还在。改文字可以用上面的“按页改”“查找替换”，或在翻书时点一段直接改。</p><button class="b" id="bigshow">展开全文（会卡几秒）</button></div>
       <textarea id="txt" spellcheck="false" aria-label="正文" style="margin-top:12px"></textarea></div>
       <div id="edpage" hidden>
         <label class="f" for="pgno">跳到第几页（改文字、改插图）</label>
@@ -733,7 +739,7 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 1.0.5.0</p>
+    <p class="ver">版本 1.0.5.1</p>
   </div>
 </main>
 
@@ -1060,10 +1066,15 @@ function vwrap(str,H,fam,wt,sz,ind,align){
   flush(true);return cols}
 
 const ORNS={star:'＊　＊　＊',dia:'◆',dots:'·　·　·',flower:'❦',line:'——　◆　——'};
-function build(S,blocks){
+const BUILD_CANCEL={};
+async function build(S,blocks,cancel){let tY=performance.now();const YIELD=async()=>{if(performance.now()-tY>14){await new Promise(r=>setTimeout(r,0));tY=performance.now();if(cancel&&cancel())throw BUILD_CANCEL}};
   LS=S.ls;WIDOW=S.widow!==false;
   const PW=S.w*MM,PH=S.h*MM,top=S.mt*MM,bot=PH-S.mb*MM,inn=S.mi*MM,out=S.mo*MM,TWF=Math.max(40,PW-inn-out),fs=S.fs,L=fs*S.lh,fam=S.fam;
   let TW=TWF,COLX=0;const TWO=!S.vert&&S.cols===2,GAP=fs*1.6,CW=(TWF-GAP)/2;
+  /* 一行里字体相同的一串字存成一个对象（记下每个词的起点），比一个字一个对象省很多内存 */
+  const pushRun=(ops,toks,x,y,wt,sz,c,ln)=>{let cur=null;const done=()=>{if(!cur)return;const o={k:'t',x:x+cur.x0,y,s:cur.s,f:cur.f,c,ln};if(cur.ts.length>1){o.ts=Float32Array.from(cur.ts);o.tl=Uint16Array.from(cur.tl)}ops.push(o);cur=null};
+    for(const t of toks){if(!t.s)continue;const f=F(t.b?700:wt,sz);if(/[\uE000-\uEFFF]/.test(t.s)){done();ops.push({k:'t',x:x+t.x,y,s:t.s,f,c,ln});continue}
+      if(cur&&cur.f===f){cur.ts.push(t.x-cur.x0);cur.tl.push(t.s.length);cur.s+=t.s}else{done();cur={x0:t.x,f,s:t.s,ts:[0],tl:[t.s.length]}}}done()};
   const FC={},F=(wt,sz)=>FC[wt+'/'+sz]||(FC[wt+'/'+sz]=`${wt} ${sz}px ${STACK(fam)}`),X=i=>(S.vert?(i%2?inn:out):(i%2?out:inn))+COLX,AL=S.just?'j':'l';
   /* 注释：正文里的 [^1] 换成带圈的小编号（每章从 1 起），注释放在当页下面，或者每章末尾 */
   const NOTES=blocks.notes||{},fnEnd=S.vert||S.fnpos==='end',nsz=fs*.78,nlh=nsz*1.6;let fnN=0,fnCur={},fnLate=[];
@@ -1079,7 +1090,7 @@ function build(S,blocks){
         let ms=[];if(!fnEnd)for(const t of ln.toks){const cc=t.s.charCodeAt(0);if(t.s.length===1&&cc>=0xE000&&cc<0xE800)ms.push(cc-0xE000)}
         const fh=()=>{let h=0;for(const n of ms){const l=fnLines(n);const hh=l.length*nlh;if(hh>(bot-top)*.4){if(!fnLate.includes(n))fnLate.push(n);continue}h+=hh}return h?h+(o.res?0:nsz*1.4):0};
         let add=fh();if(!o.pg||o.y+lh>bot-o.res-add+.5){o.next();add=fh()}
-        const x=X(o.pages.length-1)+(dx||0);for(const t of ln.toks)o.pg.ops.push({k:'t',x:x+t.x,y:o.y+lh/2,s:t.s,f:F(t.b?700:wt,sz),c,ln:o.ln});o.y+=lh;o.started=1;
+        const x=X(o.pages.length-1)+(dx||0);pushRun(o.pg.ops,ln.toks,x,o.y+lh/2,wt,sz,c,o.ln);o.y+=lh;o.started=1;
         if(add){o.res+=add;for(const n of ms)if(!fnLate.includes(n))o.pg.fns.push({n,l:fnLines(n)})}}};
     o.rule=(y,w)=>{const x=X(o.pages.length-1);o.pg.ops.push({k:'l',x1:x,x2:x+TW,y,w,c:'#222'})};
     return o};
@@ -1129,7 +1140,7 @@ function build(S,blocks){
     for(const r of rows.slice(1)){const R=row(r,false);if(B.y+R.h>B.lim()+.5){B.rule(B.y,1);B.np();B.rule(B.y,1);draw(H,true)}draw(R,false)}
     B.rule(B.y,1);B.y+=L*.6};
   /* 竖排正文 */
-  const vbody=()=>{const H=bot-top,V={pages:[],pg:null,x:0,chap:'',ln:0,started:0,solo:0};
+  const vbody=async()=>{const H=bot-top,V={pages:[],pg:null,x:0,chap:'',ln:0,started:0,solo:0};
     const lft=()=>X(V.pages.length-1),rgt=()=>lft()+TW;
     V.np=k=>{V.pg={ops:[],kind:k||'body',chap:V.chap,ln:V.ln,cont:!!V.started};V.pages.push(V.pg);V.x=rgt();if(!V.busy){V.busy=1;vNew();V.busy=0}return V.pg};
     const col=(c,cx,y0,sz,wt,color)=>{const f0=F(wt,sz),f1=F(700,sz);for(const t of c.toks){if(t.sp)continue;const f=t.b?f1:f0;let x=cx,y=top+y0+t.y;
@@ -1165,7 +1176,7 @@ function build(S,blocks){
     const fnFlushV=()=>{if(!fnLate.length)return;const list=fnLate.splice(0);if(V.pg&&!atTop())V.x-=L*1.2;
       V.put(vwrap(fnTitle,H,fam,700,fs*.95,0,'l'),fs*.95,700,'#222',fs*.95*1.8,fs*2);
       for(const n of list){V.put(vwrap(String.fromCharCode(0xE800+n)+'　'+(fnCur[n]||''),H,fam,400,nsz,0,AL),nsz,400,'#333',nsz*1.6,0);V.x-=nsz*.3}};
-    for(const b of blocks){if(used.has(b))continue;V.ln=b.ln;V.started=0;
+    for(const b of blocks){if(used.has(b))continue;await YIELD();V.ln=b.ln;V.started=0;
       if(b.t==='h1'){vFlush();fnFlushV();fnN=0;fnCur={}}fnMarkB(b);
       if(V.solo&&b.t!=='h1'){V.np();V.solo=0}
       if(b.t==='br'){vFlush();if(V.pg&&V.pg.ops.length)V.np();if(b.blank){if(!V.pg)V.np();V.pg.kind='blank';V.np()}continue}
@@ -1208,8 +1219,8 @@ function build(S,blocks){
     if(g.note){const sz3=fs*.78;B.put(noteLines(g),sz3,400,'#666',sz3*1.6,0);B.y+=L*.4}};
   B.pend=[];B.onNew=()=>{while(B.pend.length){const g=B.pend[0];const sz=hFits(g,false);if(!sz&&B.y>top+1)break;B.pend.shift();hPlace(g,sz||hSize(g))}};
   const flushPend=()=>{while(B.pend.length)B.np()};
-  if(S.vert)vbody();else
-  for(const b of blocks){if(used.has(b))continue;B.ln=b.ln;B.started=0;
+  if(S.vert)await vbody();else
+  for(const b of blocks){if(used.has(b))continue;await YIELD();B.ln=b.ln;B.started=0;
     if(b.t==='h1'){flushPend();fnFlushH();fnN=0;fnCur={};refMode=REFS.test(b.s);dropNext=!b.part}fnMarkB(b);
     if(b.t==='br'){flushPend();if(B.pg&&B.pg.ops.length)B.np();if(b.blank){if(!B.pg)B.np();B.pg.kind='blank';B.np()}continue}
     if(b.t==='h1'){flushPend();
@@ -1262,7 +1273,7 @@ function build(S,blocks){
   /* 当页注释画在页面最下面：一条短线，下面是注释 */
   if(!S.vert)B.pages.forEach((p,i)=>{if(!p.fns||!p.fns.length)return;const x=X(i);let H=nsz*1.4;for(const f of p.fns)H+=f.l.length*nlh;let y=bot-H;
     p.ops.push({k:'l',x1:x,x2:x+TW*.3,y:y+nsz*.55,w:.5,c:'#888'});y+=nsz*1.4;
-    for(const f of p.fns)for(const ln of f.l){for(const t of ln.toks)p.ops.push({k:'t',x:x+t.x,y:y+nlh/2,s:t.s,f:F(t.b?700:400,nsz),c:'#333'});y+=nlh}});
+    for(const f of p.fns)for(const ln of f.l){pushRun(p.ops,ln.toks,x,y+nlh/2,400,nsz,'#333');y+=nlh}});
   if(!B.pages.length)B.np();
   /* 索引：在“版面”里列出关键词，书末按拼音排好，后面写出现的页码 */
   const IDXW=[...new Set(String(S.idx||'').split(/[\n,，、]+/).map(x=>x.trim()).filter(Boolean))];
@@ -1347,6 +1358,7 @@ function drawPage(cv,p,k,pr){const m=pr?pr.m:0,bl=pr?pr.b:0,PW=book.PW,PH=book.P
       const ch=[...o.s];
       if(o.r){/* 竖排里横躺的字：括号、破折号、英文数字 */c.translate((o.x+m)*k,(o.y+m)*k);c.rotate(Math.PI/2);c.textAlign='left';
         const ws=ch.map(x=>adv(o.f,x)),tot=ws.reduce((a,b)=>a+b,0);let x=-tot/2;for(let j=0;j<ch.length;j++){c.fillText(ch[j],x*k,0);x+=ws[j]}}
+      else if(o.ts){c.textAlign='left';let p0=0;for(let j=0;j<o.ts.length;j++){const w=o.s.substr(p0,o.tl[j]);p0+=o.tl[j];let x=o.x+o.ts[j];for(const z of w){c.fillText(z,(x+m)*k,(o.y+m)*k);x+=adv(o.f,z)}}}
       else if(ch.length<2&&o.s.charCodeAt(0)>=0xE000&&o.s.charCodeAt(0)<0xF000){const px=+o.f.match(/([\d.]+)px/)[1]*k,x0=(o.x+m)*k,y0=(o.y+m)*k;fnMark(c,o.s.charCodeAt(0),o.a==='c'?x0:x0,y0,px,o.c||'#111',!!o.v,o.a==='c')}
       else if(ch.length<2){c.textAlign=o.a==='c'?'center':o.a==='r'?'right':'left';c.fillText(o.s,(o.x+m)*k,(o.y+m)*k)}
       else if(o.sx){/* 竖排的两位数：横着挤进一格 */c.translate((o.x+m)*k,(o.y+m)*k);c.scale(o.sx,1);c.textAlign='left';const ws=ch.map(x=>adv(o.f,x)),tot=ws.reduce((a,b)=>a+b,0);let x=-tot/2;for(let j=0;j<ch.length;j++){c.fillText(ch[j],x*k,0);x+=ws[j]}}
@@ -1429,7 +1441,7 @@ async function render(){const my=++run;S=readS();const text=$('txt').value;
   /* 每次重排都换新画布量字宽：浏览器会在旧画布里缓存字体换上之前量过的结果 */
   FVseen=FV;wc.clear();advM.clear();CW.clear();SAMP.length=0;mc=document.createElement('canvas').getContext('2d');advC=document.createElement('canvas').getContext('2d');
   if(!text.trim()){book=null;empty();autoChk();lvSoon();try{zhLbl()}catch(e){}sums();cpInfo();try{szSync()}catch(e){}pdf=null;$('save').hidden=true;persist();return}
-  book=build(S,parse(text,S));hero();fillJump();preview();sums();cpInfo();spInfo();myList();CVPDF=CVJPG=null;$('cvsave').hidden=$('cvjpg').hidden=true;if(PGE.on){fillPages();if(PGE.i<0)pgLoad(pgIndex(PGE.n||1))}try{szSync()}catch(e){}autoChk();lvSoon();try{zhLbl()}catch(e){}
+  {let nb;try{nb=await build(S,parse(text,S),()=>my!==run)}catch(e){if(e===BUILD_CANCEL)return;throw e}if(my!==run)return;book=nb}hero();fillJump();preview();sums();cpInfo();spInfo();myList();CVPDF=CVJPG=null;$('cvsave').hidden=$('cvjpg').hidden=true;if(PGE.on){fillPages();if(PGE.i<0)pgLoad(pgIndex(PGE.n||1))}try{szSync()}catch(e){}autoChk();lvSoon();try{zhLbl()}catch(e){}
   /* 排完再核对：如果字体在排版途中才换上，量出来的字宽会对不上，自动重排一次 */
   {let n=0;const chk=()=>{if(my!==run)return;const nc=document.createElement('canvas').getContext('2d');
     if(SAMP.some(([f,t,w])=>{nc.font=f;return Math.abs(nc.measureText(t).width/100-w)>.002})){if(++redo<4){FV++;schedule(true)}}else if(++n<3)setTimeout(chk,700)};setTimeout(chk,250)}
@@ -1546,7 +1558,9 @@ async function epubText(buf){const z=await zipOf(buf);const opfPath=tags(xml(awa
   const opf=xml(await z.file(opfPath).async('string')),base=opfPath.includes('/')?opfPath.replace(/[^/]+$/,''):'',man={};
   for(const i of tags(opf,'item'))man[i.getAttribute('id')]=i.getAttribute('href');
   const parts=[];for(const r of tags(opf,'itemref')){const href=man[r.getAttribute('idref')];if(!href)continue;const f=z.file(decodeURIComponent(base+href).replace(/[^/]+\/\.\.\//g,''));if(f)parts.push(html2txt(await f.async('string')).text)}
-  return{text:parts.filter(Boolean).join('\n'),cover:null}}
+  /* 书名、作者以电子书自带的信息为准 */
+  const dc=n=>{const e=opf.getElementsByTagNameNS('*',n)[0];return e?e.textContent.trim():''};
+  return{text:parts.filter(Boolean).join('\n'),cover:null,meta:{title:dc('title'),author:dc('creator')}}}
 async function odtText(buf){const z=await zipOf(buf);const d=xml(await z.file('content.xml').async('string'));
   const tx=e=>{let o='';for(const n of e.childNodes){if(n.nodeType===3){o+=n.data;continue}if(n.nodeType!==1)continue;const ln=n.localName;
       if(ln==='tab')o+='\t';else if(ln==='s')o+=' '.repeat(+n.getAttribute('text:c')||1);else if(ln==='line-break')o+='\n';else if(ln==='note'||ln==='annotation')continue;else o+=tx(n)}return o};
@@ -1762,7 +1776,7 @@ async function importFiles(list){const files=[...list];if(!files.length)return;
   if(files.length===1&&/\.(btbook|json)$/i.test(files[0].name)){try{const d=JSON.parse(await files[0].text());if(d&&d.format==='book-typesetter'){restoreBackup(d);return}}catch(e){if(/\.btbook$/i.test(files[0].name)){msg('msg','这个备份文件打不开，可能已经损坏。');return}}}const parts=[],fails=[],imgs={};let info=null,cover=null,back=null;
   for(const f of files){msg('msg',`正在读取《${f.name}》…`);try{const r=await readFile(f);const raw=(r.text||'').trim();
       if(!raw){fails.push(f.name+'（没有读到文字）');continue}
-      const c=cleanImport(raw);if(!info){info=c.info;cover=r.cover}else if(c.info.toc)info.toc=true;Object.assign(imgs,r.imgs||{});if(r.back)back=r.back;
+      const c=cleanImport(raw);if(!info){info=c.info;cover=r.cover;if(r.meta){if(r.meta.title)info.title=r.meta.title;if(r.meta.author)info.author=r.meta.author}}else if(c.info.toc)info.toc=true;Object.assign(imgs,r.imgs||{});if(r.back)back=r.back;
       if(c.text.trim())parts.push(c.text)}
     catch(e){fails.push(f.name+(e.message==='doc'?'（老版 .doc 请先在 Word 里另存为 .docx）':e.message==='scan'?'（这是扫描图片版 PDF，没有可提取的文字）':'（读取失败）'))}}
   let notes=[];
@@ -1786,7 +1800,12 @@ $('bkdel').addEventListener('click',()=>setBack(''));
 $('clr').addEventListener('click',()=>{if(!$('txt').value.trim())return;newBook(true);toast('已清空，点“撤销”可以找回')});
 async function conv(toTrad,quiet){if(!quiet)msg('msg','正在加载简繁转换词库…');
   try{await load(LIB.occ);const fn=window.OpenCC.Converter(toTrad?{from:'cn',to:'tw'}:{from:'tw',to:'cn'});
-    for(const id of ['txt','title','author','sub','series','pub','copy'])$(id).value=fn($(id).value);
+    /* 长书分段转换，每段之间让出时间给画面，并显示进度；在换行处切开，词不会被切断 */
+    const v=$('txt').value,parts=[];let i=0,t0=performance.now();
+    while(i<v.length){let j=Math.min(v.length,i+40000);const nl=v.indexOf('\n',j);j=nl<0?v.length:nl+1;parts.push(fn(v.slice(i,j)));i=j;
+      if(performance.now()-t0>40&&i<v.length){msg('msg',`正在转换… ${Math.round(i/v.length*100)}%`);await new Promise(r=>setTimeout(r,0));t0=performance.now()}}
+    $('txt').value=parts.join('');parts.length=0;
+    for(const id of ['title','author','sub','series','pub','copy'])$(id).value=fn($(id).value);
     const cur=$('font').value;if(SWAP[cur]&&/繁體/.test(cur)!==toTrad)$('font').value=SWAP[cur];
     if(!quiet)msg('msg',toTrad?'已转为繁体，字体同时换成繁体版。':'已转为简体，字体同时换成简体版。');schedule();return true}
   catch(e){msg('msg','转换词库没加载成功，请稍后再试。');return false}}
@@ -1813,7 +1832,7 @@ const TU=(()=>{let b='/CIDInit /ProcSet findresource begin\n12 dict begin\nbegin
   for(let a=0;a<256;a+=100){const n=Math.min(100,256-a);b+=n+' beginbfrange\n';for(let i=a;i<a+n;i++){const h=i.toString(16).padStart(2,'0').toUpperCase();b+=`<${h}00> <${h}FF> <${h}00>\n`}b+='endbfrange\n'}
   return b+'endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend'})();
 function textLayer(p,m,PH){const f=v=>(+v.toFixed(2)).toString(),runs=[];let cur=null;
-  for(const o of p.ops){if(o.k!=='t'||!o.s||!o.s.trim())continue;const sz=+o.f.match(/([\d.]+)px/)[1],ch=[...o.s],w=ch.reduce((a,c)=>a+adv(o.f,c),0);
+  for(const o of p.ops){if(o.k!=='t'||!o.s||!o.s.trim())continue;const sz=+o.f.match(/([\d.]+)px/)[1],ch=[...o.s],w=o.ts?o.ts[o.ts.length-1]+[...o.s.slice(o.s.length-o.tl[o.tl.length-1])].reduce((a,c)=>a+adv(o.f,c),0):ch.reduce((a,c)=>a+adv(o.f,c),0);
     if(o.v){const a=o.r?w:sz*(1+LS),y0=o.y-a/2,y1=o.y+a/2;
       if(cur&&cur.v&&Math.abs(cur.x-o.x)<sz*.6&&Math.abs(cur.sz-sz)<.01&&y0>=cur.y1-sz*.6&&y0-cur.y1<sz*3){cur.t+=o.s;cur.y1=y1}else{cur={v:1,x:o.x,y0,y1,sz,t:o.s};runs.push(cur)}}
     else{const x0=o.a==='c'?o.x-w/2:o.a==='r'?o.x-w:o.x,x1=x0+w;
@@ -2360,13 +2379,13 @@ function checkRun(){if(!book){$('cksum').textContent='先导入一本书稿。';
   const types=Object.entries(cnt).map(([k,v])=>`${k} ${v}`).join('，'),total=Object.values(cnt).reduce((a,b)=>a+b,0);
   CKN=total;$('cksum').textContent=total?`发现 ${total} 处可能的问题：${types}。${total>400?'先列出前 400 处。':''}有些可能是故意这样写的，看一下再决定改不改。`:'没有发现常见问题。';
   $('ckhits').innerHTML=hits.map(([ln,ty,line,pos,len])=>hitHTML(pageOfLine(ln,line.slice(pos,pos+Math.max(len,6))),ty,line,pos,len)).join('')}
-$('ckgo').addEventListener('click',()=>{checkRun();badges()});
+$('ckgo').addEventListener('click',()=>{$('cksum').textContent='正在检查…';setTimeout(()=>{checkRun();badges()},30)});
 
 /* ---------- 撤销：书稿、书名、版权页、版式的改动都能退回一步 ---------- */
 const U={stack:[],base:null,t:0,pend:false,skip:['zoom','spread','dpi','pdftxt','pdfprint']};
 U.cap=()=>({txt:$('txt').value,v:Object.fromEntries(CTRL.filter(id=>!U.skip.includes(id)).map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])),cover:COVERSRC,back:BACKSRC,imgs:{...IMGS}});
 U.same=(a,b)=>a.txt===b.txt&&a.cover===b.cover&&a.back===b.back&&JSON.stringify(a.v)===JSON.stringify(b.v);
-U.settle=()=>{clearTimeout(U.t);U.pend=false;const c=U.cap();if(U.base&&!U.same(c,U.base)){U.stack.push(U.base);if(U.stack.length>40)U.stack.shift()}U.base=c;$('undo').disabled=!U.stack.length};
+U.settle=()=>{clearTimeout(U.t);U.pend=false;const c=U.cap();if(U.base&&!U.same(c,U.base)){U.stack.push(U.base);if(U.stack.length>40)U.stack.shift();{let tot=U.stack.reduce((a,x)=>a+((x&&x.txt)||'').length,0);while(U.stack.length>1&&tot>12e6){tot-=(U.stack[0].txt||'').length;U.stack.shift()}}}U.base=c;$('undo').disabled=!U.stack.length};
 U.touch=()=>{if(U.applying)return;clearTimeout(U.t);U.pend=true;U.t=setTimeout(U.settle,900)};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)}
 $('undo').addEventListener('click',()=>{if(U.pend)U.settle();const st=U.stack.pop();if(!st){$('undo').disabled=true;return}
@@ -2471,7 +2490,7 @@ $('grange').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(
 /* ---------- 自动检查：改完稍等一下就查一遍，问题数显示在底栏 ---------- */
 function badges(){for(const[id,n]of[['bdg-file',CKN],['bdg-out',PFN]]){const b=$(id);b.hidden=!n;b.textContent=n>99?'99+':n}
   $('pfcard').hidden=!PFN;$('pfh').textContent=`印前检查：有 ${PFN} 处要注意`;$('pfok').hidden=!book||!!PFN}
-let acT=0;function autoChk(){if(AUTOCP&&book){AUTOCP=false;if($('cp').checked)setTimeout(()=>{try{cpFill()}catch(e){}},0)}clearTimeout(acT);acT=setTimeout(()=>{if(!book){CKN=PFN=0;badges();return}try{const d=$('cvgo').closest('details');if(d&&d.open)cvPreview()}catch(e){}try{checkRun()}catch(e){}try{preflight()}catch(e){}badges()},1800)}
+let acT=0;function autoChk(){if(AUTOCP&&book){AUTOCP=false;if($('cp').checked)setTimeout(()=>{try{cpFill()}catch(e){}},0)}clearTimeout(acT);const huge=$('txt').value.length>1500000;acT=setTimeout(()=>{if(!book){CKN=PFN=0;badges();return}try{const d=$('cvgo').closest('details');if(d&&d.open)cvPreview()}catch(e){}if(huge){CKN=0;$('cksum').textContent='这本书很长，为了不卡，不自动检查。要检查请点“重新检查”（要几秒钟）。'}else try{checkRun()}catch(e){}try{preflight()}catch(e){}badges()},huge?4000:1800)}
 
 /* ---------- 自动保存提示 ---------- */
 function flashSaved(){const sv=$('saved');sv.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-4px"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 9.3 4.4 4.4 0 0 0 7 18z"/><path d="m9.5 13 2 2 3.5-3.5"/></svg><span> 已保存</span>';
@@ -2602,6 +2621,14 @@ async function setLang(l,quiet){if(l==='zh-Hant'&&!UIL.cc){try{await load(LIB.oc
 $('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.v!==UIL.cur)setLang(b.dataset.v)});
 {let l='zh-Hans';try{l=localStorage.getItem('bt-lang')||'zh-Hans'}catch(e){}
   for(const b of [...$('lang').children].filter(x=>x.tagName==='BUTTON'))b.classList.toggle('on',b.dataset.v===l);if(l!=='zh-Hans')setLang(l,true)}
+
+/* ---------- 很长的书稿：全文框自动收起 ----------
+   书稿一直放在这个文字框里；字数超过 60 万时，先把框藏起来再放字，浏览器就不用排版几百万字（那一下要卡好几秒） */
+{const ta=$('txt'),D=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value'),BIG=600000;let open=false;
+  const mode=n=>{const big=n>BIG&&!open;if(ta.classList.contains('big')!==big)ta.classList.toggle('big',big);$('bignote').hidden=!big;if(big)$('bigt').textContent=`这本书很长（约 ${Math.round(n/10000)} 万字）`;if(n<=BIG)open=false};
+  Object.defineProperty(ta,'value',{configurable:true,get(){return D.get.call(this)},set(v){mode(String(v).length);D.set.call(this,v)}});
+  $('bigshow').addEventListener('click',()=>{open=true;$('bigshow').disabled=true;$('bigshow').textContent='正在展开…';setTimeout(()=>{mode(ta.value.length);$('bigshow').disabled=false;$('bigshow').textContent='展开全文（会卡几秒）'},30)});
+  mode(D.get.call(ta).length)}
 
 /* ---------- 左上角菜单 ---------- */
 const openMenu=()=>{$('menu').hidden=false;document.body.classList.add('lock');$('mver').textContent=(()=>{const v=document.querySelector('.ver'),t=v&&v.firstChild;return t?trText(t._o||t.nodeValue):''})()};
@@ -2804,16 +2831,20 @@ $('cpgo').addEventListener('click',()=>{openV();setTimeout(()=>{const i=book?boo
 let CUR=null,histT=0,hdb=null;
 const idb=()=>hdb||(hdb=new Promise((res,rej)=>{try{const r=indexedDB.open('book-typesetter',1);r.onupgradeneeded=()=>r.result.createObjectStore('books',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
 const tx=(mode,fn)=>idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('books',mode),st=t.objectStore('books');const out=fn(st);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error)}));
-const hAll=()=>tx('readonly',st=>st.getAll()).then(a=>(a||[]).sort((x,y)=>y.t-x.t)).catch(()=>[]);
+const hAll=()=>tx('readonly',st=>st.getAll()).then(a=>(a||[]).filter(x=>x.id!==0).sort((x,y)=>y.t-x.t)).catch(()=>[]);
+/* 记下“现在打开的是哪本”：放在书架同一个数据库里（编号 0），比放在浏览器小储存里可靠 */
+const curMark=id=>tx('readwrite',st=>id?st.put({id:0,cur:id}):st.delete(0)).catch(()=>{});
 const isSample=()=>$('txt').value.startsWith('# 前言\n这是一份示例稿件');
 function histSoon(){clearTimeout(histT);histT=setTimeout(histSave,1200)}
 async function histSave(){const t=$('txt').value;if(!t.trim()||isSample()||!book)return;if(!CUR)CUR=Date.now();
   const f={};for(const id of [...BOOKF,'size','pw','ph','cover','cp','cpp','cpdir'])f[id]=$(id).type==='checkbox'?$(id).checked:$(id).value;
   let thumb='';try{thumb=$('tcv').toDataURL('image/jpeg',.7)}catch(e){}
   const e={id:CUR,t:Date.now(),title:S.title||'未命名',author:S.author||'',chars:t.replace(/\s/g,'').length,pages:book.pages.length,txt:t,f,cover:COVERSRC,back:BACKSRC,imgs:Object.fromEntries(Object.entries(IMGS).map(([k,v])=>[k,v.src])),thumb};
-  try{await tx('readwrite',st=>st.put(e));flashSaved();const all=await hAll();for(const x of all.slice(30))await tx('readwrite',st=>st.delete(x.id));histCount(all.length)}catch(err){}}
+  try{await tx('readwrite',st=>st.put(e));curMark(CUR);flashSaved();
+    /* 只取编号来数，不把每本书的全文都读出来；超过 30 本才删最旧的 */
+    const ks=(await tx('readonly',st=>st.getAllKeys())).filter(k=>k!==0);if(ks.length>30){const all=await hAll();for(const x of all.slice(30))await tx('readwrite',st=>st.delete(x.id))}histCount(Math.min(30,ks.length))}catch(err){}}
 function histCount(n){$('histbtn').hidden=!n;$('histn').textContent=n?`书架 ${Math.min(n,30)}`:'书架'}
-function newBook(focus){CUR=null;CPSRC=null;$('txt').value='';for(const id of BOOKF)setVal(id,'');$('cpp').value='front';setCover('');setBack('');loadImgs({});msg('msg','');pdf=null;schedule(true);if(focus)$('txt').focus()}
+function newBook(focus){CUR=null;curMark(null);CPSRC=null;$('txt').value='';for(const id of BOOKF)setVal(id,'');$('cpp').value='front';setCover('');setBack('');loadImgs({});msg('msg','');pdf=null;schedule(true);if(focus)$('txt').focus()}
 async function openSheet(){const all=await hAll(),ul=$('hlist');
   ul.innerHTML=all.length?all.map(e=>{const d=new Date(e.t),ds=`${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
     return`<li data-id="${e.id}"><img alt="" src="${/^data:image\/jpeg;base64,/.test(e.thumb||'')?e.thumb:''}"><div><div class="t" translate="no">${esc(e.title)}</div><div class="m">${esc(ds)} · ${e.pages} 页 · ${Number(e.chars).toLocaleString('zh-CN')} 字${e.id===CUR?' · <span class="now">正在编辑</span>':''}</div></div><div class="acts"><button class="b" data-a="open">打开</button><button class="b" data-a="del" aria-label="删除这条记录">删除</button></div></li>`}).join(''):'<li class="empty">还没有记录。导入书稿后会自动保存在这里。</li>';
@@ -2824,12 +2855,16 @@ $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
 $('newbook').addEventListener('click',()=>{closeSheet();newBook(false);showTab('file')});
 $('hlist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=+b.closest('li').dataset.id;
-  if(b.dataset.a==='del'){await tx('readwrite',st=>st.delete(id)).catch(()=>{});if(id===CUR)CUR=null;const n=(await hAll()).length;histCount(n);openSheet();return}
+  if(b.dataset.a==='del'){await tx('readwrite',st=>st.delete(id)).catch(()=>{});if(id===CUR){CUR=null;curMark(null)}const n=(await hAll()).length;histCount(n);openSheet();return}
   const all=await hAll(),r=all.find(x=>x.id===id);if(!r)return;closeSheet();
   CUR=r.id;CPSRC=null;$('cpp').value='front';$('txt').value=r.txt;for(const[k,v]of Object.entries(r.f||{}))setVal(k,v);setCover(r.cover||'');setBack(r.back||'');loadImgs(r.imgs||{});
   msg('msg',`已打开《${r.title}》。`);showTab('file');schedule(true)});
 $('demo').addEventListener('click',()=>{CUR=null;$('txt').value=SAMPLE;$('title').value='一条街的生意';$('author').value='示例';schedule(true)});
-hAll().then(a=>histCount(a.length));
+hAll().then(a=>{histCount(a.length);
+  /* 上次正在改的书：网页被刷新（比如手机内存不够被系统重新载入）后自动打开，不用去书架找 */
+  tx('readonly',st=>st.get(0)).then(m=>{const cur=m&&m.cur;
+  if(cur&&!$('txt').value.trim()){const r=a.find(x=>x.id===cur);if(r){CUR=r.id;CPSRC=null;$('cpp').value='front';$('txt').value=r.txt;for(const[k,v]of Object.entries(r.f||{}))setVal(k,v);setCover(r.cover||'');setBack(r.back||'');loadImgs(r.imgs||{});
+    U.base=null;msg('msg',`已接着打开上次的《${r.title}》。`);schedule(true);setTimeout(()=>{try{U.base=U.cap()}catch(e){}},1500)}}}).catch(()=>{})});
 
 /* 放在网站上时：装成桌面应用、断网也能打开 */
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)){
