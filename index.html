@@ -187,7 +187,7 @@ body{background:transparent}
 .fab em{font-size:11px;background:none;color:var(--mut);padding:0;font-weight:500}
 .wrap{padding-bottom:140px}
 #edmode{margin:10px 0 2px}
-.pgnav{display:flex;gap:8px;align-items:center}.pgnav select{flex:1;min-width:0}.pgnav .b{flex:none;width:48px;min-height:46px;padding:0;font-size:22px;line-height:1}
+.pgnav{display:flex;gap:8px;align-items:center}.pgin{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}.pgin input{width:88px!important;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}.pgin small{color:var(--mut);font-size:13.5px;white-space:nowrap}.pgnav .b{flex:none;width:48px;min-height:46px;padding:0;font-size:22px;line-height:1}
 #pgtxt{height:min(52vh,420px)}
 .pg figcaption button{margin-left:8px;border:1px solid #6b665f;background:none;color:#d8d3cc;border-radius:999px;padding:2px 10px;font:12px/1.6 inherit;font-family:inherit;cursor:pointer}
 .stp{display:inline-flex;align-items:center;gap:6px}
@@ -270,8 +270,8 @@ body{background:transparent}
       <div id="edall"><label class="f" for="txt">正文</label>
       <textarea id="txt" spellcheck="false"></textarea></div>
       <div id="edpage" hidden>
-        <label class="f" for="pgsel">选一页</label>
-        <div class="pgnav"><button class="b" id="pgprev" aria-label="上一页">‹</button><select id="pgsel"></select><button class="b" id="pgnext" aria-label="下一页">›</button></div>
+        <label class="f" for="pgno">跳到第几页</label>
+        <div class="pgnav"><button class="b" id="pgprev" aria-label="上一页">‹</button><span class="pgin">第<input id="pgno" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocomplete="off" aria-label="页码">页<small id="pgall"></small></span><button class="b" id="pgnext" aria-label="下一页">›</button></div>
         <p class="sub" id="pghint" style="margin-top:8px"></p>
         <textarea id="pgtxt" spellcheck="false" aria-label="这一页的文字"></textarea>
         <div class="row"><button class="b" id="pgview">翻到这一页看看</button></div>
@@ -398,7 +398,7 @@ body{background:transparent}
       <h3>恢复默认</h3><p class="sub">只重置版式设置，书稿保持不变。</p>
       <div class="row"><button class="b" id="reset">恢复默认版式</button></div>
     </section>
-    <p class="ver">版本 2026.12.03 · 14</p>
+    <p class="ver">版本 2026.12.03 · 15</p>
   </div>
 </main>
 
@@ -762,7 +762,7 @@ async function render(){const my=++run;S=readS();const text=$('txt').value;
   /* 每次重排都换新画布量字宽：浏览器会在旧画布里缓存字体换上之前量过的结果 */
   FVseen=FV;wc.clear();advM.clear();CW.clear();SAMP.length=0;mc=document.createElement('canvas').getContext('2d');advC=document.createElement('canvas').getContext('2d');
   if(!text.trim()){book=null;empty();sums();cpInfo();try{szSync()}catch(e){}pdf=null;$('save').hidden=true;persist();return}
-  book=build(S,parse(text,S));hero();fillJump();preview();sums();cpInfo();if(PGE.on){fillPages();if(PGE.i<0)pgLoad(+$('pgsel').value)}try{szSync()}catch(e){}
+  book=build(S,parse(text,S));hero();fillJump();preview();sums();cpInfo();if(PGE.on){fillPages();if(PGE.i<0)pgLoad(pgIndex(PGE.n||1))}try{szSync()}catch(e){}
   /* 排完再核对：如果字体在排版途中才换上，量出来的字宽会对不上，自动重排一次 */
   {let n=0;const chk=()=>{if(my!==run)return;const nc=document.createElement('canvas').getContext('2d');
     if(SAMP.some(([f,t,w])=>{nc.font=f;return Math.abs(nc.measureText(t).width/100-w)>.002})){if(++redo<4){FV++;schedule(true)}}else if(++n<3)setTimeout(chk,700)};setTimeout(chk,250)}
@@ -1266,23 +1266,26 @@ for(const id of ['hTitle','hBy'])$(id).addEventListener('click',()=>{if(!book)re
 
 /* ---------- 书稿按页修改：选一页，只改这一页的文字 ---------- */
 const PGE={on:false,i:-1,start:0,len:0,self:false};
-const bodyPages=()=>book?book.pages.map((p,i)=>[p,i]).filter(([p])=>/^(body|open)$/.test(p.kind)&&p.ln!=null):[];
-function fillPages(){const sel=$('pgsel'),list=bodyPages(),cur=PGE.i;
-  sel.innerHTML=list.map(([p,i])=>{const n=i-book.front+1,t=p.kind==='open'&&p.chap?' · '+(p.chap.length>16?p.chap.slice(0,16)+'…':p.chap):'';return`<option value="${i}">第 ${n} 页${esc(t)}</option>`}).join('');
-  if(list.some(([,i])=>i===cur))sel.value=String(cur);else if(list.length){sel.value=String(list[0][1])}
-  $('pgprev').disabled=$('pgnext').disabled=!list.length}
-function pgLoad(i){if(!book)return;const p=book.pages[i];if(!p||p.ln==null)return;const raw=$('txt').value.replace(/\r/g,'').split('\n');
+const bodyPages=()=>book?book.pages.map((p,i)=>[p,i]).filter(([p])=>/^(body|open)$/.test(p.kind)&&p.ln!=null).map(x=>x[1]):[];
+/* 输入的页码就是书上印的页码；遇到空白页就往后找最近一页有字的 */
+function pgIndex(n){const L=bodyPages();if(!L.length)return -1;const want=book.front+n-1;return L.find(i=>i>=want)??L[L.length-1]}
+function fillPages(){$('pgall').textContent=book?`共 ${book.body} 页`:'';if(PGE.i>=0&&document.activeElement!==$('pgno'))$('pgno').value=PGE.i-book.front+1}
+function pgLoad(i){if(!book||i<0)return;const p=book.pages[i];if(!p||p.ln==null)return;const raw=$('txt').value.replace(/\r/g,'').split('\n');
   let end=raw.length;for(let k=i+1;k<book.pages.length;k++){const q=book.pages[k];if(q.ln!=null&&q.ln>p.ln){end=q.ln;break}}
   while(end>p.ln+1&&!raw[end-1].trim())end--;
-  PGE.i=i;PGE.start=p.ln;PGE.len=end-p.ln;$('pgsel').value=String(i);
+  PGE.i=i;PGE.n=i-book.front+1;PGE.start=p.ln;PGE.len=end-p.ln;$('pgno').value=i-book.front+1;
   $('pgtxt').value=raw.slice(PGE.start,end).join('\n');$('pgtxt').scrollTop=0;
   const np=$('pgtxt').value.split('\n').filter(x=>x.trim()).length;
   $('pghint').textContent=`第 ${i-book.front+1} 页对应原稿里的 ${np} 段。`+(p.cont?'这一页开头的那段是从上一页接过来的，所以从段首开始显示。':'')+'改完书页马上更新，全文也会跟着改。'}
 function edMode(m){PGE.on=m==='page';for(const b of $('edmode').children)b.classList.toggle('on',b.dataset.m===m);$('edall').hidden=PGE.on;$('edpage').hidden=!PGE.on;
-  if(PGE.on){if(!book){$('pghint').textContent='先导入一本书稿，或者在“全文”里粘贴文字。';$('pgtxt').value='';return}fillPages();pgLoad(+$('pgsel').value)}}
+  if(PGE.on){if(!book){$('pghint').textContent='先导入一本书稿，或者在“全文”里粘贴文字。';$('pgtxt').value='';$('pgall').textContent='';return}fillPages();if(PGE.i<0)pgLoad(pgIndex(PGE.n||1))}}
 $('edmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)edMode(b.dataset.m)});
-$('pgsel').addEventListener('change',()=>pgLoad(+$('pgsel').value));
-for(const[id,d]of[['pgprev',-1],['pgnext',1]])$(id).addEventListener('click',()=>{const o=[...$('pgsel').options],k=o.findIndex(x=>x.selected)+d;if(k>=0&&k<o.length){pgLoad(+o[k].value)}});
+{let t=0;const go=()=>{clearTimeout(t);const n=parseInt($('pgno').value.replace(/[^\d]/g,''),10);if(n>0&&book)pgLoad(pgIndex(Math.min(n,book.body)))};
+  $('pgno').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(go,500)});
+  $('pgno').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();$('pgno').blur()}});
+  $('pgno').addEventListener('change',go);
+  $('pgno').addEventListener('focus',()=>setTimeout(()=>$('pgno').select(),0))}
+for(const[id,d]of[['pgprev',-1],['pgnext',1]])$(id).addEventListener('click',()=>{const L=bodyPages(),k=L.indexOf(PGE.i)+d;if(k>=0&&k<L.length)pgLoad(L[k])});
 $('pgtxt').addEventListener('input',()=>{const t=$('txt'),raw=t.value.replace(/\r/g,'').split('\n'),nl=$('pgtxt').value.split('\n');
   raw.splice(PGE.start,PGE.len,...nl);PGE.len=nl.length;PGE.self=true;t.value=raw.join('\n');t.dispatchEvent(new Event('input'))});
 $('txt').addEventListener('input',()=>{if(PGE.self){PGE.self=false;return}PGE.i=-1});
