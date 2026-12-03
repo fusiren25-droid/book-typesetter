@@ -73,9 +73,16 @@ textarea{height:340px;resize:vertical;line-height:1.75}
 input[type=range]{width:100%;height:32px;accent-color:var(--red);margin:0}
 .sw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin-top:8px}
 .sw label{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
-.sw input{appearance:none;-webkit-appearance:none;flex:none;width:42px;height:24px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
-.sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
-.sw input:checked{background:var(--red)}.sw input:checked::after{transform:translateX(18px)}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;margin:0;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .25s;--x:0px;--sx:1;--sy:1;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+/* 开关的小球：平时是白色药丸；按住时变成一块放大的液态玻璃，能左右拖，松手弹回 */
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:30px;height:24px;border-radius:999px;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.2),0 3px 8px rgba(0,0,0,.08);transform:translateX(var(--x)) scale(var(--sx),var(--sy));
+  transition:transform .55s cubic-bezier(.22,1.55,.36,1),background .22s,box-shadow .22s,-webkit-backdrop-filter .22s,backdrop-filter .22s}
+.sw input:checked{background:var(--red);--x:16px}
+.sw input.press{--sx:1.42;--sy:1.42}
+.sw input.press::after{background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(1.5px) saturate(150%) brightness(1.05);backdrop-filter:blur(1.5px) saturate(150%) brightness(1.05);
+  box-shadow:inset 0 0 0 .8px rgba(255,255,255,.85),inset 0 1px 1.5px rgba(255,255,255,.9),inset 0 -1.5px 3px rgba(0,0,0,.1),0 3px 12px rgba(0,0,0,.16)}
+.sw input.drag::after{transition:background .22s,box-shadow .22s,-webkit-backdrop-filter .22s,backdrop-filter .22s}
 .presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
 .presets button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font-family:inherit;cursor:pointer;min-height:44px}
 .presets button:hover{border-color:var(--mut)}.presets button.on{border-color:var(--red);background:var(--soft)}
@@ -494,7 +501,7 @@ html{background:var(--bg)}
       </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.03 · 22</p>
+    <p class="ver">版本 2026.12.03 · 23</p>
   </div>
 </main>
 
@@ -1804,6 +1811,21 @@ $('undo').addEventListener('click',()=>{if(U.pend)U.settle();const st=U.stack.po
   if(st.cover!==COVERSRC)setCover(st.cover);if(st.back!==BACKSRC)setBack(st.back);
   try{syncOut();markPreset();cpInfo()}catch(e){}PGE.i=-1;CVPDF=null;schedule(true);U.base=st;U.applying=false;$('undo').disabled=!U.stack.length;toast('已撤销')});
 U.base=U.cap();
+
+/* ---------- 开关的液态玻璃：按住变玻璃、可以拖、松手 Q 弹回去 ---------- */
+{let d=null;const R=(v,lim)=>lim*(1-1/(v/lim*.6+1)),TRAVEL=16;
+  document.addEventListener('pointerdown',e=>{if(e.button)return;const lb=e.target.closest('.sw label');if(!lb)return;const i=lb.querySelector('input');if(!i)return;
+    d={i,own:e.target===i,x0:e.clientX,id:e.pointerId,base:i.checked?TRAVEL:0,moved:false,lx:e.clientX,lt:performance.now()};i.classList.add('press');
+    if(d.own)try{i.setPointerCapture(e.pointerId)}catch(_){}});
+  document.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id||!d.own)return;const dx=e.clientX-d.x0;if(!d.moved&&Math.abs(dx)<4)return;d.moved=true;d.i.classList.add('drag');
+    let x=d.base+dx;x=x<0?-R(-x,6):x>TRAVEL?TRAVEL+R(x-TRAVEL,6):x;const now=performance.now(),v=Math.abs(e.clientX-d.lx)/Math.max(8,now-d.lt);d.lx=e.clientX;d.lt=now;
+    d.i.style.setProperty('--x',x.toFixed(1)+'px');d.i.style.setProperty('--sx',(1.42+Math.min(.28,v*.35)).toFixed(3));d.i.style.setProperty('--sy',(1.42-Math.min(.14,v*.18)).toFixed(3))});
+  const up=e=>{if(!d||e.pointerId!==d.id)return;const i=d.i,moved=d.moved;i.classList.remove('drag');
+    if(moved){const x=parseFloat(i.style.getPropertyValue('--x'))||0,on=x>TRAVEL/2;i.dataset.skip='1';setTimeout(()=>delete i.dataset.skip,400);
+      if(on!==i.checked){i.checked=on;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}}
+    for(const p of ['--x','--sx','--sy'])i.style.removeProperty(p);setTimeout(()=>i.classList.remove('press'),moved?90:170);d=null};
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+  document.addEventListener('click',e=>{const lb=e.target.closest('.sw label');const i=lb&&lb.querySelector('input');if(i&&i.dataset.skip){e.preventDefault();delete i.dataset.skip}},true)}
 
 /* ---------- 版权页：格子和全文同步 ---------- */
 let CPSRC=null;
