@@ -188,6 +188,16 @@ body{background:transparent}
 .fab svg{width:24px;height:24px;color:var(--red)}
 .fab em{font-size:11px;background:none;color:var(--mut);padding:0;font-weight:500}
 .wrap{padding-bottom:140px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.row3 .b{padding:0 6px;white-space:nowrap}
+/* 导入框：有书稿后缩成一行 */
+.drop.mini{flex-direction:row;justify-content:center;gap:10px;padding:13px 16px;border-style:solid;border-color:var(--line)}
+.drop.mini svg{width:22px;height:22px;margin:0}.drop.mini strong{font-size:15px}.drop.mini small{display:none}
+/* 撤销 */
+#undo{gap:6px}#undo:disabled{opacity:.38;cursor:default}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translate(-50%,-8px);z-index:60;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.3,1.3,.5,1);white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.card h3{letter-spacing:.02em}
+.card .sub:empty{display:none}
 #edmode button{padding:0 2px;font-size:14px}
 .hits{list-style:none;margin:6px 0 0;padding:0;max-height:min(60vh,520px);overflow:auto;border-top:1px solid var(--line)}
 .hits li{padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14.5px;line-height:1.6;-webkit-tap-highlight-color:transparent}
@@ -270,33 +280,29 @@ html{background:var(--bg)}
 <header class="top">
   <div class="bar1 glass">
     <div class="brand"><span class="seal">排</span><span class="n">图书自动排版</span></div>
-    <button class="b" id="topimp" aria-label="导入稿件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>导入</button>
+    <button class="b" id="undo" aria-label="撤销上一步" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>撤销</button>
     <button class="b pri" id="go">生成 PDF</button>
   </div>
 </header>
+<div class="toast glass" id="toast" role="status" aria-live="polite"></div>
 
 <main class="wrap">
   <section class="card hero">
     <button class="thumb" id="thumb" aria-label="打开预览"><canvas id="tcv"></canvas><span>点开翻书</span></button>
     <div><h2 id="hTitle">还没有书稿</h2><div class="by" id="hBy">拖入 Word、PDF 等文件，或在“书稿”里粘贴文字</div><div class="chips" id="chips"><span>正在准备…</span></div><button class="linkb" id="demo" hidden>先看看示例效果</button></div>
-    <ol class="steps" id="steps">
-      <li data-go="file"><b>1</b><span>导入稿件</span><small id="st1">拖入 Word、PDF 等</small></li>
-      <li data-go="text"><b>2</b><span>调整版式</span><small>开本、字号、标题</small></li>
-      <li data-go="out"><b>3</b><span>生成 PDF</span><small id="st3">一键下载</small></li>
-    </ol>
   </section>
 
   <div id="p-file">
     <section class="card">
-      <div class="hrow"><h3>导入文件</h3><button class="hist" id="histbtn" aria-label="转换记录" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="histn">记录</span></button></div><p class="sub">读出文字后自动排成书页；多个文件按顺序合并。</p>
-      <label class="drop" id="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg><strong>拖入文件，或点这里选择</strong><small>PDF · Word · TXT · Markdown · EPUB · HTML · ODT · RTF</small><input id="file" type="file" multiple accept=".pdf,.docx,.doc,.txt,.md,.markdown,.epub,.html,.htm,.xhtml,.odt,.rtf"></label>
+      <div class="hrow"><h3>导入文件</h3><button class="hist" id="histbtn" aria-label="转换记录" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="histn">记录</span></button></div><p class="sub" id="impsub">读出文字后自动排成书页；多个文件按顺序合并。</p>
+      <label class="drop" id="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg><strong id="dropt">拖入文件，或点这里选择</strong><small>PDF · Word · TXT · Markdown · EPUB · HTML · ODT · RTF</small><input id="file" type="file" multiple accept=".pdf,.docx,.doc,.txt,.md,.markdown,.epub,.html,.htm,.xhtml,.odt,.rtf"></label>
       <div class="msg" id="msg" role="status"></div>
     </section>
     <section class="card">
-      <h3>书稿</h3><p class="sub">可以直接在这里修改，书页会跟着更新。</p>
+      <h3>书稿</h3><p class="sub">直接改，书页跟着更新。</p>
       <div class="seg" id="edmode" role="tablist" aria-label="修改方式"><button data-m="all" class="on">全文</button><button data-m="page">按页改</button><button data-m="find">查找替换</button><button data-m="check">检查</button></div>
-      <div id="edall"><label class="f" for="txt">正文</label>
-      <textarea id="txt" spellcheck="false"></textarea></div>
+      <div id="edall">
+      <textarea id="txt" spellcheck="false" aria-label="正文" style="margin-top:12px"></textarea></div>
       <div id="edpage" hidden>
         <label class="f" for="pgno">跳到第几页</label>
         <div class="pgnav"><button class="b" id="pgprev" aria-label="上一页">‹</button><span class="pgin">第<input id="pgno" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocomplete="off" aria-label="页码">页<small id="pgall"></small></span><button class="b" id="pgnext" aria-label="下一页">›</button></div>
@@ -319,7 +325,7 @@ html{background:var(--bg)}
         <p class="sub" id="cksum" style="margin-top:10px"></p>
         <ul class="hits" id="ckhits"></ul>
       </div>
-      <div class="row"><button class="b" id="s2t">简 → 繁</button><button class="b" id="t2s">繁 → 简</button><button class="b" id="vtrad">一键繁体竖排</button></div>
+      <div class="row row3"><button class="b" id="s2t">简 → 繁</button><button class="b" id="t2s">繁 → 简</button><button class="b" id="vtrad">繁体竖排</button></div>
       <div class="acc-list" style="margin-top:6px">
       <details class="acc"><summary><b>更多</b><span>整理稿件 · 清空 · 标记说明</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <div class="row" style="margin-top:0"><button class="b" id="tidy">整理稿件</button><button class="b" id="clr">清空</button></div>
@@ -332,16 +338,12 @@ html{background:var(--bg)}
 
   <div id="p-copy" hidden>
     <section class="card">
-      <h3>扉页</h3><p class="sub">书名、作者会印在扉页上。导入 Word 时会自动从稿件开头识别填好。</p>
+      <h3>扉页</h3><p class="sub">导入时会自动识别填好。</p>
       <div class="two">
         <div><label class="f" for="title">书名</label><input id="title" type="text" value="一条街的生意"></div>
         <div><label class="f" for="author">作者</label><input id="author" type="text" value="佚名"></div>
       </div>
-      <div class="two">
-        <div><label class="f" for="sub">副标题</label><input id="sub" type="text" placeholder="可不填"></div>
-        <div><label class="f" for="series">丛书名</label><input id="series" type="text" placeholder="可不填"></div>
-      </div>
-      <label class="f" for="pub">出版社</label><input id="pub" type="text" placeholder="可不填">
+      <label class="f" for="sub">副标题</label><input id="sub" type="text" placeholder="可不填">
       <label class="f">封面图</label>
       <div class="row" style="margin-top:0;align-items:center">
         <label class="b" style="cursor:pointer">上传封面图<input id="cvfile" type="file" accept="image/*" hidden></label>
@@ -349,13 +351,20 @@ html{background:var(--bg)}
         <span id="bkbox" hidden style="display:inline-flex;align-items:center;gap:10px"><img id="bkimg" alt="封底预览" style="height:64px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25)"><button class="b" id="bkdel">移除封底</button></span>
         <span id="cvbox" hidden style="display:inline-flex;align-items:center;gap:10px"><img id="cvimg" alt="封面预览" style="height:64px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25)"><button class="b" id="cvdel">移除</button></span>
       </div>
+      <div class="acc-list" style="margin-top:8px">
+      <details class="acc"><summary><b>丛书名、出版社</b><span>可不填</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <div class="two">
+          <div><label class="f" for="series">丛书名</label><input id="series" type="text" placeholder="可不填"></div>
+          <div><label class="f" for="pub">出版社</label><input id="pub" type="text" placeholder="可不填"></div>
+        </div>
+      </div></details>
+      </div>
     </section>
     <section class="card">
       <div class="hrow"><h3>版权页</h3><button class="linkb" id="cpgo" hidden>翻到版权页</button></div>
       <p class="sub" id="cpwhere"></p>
       <div class="sw"><label>加版权页<input id="cp" type="checkbox" checked></label></div>
-      <div class="row"><button class="b pri" id="cpauto">自动补全</button><button class="b" id="cpclr">清空</button></div>
-      <p class="sub" style="margin-top:8px">“自动补全”按书名、作者、出版社、开本、字数补上常用的几行，已经写好的不会改动。</p>
+      <div class="row"><button class="b pri" id="cpauto" title="按书名、作者、出版社、开本、字数补上常用的几行，写好的不会改">自动补全</button><button class="b" id="cpclr">清空</button></div>
       <label class="f" for="copy">版权页全文（一行一条，可以直接改）</label>
       <textarea id="copy" spellcheck="false" style="height:190px" placeholder="例如：图书在版编目（CIP）数据、书号、定价等"></textarea>
       <div class="acc-list" style="margin-top:8px">
@@ -384,7 +393,7 @@ html{background:var(--bg)}
 
   <div id="p-text" hidden>
     <section class="card">
-      <h3>一键套用</h3><p class="sub">先选一个接近的样式，再在下面细调。</p>
+      <h3>一键套用</h3>
       <div class="presets" id="presets">
         <button data-p="std"><i class="pv" style="--g:5px;--h:2px"></i><b>标准</b><small>大多数书</small></button>
         <button data-p="air"><i class="pv" style="--g:7px;--h:2.4px"></i><b>宽松易读</b><small>散文、成长</small></button>
@@ -394,10 +403,10 @@ html{background:var(--bg)}
       <div class="mine"><div class="hrow"><b>我的版式</b><button class="linkb" id="mysave">存为我的版式</button></div>
         <div class="myadd" id="myadd" hidden><input id="myname" type="text" placeholder="给这套版式起个名字，比如“商业书 32 开”" enterkeyhint="done"><button class="b pri" id="myok">保存</button><button class="b" id="myno">取消</button></div>
         <div class="mylist" id="mylist"></div>
-        <p class="sub" id="myhint">把调好的开本、页边距、字体、字号、标题样式存起来，下一本书点一下就能套用。只保存在这台设备上。</p></div>
+        <p class="sub" id="myhint">把调好的版式存起来，下一本书点一下就能用。</p></div>
     </section>
     <section class="card">
-      <h3>细调</h3><p class="sub">点一项展开调整，再点一下收起。</p>
+      <h3>细调</h3>
       <div class="acc-list">
       <details class="acc" id="acc-text" open><summary><b>字号与间距</b><span id="sum-text"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <div id="c-text"></div>
@@ -415,7 +424,7 @@ html{background:var(--bg)}
 
   <div id="p-page" hidden>
     <section class="card">
-      <h3>版面</h3><p class="sub">点一项展开调整，再点一下收起。</p>
+      <h3>版面</h3>
       <div class="acc-list">
       <details class="acc" id="acc-size" open><summary><b>开本</b><span id="sum-size"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <label class="f" for="size">常用开本</label><select id="size"></select>
@@ -462,7 +471,7 @@ html{background:var(--bg)}
       <div class="msg" id="msg2" role="status"></div>
     </section>
     <section class="card">
-      <h3>更多导出</h3><p class="sub">点一项展开。</p>
+      <h3>更多导出</h3>
       <div class="acc-list">
       <details class="acc"><summary><b>电子书和文字稿</b><span>EPUB · Markdown · TXT</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <p class="sub">电子书（EPUB）可以放进 Apple 图书、Kindle 等阅读器，字号读者自己调；竖排的书导出后也是竖排。</p>
@@ -485,7 +494,7 @@ html{background:var(--bg)}
       </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.03 · 21</p>
+    <p class="ver">版本 2026.12.03 · 22</p>
   </div>
 </main>
 
@@ -975,15 +984,15 @@ function preview(){if(!book||!isOpen())return;const d=$('desk'),sp=$('spread').c
   for(const b of $('mode').children)b.classList.toggle('on',(b.dataset.m==='2')===sp)}
 function fillJump(){const opts=[['0','从头开始']];{const ti=book.pages.findIndex(p=>p.kind==='toc');if(ti>-1)opts.push([String(ti),'目录'])}for(const e of book.toc)if(e.lv<2)opts.push([String(book.front+e.p-1),(e.lv===1&&book.toc.some(x=>x.lv===0)?'　':'')+e.s]);
   $('jump').innerHTML=opts.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('')}
-function empty(){try{steps()}catch(e){}const c=$('tcv'),W=112*(devicePixelRatio||1)*1.2,H=W*S.h/S.w;c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+function empty(){try{steps()}catch(e){}dropMini(false);const c=$('tcv'),W=112*(devicePixelRatio||1)*1.2,H=W*S.h/S.w;c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.fillStyle='#e9e5df';for(let i=0;i<9;i++)x.fillRect(W*.16,H*(.22+i*.065),W*(i%4===3?.42:.68),Math.max(1,H*.012));
   $('hTitle').textContent='还没有书稿';$('hBy').textContent='拖入 Word、PDF 等文件，或在“书稿”里粘贴文字';
   $('chips').innerHTML=szChip();$('demo').hidden=false;$('thumb').querySelector('span').hidden=true;$('fabn').textContent='—';$('vt').textContent='预览'}
-function hero(){$('demo').hidden=true;$('thumb').querySelector('span').hidden=false;try{steps()}catch(e){}const k=(112/book.PW)*(devicePixelRatio||1)*1.2,i=S.tp?0:book.front;drawPage($('tcv'),book.pages[Math.min(i,book.pages.length-1)],k);
+function hero(){$('demo').hidden=true;dropMini(true);$('thumb').querySelector('span').hidden=false;try{steps()}catch(e){}const k=(112/book.PW)*(devicePixelRatio||1)*1.2,i=S.tp?0:book.front;drawPage($('tcv'),book.pages[Math.min(i,book.pages.length-1)],k);
   $('hTitle').textContent=S.title||'未命名';$('hBy').textContent=[S.sub,S.author].filter(Boolean).join(' · ')||'　';
   const n=$('txt').value.replace(/\s|^[#>].*$/gm,'').length;
   const spine=String(spineMM());
-  $('chips').innerHTML=szChip()+[`共 ${book.pages.length} 页`,`约 ${n.toLocaleString('zh-CN')} 字`].map(t=>`<span>${esc(t)}</span>`).join('')+`<span title="按“导出”里选的纸张估算，做封面时用">书脊约 ${esc(spine)} 毫米</span>`;
+  $('chips').innerHTML=szChip()+[`共 ${book.pages.length} 页`,`约 ${n.toLocaleString('zh-CN')} 字`].map(t=>`<span>${esc(t)}</span>`).join('');
   $('fabn').textContent=book.pages.length+' 页';$('vt').textContent=(S.title||'预览')+' · '+book.pages.length+' 页'}
 let FV=0,FVseen=-1,redo=0;try{document.fonts.addEventListener('loadingdone',()=>{FV++;if(book)schedule(true)})}catch(e){}
 async function render(){const my=++run;S=readS();const text=$('txt').value;
@@ -1010,7 +1019,8 @@ async function render(){const my=++run;S=readS();const text=$('txt').value;
   {let n=0;const chk=()=>{if(my!==run)return;const nc=document.createElement('canvas').getContext('2d');
     if(SAMP.some(([f,t,w])=>{nc.font=f;return Math.abs(nc.measureText(t).width/100-w)>.002})){if(++redo<4){FV++;schedule(true)}}else if(++n<3)setTimeout(chk,700)};setTimeout(chk,250)}
   pdf=null;$('save').hidden=true;persist()}
-let tm;const schedule=fast=>{clearTimeout(tm);tm=setTimeout(render,fast===true?90:$('txt').value.length>60000?600:250)};
+function dropMini(on){$('drop').classList.toggle('mini',on);$('dropt').textContent=on?'换一本稿件，或追加文件':'拖入文件，或点这里选择';$('impsub').hidden=on}
+let tm;const schedule=fast=>{try{U.touch()}catch(e){}clearTimeout(tm);tm=setTimeout(render,fast===true?90:$('txt').value.length>60000?600:250)};
 for(const id of CTRL){if(['dpi','zoom','spread','pdftxt','pdfprint'].includes(id))continue;const el=$(id);el.addEventListener(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input',()=>{
   if(id==='size')syncSize();if(id==='pw'||id==='ph')$('size').value='自定义';if(el.type==='range')syncOut();schedule(el.type==='range'||el.type==='checkbox'||el.tagName==='SELECT')})}
 $('txt').addEventListener('input',e=>{redo=0;schedule(e)});
@@ -1022,7 +1032,7 @@ let lastFocus=null;
 function openV(){if(!book){showTab('file');msg('msg','先导入一本书稿，再来翻看。');return}lastFocus=document.activeElement;$('viewer').hidden=false;document.body.classList.add('lock');preview();$('vscroll').scrollTop=0;$('closev').focus()}
 function closeV(){$('viewer').hidden=true;document.body.classList.remove('lock');io.disconnect();$('desk').innerHTML='';if(lastFocus)lastFocus.focus()}
 for(const id of ['fab','thumb'])$(id).addEventListener('click',openV);
-$('topimp').addEventListener('click',()=>$('file').click());
+
 $('closev').addEventListener('click',closeV);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen())closeV()});
 $('jump').addEventListener('change',()=>{const f=$('desk').querySelector(`[data-i="${$('jump').value}"]`);if(f)f.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
@@ -1034,8 +1044,7 @@ addEventListener('resize',lens);
 function showTab(t){for(const b of tabs){const on=b.dataset.t===t;b.setAttribute('aria-selected',on);$('p-'+b.dataset.t).hidden=!on}lens();try{location.hash!=='#'+t&&history.replaceState(null,'','#'+t)}catch(e){}}
 tabs.forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.t);scrollTo({top:0})}));
 /* 三步引导 */
-for(const li of document.querySelectorAll('#steps li'))li.addEventListener('click',()=>{showTab(li.dataset.go);const p=$('p-'+li.dataset.go);if(p)p.scrollIntoView({behavior:'smooth',block:'start'})});
-function steps(){const t=$('txt').value.trim(),own=t&&!t.startsWith('# 前言\n这是一份示例稿件');const li=document.querySelectorAll('#steps li');
+function steps(){if(!$('steps'))return;const t=$('txt').value.trim(),own=t&&!t.startsWith('# 前言\n这是一份示例稿件');const li=document.querySelectorAll('#steps li');
   li[0].classList.toggle('done',!!own);$('st1').textContent=own?'已载入稿件':'拖入 Word、PDF 等';
   li[1].classList.toggle('done',!!own);li[2].classList.toggle('done',!!pdf);$('st3').textContent=pdf?'已生成，可下载':'一键下载';
   li.forEach((x,i)=>x.classList.toggle('now',!x.classList.contains('done')&&[...li].slice(0,i).every(y=>y.classList.contains('done'))))}
@@ -1782,6 +1791,20 @@ function checkRun(){if(!book){$('cksum').textContent='先导入一本书稿。';
   $('ckhits').innerHTML=hits.map(([ln,ty,line,pos,len])=>hitHTML(pageOfLine(ln,line.slice(pos,pos+Math.max(len,6))),ty,line,pos,len)).join('')}
 $('ckgo').addEventListener('click',checkRun);
 
+/* ---------- 撤销：书稿、书名、版权页、版式的改动都能退回一步 ---------- */
+const U={stack:[],base:null,t:0,pend:false,skip:['zoom','spread','dpi','pdftxt','pdfprint']};
+U.cap=()=>({txt:$('txt').value,v:Object.fromEntries(CTRL.filter(id=>!U.skip.includes(id)).map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])),cover:COVERSRC,back:BACKSRC,imgs:{...IMGS}});
+U.same=(a,b)=>a.txt===b.txt&&a.cover===b.cover&&a.back===b.back&&JSON.stringify(a.v)===JSON.stringify(b.v);
+U.settle=()=>{clearTimeout(U.t);U.pend=false;const c=U.cap();if(U.base&&!U.same(c,U.base)){U.stack.push(U.base);if(U.stack.length>40)U.stack.shift()}U.base=c;$('undo').disabled=!U.stack.length};
+U.touch=()=>{if(U.applying)return;clearTimeout(U.t);U.pend=true;U.t=setTimeout(U.settle,900)};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)}
+$('undo').addEventListener('click',()=>{if(U.pend)U.settle();const st=U.stack.pop();if(!st){$('undo').disabled=true;return}
+  U.applying=true;for(const[k,v]of Object.entries(st.imgs))if(!IMGS[k])IMGS[k]=v;
+  $('txt').value=st.txt;for(const[k,v]of Object.entries(st.v))setVal(k,v);
+  if(st.cover!==COVERSRC)setCover(st.cover);if(st.back!==BACKSRC)setBack(st.back);
+  try{syncOut();markPreset();cpInfo()}catch(e){}PGE.i=-1;CVPDF=null;schedule(true);U.base=st;U.applying=false;$('undo').disabled=!U.stack.length;toast('已撤销')});
+U.base=U.cap();
+
 /* ---------- 版权页：格子和全文同步 ---------- */
 let CPSRC=null;
 const CPF=[['title','书名','書名',/^[书書]\s*名/],['author','作者','作者',/^(作\s*者|著\s*者)/],['editor','责任编辑','責任編輯',/^[责責]\s*任\s*[编編]\s*[辑輯]/],['pub','出版发行','出版發行',/^出\s*版(\s*[发發]\s*行)?/],
@@ -1862,6 +1885,7 @@ try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/clau
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
   /* 新版本装好后自动刷新一次，不用手动清缓存 */
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}}catch(e){}
+try{U.base=U.cap()}catch(e){}
 render();
 }
 </script>
