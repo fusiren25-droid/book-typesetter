@@ -226,6 +226,7 @@ body{background:transparent}
 #gdots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--line);margin-right:5px}#gdots i.on{background:var(--red)}
 .pages.night .pg canvas{filter:invert(.9) hue-rotate(180deg)}
 
+.clrb{display:inline-flex;align-items:center;border:1px solid var(--line);background:none;color:var(--mut);border-radius:999px;padding:4px 11px;font:13px/1.4 inherit;font-family:inherit;cursor:pointer}.clrb:hover{color:var(--red);border-color:var(--red)}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.row2 .b{white-space:nowrap}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.row3 .b{padding:0 6px;white-space:nowrap}
 /* 导入框：有书稿后缩成一行 */
@@ -392,7 +393,7 @@ html{background:var(--bg)}
       <div class="msg" id="msg" role="status"></div>
     </section>
     <section class="card">
-      <h3>书稿</h3><p class="sub">直接改，书页跟着更新。</p>
+      <div class="hrow"><h3>书稿</h3><button class="clrb" id="clr" aria-label="清空书稿，开始新的一本"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:3px;width:15px;height:15px"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>清空</button></div><p class="sub">直接改，书页跟着更新。</p>
       <div class="seg" id="edmode" role="tablist" aria-label="修改方式"><button data-m="all" class="on">全文</button><button data-m="page">按页改</button><button data-m="find">查找替换</button><button data-m="check">检查</button></div>
       <div id="edall">
       <textarea id="txt" spellcheck="false" aria-label="正文" style="margin-top:12px"></textarea></div>
@@ -420,11 +421,11 @@ html{background:var(--bg)}
         <ul class="hits" id="ckhits"></ul>
       </div>
       <div class="row row2"><button class="b" id="zhtog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span id="zhlbl">简 ⇄ 繁</span></button><button class="b" id="vtog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><path d="M8 4v14l-3.5-3.5M16 20V6l3.5 3.5"/></svg><span id="vlbl">横排 ⇄ 竖排</span></button></div>
+      <div class="row row2" style="margin-top:8px"><button class="b" id="insimg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m20.5 16-4.5-4.5L7 19"/></svg>插入图片</button><button class="b" id="tidy" title="从 Word 复制粘贴进来的稿子，把开头的书名、作者和原有目录移走"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m15 17 2 2 4-4"/></svg>整理稿件</button></div>
       <div hidden><button id="s2t"></button><button id="t2s"></button><button id="vtrad"></button></div>
       <div class="acc-list" style="margin-top:6px">
-      <details class="acc"><summary><b>更多</b><span>插入图片 · 整理稿件 · 清空</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
-        <div class="row" style="margin-top:0"><button class="b" id="insimg">插入图片</button><button class="b" id="tidy">整理稿件</button><button class="b" id="clr">清空</button></div>
-        <p class="sub" style="margin-top:10px">“整理稿件”：从 Word 复制粘贴进来的稿子，把开头的书名、作者和原有目录移走。</p>
+      <details class="acc"><summary><b>写法说明</b><span>章、节、分页、插图怎么标</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+        <p class="sub" style="margin-top:0">“整理稿件”：从 Word 复制粘贴进来的稿子，把开头的书名、作者和原有目录移走。</p>
         <p class="sub"><code>#</code> 章标题，另起一页 · <code>##</code> 节标题 · <code>###</code> 小标题 · <code>&gt;</code> 引文 · <code>---</code> 强制分页 · <code>--- 空白页 ---</code> 插一页空白 · <code>***</code> 分隔符 · <code>&lt;&lt;&lt;</code> 和 <code>&gt;&gt;&gt;</code> 之间是诗（一行一句，不缩进）· 图片写成 <code>![图|60](img:…)</code> 是六成宽，<code>![图|整页](img:…)</code> 是单独一页。在预览里点图片也能改。一行一段。没有标记时，“第一章”“前言”“后记”等行会被自动识别为章。</p>
       </div></details>
       </div>
@@ -633,7 +634,7 @@ html{background:var(--bg)}
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 2026.12.03 · 33</p>
+    <p class="ver">版本 2026.12.03 · 34</p>
   </div>
 </main>
 
@@ -1678,7 +1679,7 @@ $('cvfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return
 $('cvdel').addEventListener('click',()=>setCover(''));
 $('bkfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{setBack(r.result);$('cover').checked=true};r.readAsDataURL(f);e.target.value=''});
 $('bkdel').addEventListener('click',()=>setBack(''));
-$('clr').addEventListener('click',()=>newBook(true));
+$('clr').addEventListener('click',()=>{if(!$('txt').value.trim())return;newBook(true);toast('已清空，点“撤销”可以找回')});
 async function conv(toTrad,quiet){if(!quiet)msg('msg','正在加载简繁转换词库…');
   try{await load(LIB.occ);const fn=window.OpenCC.Converter(toTrad?{from:'cn',to:'tw'}:{from:'tw',to:'cn'});
     for(const id of ['txt','title','author','sub','series','pub','copy'])$(id).value=fn($(id).value);
