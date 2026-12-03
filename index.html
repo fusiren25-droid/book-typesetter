@@ -200,6 +200,9 @@ body{background:transparent}
 .card{background:light-dark(rgba(255,255,255,.7),rgba(22,30,40,.66));border-color:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.07))}
 .hero{background:linear-gradient(135deg,light-dark(rgba(255,255,255,.78),rgba(22,30,40,.7)) 50%,light-dark(rgba(253,234,224,.74),rgba(18,56,54,.55)))}
 .dock .glass{--gl:light-dark(rgba(255,255,255,.74),rgba(30,39,51,.66));--gl2:light-dark(rgba(255,255,255,.5),rgba(22,30,40,.5));-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)}
+/* 右边圆球和左边滑动小球用同一种玻璃 */
+.dock .fab.glass{border-color:transparent;background:linear-gradient(180deg,light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16)),light-dark(rgba(255,255,255,.6),rgba(255,255,255,.06))),linear-gradient(160deg,var(--gl),var(--gl2));box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 6px light-dark(rgba(200,50,31,.08),rgba(0,0,0,.2)),0 4px 14px light-dark(rgba(120,60,40,.18),rgba(0,0,0,.4))}
+.dock .fab.glass::before{display:none}
 .sheetbox{--gl:light-dark(rgba(255,255,255,.93),rgba(26,34,45,.94));--gl2:light-dark(rgba(255,255,255,.84),rgba(20,28,38,.9))}
 .viewer{background:light-dark(#34312e,#0c1117)}
 .vbar .b,.vbar select{background-color:light-dark(#3a3632,#1b2531)!important;border-color:light-dark(#4d4843,#2d3b4c)!important;color:#eef2f5!important}
@@ -339,7 +342,7 @@ body{background:transparent}
       <h3>恢复默认</h3><p class="sub">只重置版式设置，书稿保持不变。</p>
       <div class="row"><button class="b" id="reset">恢复默认版式</button></div>
     </section>
-    <p class="ver">版本 2026.12.03 · 8</p>
+    <p class="ver">版本 2026.12.03 · 9</p>
   </div>
 </main>
 
@@ -1130,20 +1133,23 @@ function Elastic(el,o){const S={x:0,y:0,vx:0,vy:0,drag:false,press:0,raf:0,last:
   const go=()=>{if(RM){draw();return}if(!S.raf){S.last=0;S.raf=requestAnimationFrame(tick)}};
   S.grab=()=>{S.drag=true;go()};S.move=(x,y)=>{S.x=x;S.y=y;go()};S.drop=()=>{S.drag=false;go()};return S}
 window.LENS=Spring($('lens'),{k:420,c:24,lift:.12,squish:.00028});lens(true);addEventListener('resize',()=>lens(true));
-/* 底部导航：栏本身不动；按住小球可以左右滑、上下拉，松手弹回 */
+/* 底部导航：栏本身不动；按住小球可以在原地上下左右拉，左右滑有磨砂阻力，松手弹回 */
 {const bar=document.querySelector('.tabs'),L=$('lens');let st=null,justDragged=false;
-  const near=x=>{let best=tabs[0],d=1e9;for(const b of tabs){const r=b.getBoundingClientRect(),c=r.left+r.width/2,dd=Math.abs(c-x);if(dd<d){d=dd;best=b}}return best};
-  bar.addEventListener('pointerdown',e=>{if(e.button)return;const br=bar.getBoundingClientRect();st={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,ox:LENS.x,bx:br.left};
+  /* 磨砂感：小球只跟手指走八成多，而且在每个栏位附近会“粘”一下，越过中间才跳到下一格 */
+  const detent=r=>{const W=L.offsetWidth||1;return r-.62*W/(2*Math.PI)*Math.sin(2*Math.PI*r/W)};
+  /* 松手时：没拉过本格的六成就回到原来那格，不会一甩就换页 */
+  const pick=()=>{const W=L.offsetWidth||1,p=LENS.x/W,o=st.home;let i=o==null||Math.abs(p-o)>=.6?Math.round(p):o;return tabs[Math.max(0,Math.min(tabs.length-1,i))]};
+  bar.addEventListener('pointerdown',e=>{if(e.button)return;const br=bar.getBoundingClientRect();st={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,ox:LENS.x,bx:br.left,home:null};
     const sel=tabs.find(x=>x.getAttribute('aria-selected')==='true'),r=sel&&sel.getBoundingClientRect();
-    st.onBall=!!(r&&e.clientX>=r.left&&e.clientX<=r.right);if(st.onBall){LENS.grab();try{bar.setPointerCapture(e.pointerId)}catch(_){}}});
+    st.onBall=!!(r&&e.clientX>=r.left&&e.clientX<=r.right);if(st.onBall){st.home=tabs.indexOf(sel);LENS.grab();try{bar.setPointerCapture(e.pointerId)}catch(_){}}});
   bar.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
     if(!st.moved&&Math.hypot(dx,dy)<6)return;
     if(!st.moved){st.moved=true;bar.classList.add('drag');if(!st.onBall){LENS.grab();st.ox=e.clientX-st.bx-6-L.offsetWidth/2;try{bar.setPointerCapture(e.pointerId)}catch(_){}}}
-    const w=L.offsetWidth,max=bar.clientWidth-12-w,raw=st.ox+dx,x=raw<0?rubber(raw,10):raw>max?max+rubber(raw-max,10):raw;
+    const w=L.offsetWidth,max=bar.clientWidth-12-w,raw=detent(st.ox+dx*.88),x=raw<0?rubber(raw,10):raw>max?max+rubber(raw-max,10):raw;
     /* 只有小球跟着手指：上下拉会被拉长一点，整条栏不动 */
-    LENS.move(x,rubber(dy,12));const b=near(e.clientX);for(const t of tabs)t.classList.toggle('hov',t===b)});
-  const end=e=>{if(!st||e.pointerId!==st.id)return;const moved=st.moved;st=null;bar.classList.remove('drag');for(const t of tabs)t.classList.remove('hov');LENS.drop();
-    if(moved){justDragged=true;setTimeout(()=>justDragged=false,0);const b=near(e.clientX);showTab(b.dataset.t);scrollTo({top:0})}else lens()};
+    LENS.move(x,rubber(dy,12));const b=pick();for(const t of tabs)t.classList.toggle('hov',t===b)});
+  const end=e=>{if(!st||e.pointerId!==st.id)return;const moved=st.moved,tgt=moved?pick():null;st=null;bar.classList.remove('drag');for(const t of tabs)t.classList.remove('hov');LENS.drop();
+    if(moved){justDragged=true;setTimeout(()=>justDragged=false,0);const cur=tabs.find(x=>x.getAttribute('aria-selected')==='true');if(tgt!==cur){showTab(tgt.dataset.t);scrollTo({top:0})}else lens()}else lens()};
   bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
   bar.addEventListener('click',e=>{if(justDragged){e.stopPropagation();e.preventDefault()}},true)}
 /* 右边的翻书圆球：固定在原位，按住往哪边拉就往哪边伸长一点，松手弹回；轻点打开翻书 */
