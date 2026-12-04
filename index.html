@@ -523,6 +523,11 @@ html{touch-action:manipulation}
 .fx-e{background:#d4724f}.fx-w{background:#2f6fd1}.fx-t{background:#6b7280}.fx-m{background:#3d8b6a}
 .fmt[disabled]{opacity:.5}
 
+.fmt.wide{grid-column:1/-1;min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:2px}.fmt.wide b{margin-top:0}.fmt.wide small{flex-basis:100%}
+.fmt.on{border-color:var(--acc,#d4724f);box-shadow:0 0 0 1.5px var(--acc,#d4724f) inset;background:light-dark(rgba(212,114,79,.07),rgba(212,114,79,.12))}
+.fmt{position:relative}.fmt.on::after{content:'✓';position:absolute;top:12px;right:13px;width:20px;height:20px;border-radius:50%;background:var(--acc,#d4724f);color:#fff;font:700 12px/20px system-ui;text-align:center}
+.fx-p{background:#b44a3c}
+
 </style>
 </head>
 <body>
@@ -753,7 +758,21 @@ html{touch-action:manipulation}
   </div>
 
   <div id="p-out" hidden>
-    <section class="card">
+    <section class="card" id="fmtcard">
+      <h3>导出格式</h3><p class="sub">选一种，右上角的按钮就变成“生成”这种格式。</p>
+      <div class="fmtg">
+        <button class="fmt wide" id="expdf" data-f="pdf"><i class="fx fx-p">PDF</i><b>PDF</b><small>印刷、打印、手机看都用它；设置在下面</small></button>
+        <button class="fmt" id="exepub" data-f="epub"><i class="fx fx-e">EPUB</i><b>电子书</b><small>Apple 图书、Kindle 等阅读器；竖排也保留</small></button>
+        <button class="fmt" id="exdocx" data-f="docx"><i class="fx fx-w">DOCX</i><b>Word</b><small>带标题、插图、脚注，交给编辑改</small></button>
+        <button class="fmt" id="extxt" data-f="txt"><i class="fx fx-t">TXT</i><b>纯文本</b><small>只留文字，发给别人、存档</small></button>
+        <button class="fmt" id="exmd" data-f="md"><i class="fx fx-m">MD</i><b>Markdown</b><small>保留标题标记，给其他软件用</small></button>
+      </div>
+      <div class="msg" id="msg3" role="status"></div>
+      <div class="acc-list" style="margin-top:8px">
+      <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
+      </div>
+    </section>
+    <section class="card" id="pdfcard">
       <h3>PDF 设置</h3><p class="sub">右上角的“生成 PDF”按这里的设置生成；在它弹出的用途里点一下，这里也会跟着换。</p>
       <p class="pfok" id="pfok" hidden>✓ 印前检查没有发现问题</p>
       <label class="f">清晰度（dpi）</label>
@@ -779,20 +798,7 @@ html{touch-action:manipulation}
   <details class="acc" open><summary><b>印前检查</b><span>送印刷前看一眼</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div class="row" style="margin-top:0"><button class="b pri" id="pfgo">重新检查</button></div><ul class="pfl" id="pflist"></ul></div></details>
       </div>
     </section>
-    <section class="card">
-      <h3>其他格式</h3><p class="sub">点一下就导出整本书。</p>
-      <div class="fmtg">
-        <button class="fmt" id="exepub"><i class="fx fx-e">EPUB</i><b>电子书</b><small>Apple 图书、Kindle 等阅读器；竖排也保留</small></button>
-        <button class="fmt" id="exdocx"><i class="fx fx-w">DOCX</i><b>Word</b><small>带标题、插图、脚注，交给编辑改</small></button>
-        <button class="fmt" id="extxt"><i class="fx fx-t">TXT</i><b>纯文本</b><small>只留文字，发给别人、存档</small></button>
-        <button class="fmt" id="exmd"><i class="fx fx-m">MD</i><b>Markdown</b><small>保留标题标记，给其他软件用</small></button>
-      </div>
-      <div class="msg" id="msg3" role="status"></div>
-      <div class="acc-list" style="margin-top:8px">
-      <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
-      </div>
-    </section>
-    <p class="ver">版本 1.0.6.2</p>
+    <p class="ver">版本 1.0.6.3</p>
   </div>
 </main>
 
@@ -1955,8 +1961,17 @@ async function makePdf(){if(!book){msg('msg2','还没有书稿：先在“文件
     PDFNAME=(set.title||'图书')+(rng?'-样章':'')+'.pdf';$('save').hidden=false;$('share').hidden=!canShare();$('save').textContent=`下载 PDF（${mb} MB）`;msg('msg2',`生成完成，共 ${n} 页${rng?'（样章）':''}${vecOk?'，矢量字':''}${printing?'，带 3 毫米出血和裁切线':''}${withText&&!vecOk?'，文字可以搜索':''}。点“下载 PDF”保存。`);$('save').focus()}
   catch(e){console.error(e);msg('msg2',e.message==='changed'?'生成途中改了书稿或版式，请重新点“生成 PDF”。':'生成失败：这台设备内存不够。请把清晰度调低一档再试。')}
   fill.style.width=pdf?'100%':'0';gos.forEach(b=>b.disabled=false)}
-$('go').addEventListener('click',()=>{if(pdf&&!$('save').hidden){$('save').click();return}openGo()});
-{const lbl=()=>{$('go').textContent=pdf&&!$('save').hidden?'下载 PDF':'生成 PDF'};new MutationObserver(lbl).observe($('save'),{attributes:true,attributeFilter:['hidden']});lbl()}
+/* 导出格式：选哪种，右上角就生成哪种 */
+const FMTN={pdf:'PDF',epub:'EPUB',docx:'Word',txt:'TXT',md:'MD'};var FMT='pdf';try{FMT=localStorage.getItem('bt-fmt')||'pdf';if(!FMTN[FMT])FMT='pdf'}catch(e){}
+function goLbl(){$('go').textContent=FMT==='pdf'?(pdf&&!$('save').hidden?'下载 PDF':'生成 PDF'):'生成 '+FMTN[FMT]}
+function setFmt(f){FMT=f;try{localStorage.setItem('bt-fmt',f)}catch(e){}for(const b of $('fmtcard').querySelectorAll('.fmt'))b.classList.toggle('on',b.dataset.f===f);
+  $('pdfcard').hidden=f!=='pdf';if(f!=='pdf')$('pfcard').hidden=true;else try{badges()}catch(e){}goLbl()}
+$('fmtcard').querySelector('.fmtg').addEventListener('click',e=>{const b=e.target.closest('.fmt');if(!b)return;setFmt(b.dataset.f);if(b.dataset.f!=='pdf')toast(`点右上角“生成 ${FMTN[b.dataset.f]}”就导出`)});
+const FMTRUN={epub:()=>makeEpub(),docx:()=>makeDocx(),md:()=>saveFile((S.title||'书稿')+'.md',$('txt').value,'msg3','text/markdown;charset=utf-8'),
+  txt:()=>saveFile((S.title||'书稿')+'.txt',$('txt').value.split('\n').map(l=>l.replace(/^#{1,6}\s*|^>\s*/,'')).join('\n'),'msg3')};
+$('go').addEventListener('click',()=>{if(FMT!=='pdf'){if(!book){showTab('file');msg('msg','还没有书稿：先在这里导入。');return}showTab('out');requestAnimationFrame(()=>$('fmtcard').scrollIntoView({block:'start',behavior:'smooth'}));FMTRUN[FMT]();return}
+  if(pdf&&!$('save').hidden){$('save').click();return}openGo()});
+new MutationObserver(goLbl).observe($('save'),{attributes:true,attributeFilter:['hidden']});
 $('go2').addEventListener('click',()=>genPdf());
 const DPIH={phone:'125 dpi：文件最小，适合手机、平板看，发微信方便。','150':'150 dpi：电脑屏幕上看，文件小。','220':'220 dpi：通用，屏幕看和普通打印都清楚。','300':'300 dpi：送印刷厂用。记得打开下面的“印刷用”。'};
 function sumPdf(){const v=$('dpi').value,vec=$('pdfvec').checked;for(const b of [...$('dpiseg').children].filter(x=>x.tagName==='BUTTON'))b.classList.toggle('on',b.dataset.v===v);$('pdftxt').disabled=vec;$('pdftxtrow').classList.toggle('dis',vec);$('txtnote').hidden=!vec;exSync();
@@ -1995,8 +2010,6 @@ $('prange').addEventListener('blur',()=>{if(!$('prange').value.trim()){RNGOPEN=f
 $('verseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('pdfdual').checked=b.dataset.v==='2';persist();exSync()});
 exSync();
 
-$('exmd').addEventListener('click',()=>saveFile((S.title||'书稿')+'.md',$('txt').value,'msg3','text/markdown;charset=utf-8'));
-$('extxt').addEventListener('click',()=>saveFile((S.title||'书稿')+'.txt',$('txt').value.split('\n').map(l=>l.replace(/^#{1,6}\s*|^>\s*/,'')).join('\n'),'msg3'));
 
 /* ---------- 封面展开图：封底 + 书脊 + 封面 ---------- */
 let CVPDF=null,CVJPG=null,cvTouched=false;
@@ -2166,7 +2179,7 @@ nav ol{list-style:none;padding-left:0}nav ol ol{padding-left:1.5em}nav li{margin
     const blob=await Z.generateAsync({type:'blob',mimeType:'application/epub+zip',compression:'DEFLATE'});
     await saveFile((S0.title||'图书')+'.epub',blob,'msg3','application/epub+zip');msg('msg3',`电子书已生成：${n} 章${COVERSRC?'，带封面':''}${vert?'，竖排':''}。`)}
   catch(e){console.error(e);msg('msg3','电子书生成失败，请重试。')}}
-$('exepub').addEventListener('click',makeEpub);
+
 
 /* ---------- 书的尺寸：首页和预览里点一下就能改 ---------- */
 const szIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
@@ -2606,7 +2619,7 @@ $('grange').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(
 
 /* ---------- 自动检查：改完稍等一下就查一遍，问题数显示在底栏 ---------- */
 function badges(){for(const[id,n]of[['bdg-file',CKN],['bdg-out',PFN]]){const b=$(id);b.hidden=!n;b.textContent=n>99?'99+':n}
-  $('pfcard').hidden=!PFN;$('pfh').textContent=`印前检查：有 ${PFN} 处要注意`;$('pfok').hidden=!book||!!PFN}
+  $('pfcard').hidden=!PFN||(typeof FMT!=='undefined'&&FMT!=='pdf');$('pfh').textContent=`印前检查：有 ${PFN} 处要注意`;$('pfok').hidden=!book||!!PFN}
 let acT=0;function autoChk(){if(AUTOCP&&book){AUTOCP=false;if($('cp').checked)setTimeout(()=>{try{cpFill()}catch(e){}},0)}clearTimeout(acT);const huge=$('txt').value.length>1500000;acT=setTimeout(()=>{if(!book){CKN=PFN=0;badges();return}try{const d=$('cvgo').closest('details');if(d&&d.open)cvPreview()}catch(e){}if(huge){CKN=0;$('cksum').textContent='这本书很长，为了不卡，不自动检查。要检查请点“重新检查”（要几秒钟）。'}else try{checkRun()}catch(e){}try{preflight()}catch(e){}badges()},huge?4000:1800)}
 
 /* ---------- 自动保存提示 ---------- */
@@ -2846,7 +2859,7 @@ async function makeDocx(){if(!book){msg('msg3','先导入一本书稿。');retur
     await saveFile((S0.title||'图书')+'.docx',blob,'msg3','application/vnd.openxmlformats-officedocument.wordprocessingml.document');
     {const ex=[media.length?`${media.length} 张插图`:'',fnList.length?`${fnList.length} 条脚注`:''].filter(Boolean).join('、');msg('msg3',`Word 已生成${ex?'，带 '+ex:''}。用 Word 或 WPS 打开就能接着改。`)}}
   catch(e){console.error(e);msg('msg3','Word 生成失败，请重试。')}}
-$('exdocx').addEventListener('click',makeDocx);
+setFmt(FMT);
 
 /* ---------- 版权页：格子和全文同步 ---------- */
 let CPSRC=null;
