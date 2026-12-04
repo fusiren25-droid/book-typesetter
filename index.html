@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>图书自动排版</title>
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f141b">
@@ -43,13 +43,6 @@ body.lock{overflow:hidden}
 .card{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:22px clamp(18px,4vw,28px);margin-bottom:14px}
 .hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px 26px;align-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--card) 55%,color-mix(in srgb,var(--red) 7%,var(--card)))}
 .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--red) 22%,transparent);pointer-events:none}
-.steps{grid-column:1/-1;list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative;z-index:1}
-.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--field);border:1px solid var(--line);cursor:pointer;transition:border-color .2s,transform .2s}
-.steps li:hover{border-color:var(--mut);transform:translateY(-1px)}
-.steps b{grid-row:span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1.5px solid var(--line);font:600 14px/1 inherit;color:var(--mut)}
-.steps span{font-size:14px;font-weight:500}.steps small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.steps li.done b{background:var(--red);border-color:var(--red);color:var(--on)}
-.steps li.now{border-color:var(--red)}
 .thumb{width:116px;border:0;padding:0;background:#fff;cursor:pointer;border-radius:2px 5px 5px 2px;box-shadow:0 1px 2px rgba(0,0,0,.2),0 14px 30px rgba(0,0,0,.2),inset 0 0 0 1px rgba(0,0,0,.04);position:relative;transform:perspective(600px) rotateY(-9deg);transform-origin:left center;transition:transform .35s;z-index:1}
 .thumb:hover{transform:perspective(600px) rotateY(-2deg)}
 .thumb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.18) 45%,rgba(0,0,0,.08));z-index:1;border-radius:2px 0 0 2px}
@@ -101,7 +94,7 @@ input[type=range].gl::-moz-range-thumb{transform:scale(1.45,1.55);background:rgb
 .presets button:hover{border-color:var(--mut)}.presets button.on{border-color:var(--red);background:var(--soft)}
 .presets b{font-size:14px;font-weight:500}.presets small{font-size:11.5px;color:var(--mut)}
 .pv{display:block;width:44px;height:54px;background:#fff;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.18);margin-bottom:4px;background-image:repeating-linear-gradient(#fff 0 calc(var(--g) - var(--h)),#9b968e calc(var(--g) - var(--h)) var(--g));background-size:30px 34px;background-position:7px 9px;background-repeat:no-repeat}
-@media(max-width:600px){.presets{grid-template-columns:repeat(2,minmax(0,1fr))}.steps small{display:none}.steps li{padding:9px 7px;column-gap:6px}.steps b{width:22px;height:22px;font-size:12px}.steps span{font-size:13px;white-space:nowrap}}
+@media(max-width:600px){.presets{grid-template-columns:repeat(2,minmax(0,1fr))}._x_steps li{padding:9px 7px;column-gap:6px}.steps b{width:22px;height:22px;font-size:12px}.steps span{font-size:13px;white-space:nowrap}}
 .seg{display:flex;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
 .seg button{flex:1;min-height:40px;border:0;border-radius:8px;background:none;color:var(--mut);font-size:15px;font-family:inherit;cursor:pointer}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -471,6 +464,9 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
 .bignote{margin-top:12px;padding:14px 16px;border-radius:16px;border:1px dashed var(--line);background:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.04))}
 .bignote b{display:block;font-size:15px;margin-bottom:4px}.bignote p{margin:0 0 10px;color:var(--mut);font-size:13.5px;line-height:1.6}
 
+/* 老浏览器不认 light-dark()：按深浅色分别给出主要颜色 */
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#eeedea;--card:#fff;--ink:#191817;--mut:#6d6962;--line:#e6e3dd;--field:#f7f6f3;--redink:#b02a19;--soft:#fbefec;--gl:rgba(255,255,255,.52);--gl2:rgba(255,255,255,.22);--glb:rgba(255,255,255,.75);--glsh:0 1px 1px rgba(0,0,0,.04),0 10px 30px rgba(60,40,30,.14),0 2px 6px rgba(0,0,0,.06)}:root[data-theme=dark]{--bg:#141312;--card:#1f1e1c;--ink:#edece8;--mut:#a39f98;--line:#302e2a;--field:#191816;--redink:#ff8f7a;--soft:#2b1d1a;--gl:rgba(36,35,33,.5);--gl2:rgba(255,255,255,.04);--glb:rgba(255,255,255,.14);--glsh:0 1px 1px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.06)}}
+html{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -498,7 +494,7 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
       <div class="msg" id="msg" role="status"></div>
     </section>
     <section class="card">
-      <div class="hrow"><h3>书稿</h3><button class="clrb" id="clr" aria-label="清空书稿，开始新的一本"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:3px;width:15px;height:15px"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>清空</button></div><p class="sub">直接改，书页跟着更新。</p>
+      <div class="hrow"><h3>书稿</h3><button class="clrb" id="clr" aria-label="清空书稿，开始新的一本"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;margin-right:3px"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>清空</button></div><p class="sub">直接改，书页跟着更新。</p>
       <div class="seg" id="edmode" role="tablist" aria-label="修改方式"><button data-m="all" class="on">全文</button><button data-m="page">按页改</button><button data-m="find">查找替换</button><button data-m="check">检查</button></div>
       <div id="edall">
       <div class="bignote" id="bignote" hidden><b id="bigt"></b><p>为了不卡，全文框先收起来了，书稿都还在。改文字可以用上面的“按页改”“查找替换”，或在翻书时点一段直接改。</p><button class="b" id="bigshow">展开全文（会卡几秒）</button></div>
@@ -739,7 +735,7 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 1.0.5.1</p>
+    <p class="ver">版本 1.0.5.2</p>
   </div>
 </main>
 
@@ -865,7 +861,7 @@ const NE=new Set([...'“‘（《「『【〔〈([{']);
 const CH=/^(第[\s　]*[0-9０-９零〇一二三四五六七八九十百千两]+(?:[\s　]+[0-9０-９]+)*[\s　]*(?:部分|[章篇部卷回讲講辑輯])|[上中下][篇编編卷部]|前言|序言|序章|自序|代序|引言|引子|导论|導論|导言|導言|楔子|写在前面|寫在前面|写在最后|寫在最後|卷首语|卷首語|开篇|開篇|结语|結語|结束语|結束語|尾声|尾聲|后记|後記|跋|致谢|致謝|鸣谢|鳴謝|附录[一二三四五六七八九十0-9]*|附錄[一二三四五六七八九十0-9]*|参考文献|參考文獻|序)(\s|　|：|:|$)/;
 const TOK=/[A-Za-z0-9À-ɏ@#&_'’\-.,%\/:+]+|[^\S　]+|[\s\S]/gu;
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
-const LIB0={mammoth:CDN+'mammoth/1.6.0/mammoth.browser.min.js',jspdf:CDN+'jspdf/2.5.1/jspdf.umd.min.js',pdf:CDN+'pdf.js/3.11.174/pdf.min.js',pdfw:CDN+'pdf.js/3.11.174/pdf.worker.min.js',zip:CDN+'jszip/3.10.1/jszip.min.js',occ:'https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js'};
+const LIB0={mammoth:CDN+'mammoth/1.6.0/mammoth.browser.min.js',pdf:CDN+'pdf.js/3.11.174/pdf.min.js',pdfw:CDN+'pdf.js/3.11.174/pdf.worker.min.js',zip:CDN+'jszip/3.10.1/jszip.min.js',occ:'https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js'};
 const LIB=LIB0;
 
 const SAMPLE=`# 前言
@@ -905,14 +901,14 @@ function syncSize(){const s=SIZES[$('size').value];if(s){$('pw').value=s[0];$('p
 const loaded={};
 /* 随网页附带的思源宋体、思源黑体（常用字），离线也能排版；繁体名称共用同一套字形 */
 const FONTFILE={'Noto Serif SC':'noto-serif-sc','Noto Serif TC':'noto-serif-sc','Noto Sans SC':'noto-sans-sc','Noto Sans TC':'noto-sans-sc'},FONTDONE={};
-const STACK=fam=>{const loc=/Sans/.test(fam)?'BT Sans':/WenKai/.test(fam)?'BT Kai':'BT Serif';return FONTREADY[loc]?`"${loc}", serif`:`"${fam}", "${loc}", "BT Serif", serif`},FONTREADY={};
+const STACK=fam=>{const loc=/Sans/.test(fam)?'BT Sans':/WenKai/.test(fam)?'BT Kai':'BT Serif';return FONTREADY[loc]?`"${loc}", "${fam}", serif`:`"${fam}", "${loc}", "BT Serif", serif`},FONTREADY={};
 window.BOOKFONT=(fam,wt,b64)=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   /* 用独立的名字注册，避免和电脑里同名的字体混用 */
   const names=[fam.includes('Serif')?'BT Serif':'BT Sans'];
   window.__fontwait=(window.__fontwait||[]).concat(names.map(n=>{const ff=new FontFace(n,u.buffer.slice(0),{weight:String(wt)});document.fonts.add(ff);return ff.load().then(()=>{FONTREADY[n]=1}).catch(()=>{})}))};
 function localFont(fam){
   /* 霞鹜文楷随网页附带（woff 文件），离线也能用 */
-  if(/WenKai/.test(fam))return FONTDONE.kai||(FONTDONE.kai=Promise.all([400,700].map(w=>{const ff=new FontFace('BT Kai',`url(fonts/lxgw-wenkai-tc-${w}.woff)`,{weight:String(w)});document.fonts.add(ff);return ff.load().then(()=>{FONTREADY['BT Kai']=1}).catch(()=>{})})));
+  if(/WenKai/.test(fam))return FONTDONE.kai||(FONTDONE.kai=Promise.all([400,700].map(w=>{const ff=new FontFace('BT Kai',`url(fonts/lxgw-wenkai-tc-${w}.woff)`,{weight:String(w)});document.fonts.add(ff);return ff.load().then(()=>{FONTREADY['BT Kai']=1}).catch(()=>{if(!FONTDONE.kaiWarn){FONTDONE.kaiWarn=1;toast('霞鹜文楷没加载成功，先用宋体代替')}})})));
   const f=FONTFILE[fam];if(!f)return Promise.resolve();
   return FONTDONE[f]||(FONTDONE[f]=Promise.all([400,700].map(w=>tag(`fonts/${f}-${w}.js`).catch(()=>{}))).then(()=>Promise.all(window.__fontwait||[])))}
 const tag=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.appendChild(s)});
@@ -1411,11 +1407,11 @@ function capBtns(p,i){if(/^(body|open)$/.test(p.kind)&&p.ln!=null)return`<button
   if(p.kind==='cover'||p.kind==='back')return`<button class="pgact" data-a="cover">换封面</button>`;if(p.kind==='toc')return`<button class="pgact" data-a="toc">目录设置</button>`;return''}
 function fillJump(){const opts=[['0','从头开始']];{const ti=book.pages.findIndex(p=>p.kind==='toc');if(ti>-1)opts.push([String(ti),'目录'])}for(const e of book.toc)if(e.lv<2)opts.push([String(book.front+e.p-1),(e.lv===1&&book.toc.some(x=>x.lv===0)?'　':'')+e.s]);
   $('jump').innerHTML=opts.map(([v,t],k)=>`<option value="${v}"${k>1||(k===1&&t!=='目录')?' translate="no"':''}>${esc(t)}</option>`).join('')}
-function empty(){try{steps()}catch(e){}dropMini(false);const c=$('tcv'),W=112*(devicePixelRatio||1)*1.2,H=W*S.h/S.w;c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+function empty(){dropMini(false);const c=$('tcv'),W=112*(devicePixelRatio||1)*1.2,H=W*S.h/S.w;c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.fillStyle='#e9e5df';for(let i=0;i<9;i++)x.fillRect(W*.16,H*(.22+i*.065),W*(i%4===3?.42:.68),Math.max(1,H*.012));
   $('hTitle').textContent='还没有书稿';$('hBy').textContent='拖入 Word、PDF 等文件，或在“书稿”里粘贴文字';$('hTitle').setAttribute('translate','yes');$('hBy').setAttribute('translate','yes');
   $('chips').innerHTML=szChip();$('demo').hidden=false;$('thumb').querySelector('span').hidden=true;$('fabn').textContent='—';$('vt').textContent='预览'}
-function hero(){$('demo').hidden=true;dropMini(true);$('thumb').querySelector('span').hidden=false;try{steps()}catch(e){}const k=(112/book.PW)*(devicePixelRatio||1)*1.2,i=S.tp?0:book.front;drawPage($('tcv'),book.pages[Math.min(i,book.pages.length-1)],k);
+function hero(){$('demo').hidden=true;dropMini(true);$('thumb').querySelector('span').hidden=false;const k=(112/book.PW)*(devicePixelRatio||1)*1.2,i=S.tp?0:book.front;drawPage($('tcv'),book.pages[Math.min(i,book.pages.length-1)],k);
   $('hTitle').setAttribute('translate','no');$('hBy').setAttribute('translate','no');$('hTitle').textContent=S.title||'未命名';$('hBy').textContent=[S.sub,S.author].filter(Boolean).join(' · ')||'　';
   const n=$('txt').value.replace(/\s|^[#>].*$/gm,'').length;
   const spine=String(spineMM());
@@ -1430,8 +1426,8 @@ async function render(){const my=++run;S=readS();const text=$('txt').value;
     const web=()=>Promise.all([document.fonts.load(`400 20px "${S.fam}"`,chars),document.fonts.load(`700 20px "${S.fam}"`,chars)]).then(()=>document.fonts.check(`20px "${S.fam}"`,'永'));
     let ok=false;
     if(/^https?:$/.test(location.protocol)&&navigator.onLine){
-      for(let i=0;i<30&&window.__gf===undefined;i++)await new Promise(r=>setTimeout(r,100));
-      if(window.__gf)ok=await wait(web(),6000)}
+      for(let i=0;i<15&&window.__gf===undefined;i++)await new Promise(r=>setTimeout(r,100));
+      if(window.__gf)ok=await wait(web(),4000)}
     if(ok){for(const k in FONTREADY)delete FONTREADY[k]}
     else await wait(localFont(S.fam),20000);
     /* 字体到位后换一块新画布量字宽：浏览器会把旧画布上第一次用到的字体缓存住 */
@@ -1471,10 +1467,6 @@ addEventListener('resize',lens);
 function showTab(t){if(t==='page')t='text';if(t==='text')setTimeout(lvSoon,0);if(t==='copy')requestAnimationFrame(()=>{const r=$('cprows');r&&r._refit&&r._refit()});for(const b of tabs){const on=b.dataset.t===t;b.setAttribute('aria-selected',on);$('p-'+b.dataset.t).hidden=!on}lens();try{location.hash!=='#'+t&&history.replaceState(null,'','#'+t)}catch(e){}}
 tabs.forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.t);scrollTo({top:0})}));
 /* 三步引导 */
-function steps(){if(!$('steps'))return;const t=$('txt').value.trim(),own=t&&!t.startsWith('# 前言\n这是一份示例稿件');const li=document.querySelectorAll('#steps li');
-  li[0].classList.toggle('done',!!own);$('st1').textContent=own?'已载入稿件':'拖入 Word、PDF 等';
-  li[1].classList.toggle('done',!!own);li[2].classList.toggle('done',!!pdf);$('st3').textContent=pdf?'已生成，可下载':'一键下载';
-  li.forEach((x,i)=>x.classList.toggle('now',!x.classList.contains('done')&&[...li].slice(0,i).every(y=>y.classList.contains('done'))))}
 /* 一键套用样式 */
 const PRESET={std:{fs:10.5,lh:1.8,ls:0,ps:0,mt:20,mb:20,mi:20,mo:16},air:{fs:11.5,lh:2,ls:3,ps:0,mt:22,mb:22,mi:22,mo:18},tight:{fs:10,lh:1.6,ls:0,ps:0,mt:16,mb:16,mi:18,mo:14},big:{fs:13,lh:1.9,ls:2,ps:0,mt:22,mb:22,mi:22,mo:18}};
 const PRH={std:'标准：大多数书都合适。',air:'宽松：字大一点、行距宽，适合散文、成长类。',tight:'紧凑：一页排得多，适合厚书、资料，省纸。',big:'大字：给长辈读，字最大。'};
@@ -1517,7 +1509,7 @@ function html2txt(h){const d=new DOMParser().parseFromString(h,'text/html');d.qu
 function decode(buf){const u=new Uint8Array(buf);let t=new TextDecoder('utf-8').decode(u);const bad=s=>(s.match(/\uFFFD/g)||[]).length;
   if(bad(t)>2)for(const enc of ['gb18030','big5']){try{const t2=new TextDecoder(enc).decode(u);if(bad(t2)<bad(t))t=t2}catch(e){}}
   return t.replace(/^﻿/,'')}
-async function pdfText(buf,name){await load(LIB.pdfw);await load(LIB.pdf);const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=LIB.pdfw;
+async function pdfText(buf,name){await load(LIB.pdfw);await load(LIB.pdf);const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=LOCAL[LIB.pdfw]||LIB.pdfw;
   const doc=await lib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;const all=[];
   const CJ=/[⺀-鿿　-〿＀-￯豈-﫿]/,cj=c=>CJ.test(c||'');
   for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p),PHt=pg.view[3]-pg.view[1],tc=await pg.getTextContent();const rows=[];
@@ -1855,6 +1847,7 @@ async function makePdf(){if(!book){msg('msg2','还没有书稿：先在“文件
     const boxes=pr?` /TrimBox [${f(m)} ${f(m)} ${f(m+PW)} ${f(m+PH)}] /BleedBox [${f(m-pr.b)} ${f(m-pr.b)} ${f(m+PW+pr.b)} ${f(m+PH+pr.b)}]`:'';
     const cv=document.createElement('canvas'),kids=[];
     for(let i=0;i<n;i++){
+      if(i&&i%30===0&&parts.length>1){const bl=new Blob(parts);parts.length=0;parts.push(bl)}
       if(book!==snap)throw new Error('changed');
       drawPage(cv,pages[i],k,pr);
       const pid=4+i*3,cid=pid+1,iid=pid+2,W=cv.width,H=cv.height;
@@ -1888,7 +1881,7 @@ async function makePdf(){if(!book){msg('msg2','还没有书稿：先在“文件
     obj(TUo,`<< /Length ${TU.length} >>\nstream\n${TU}\nendstream`);
     const xo=off;let x=`xref\n0 ${size}\n0000000000 65535 f \n`;for(let i=1;i<size;i++)x+=String(xref[i]).padStart(10,'0')+' 00000 n \n';
     put(x+`trailer\n<< /Size ${size} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xo}\n%%EOF\n`);
-    pdf=new Blob(parts,{type:'application/pdf'});try{steps()}catch(e){}const mb=(pdf.size/1048576).toFixed(1);
+    pdf=new Blob(parts,{type:'application/pdf'});const mb=(pdf.size/1048576).toFixed(1);
     PDFNAME=(set.title||'图书')+(rng?'-样章':'')+'.pdf';$('save').hidden=false;$('share').hidden=!canShare();$('save').textContent=`下载 PDF（${mb} MB）`;msg('msg2',`生成完成，共 ${n} 页${rng?'（样章）':''}${printing?'，带 3 毫米出血和裁切线':''}${withText?'，文字可以搜索':''}。点“下载 PDF”保存。`);$('save').focus()}
   catch(e){console.error(e);msg('msg2',e.message==='changed'?'生成途中改了书稿或版式，请重新点“生成 PDF”。':'生成失败：这台设备内存不够。请把清晰度调低一档再试。')}
   fill.style.width=pdf?'100%':'0';gos.forEach(b=>b.disabled=false)}
@@ -2832,6 +2825,8 @@ let CUR=null,histT=0,hdb=null;
 const idb=()=>hdb||(hdb=new Promise((res,rej)=>{try{const r=indexedDB.open('book-typesetter',1);r.onupgradeneeded=()=>r.result.createObjectStore('books',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
 const tx=(mode,fn)=>idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('books',mode),st=t.objectStore('books');const out=fn(st);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error)}));
 const hAll=()=>tx('readonly',st=>st.getAll()).then(a=>(a||[]).filter(x=>x.id!==0).sort((x,y)=>y.t-x.t)).catch(()=>[]);
+/* 请浏览器不要自动清掉这个网站存的书（装到主屏幕或浏览器允许时生效；Firefox 会弹提示，所以不在那里请求） */
+try{if(navigator.storage&&navigator.storage.persist&&!/Firefox/.test(navigator.userAgent))navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()})}catch(e){}
 /* 记下“现在打开的是哪本”：放在书架同一个数据库里（编号 0），比放在浏览器小储存里可靠 */
 const curMark=id=>tx('readwrite',st=>id?st.put({id:0,cur:id}):st.delete(0)).catch(()=>{});
 const isSample=()=>$('txt').value.startsWith('# 前言\n这是一份示例稿件');
