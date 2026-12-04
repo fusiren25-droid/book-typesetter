@@ -505,7 +505,15 @@ html{touch-action:manipulation}
 .hacts{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
 .cpgrid .w2{grid-column:1/-1}
 
-.mini-opt{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--mut);cursor:pointer}.mini-opt input{width:16px;height:16px;margin:0;accent-color:var(--acc,#d4724f)}
+/* 导出：第三个开关在矢量字打开时变灰；页数、版本两行分段 */
+.sw label.dis{cursor:default}.sw label.dis>span{opacity:.45}.sw label.dis input{opacity:.4;pointer-events:none}
+#pdftxtrow>span{display:flex;flex-direction:column;gap:1px}#pdftxtrow small{font-size:12px;color:var(--mut)}
+.exopt{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.exrow{display:flex;align-items:center;gap:12px}.exrow>span{flex:none;width:2.6em;font-size:15px;color:var(--mut)}.exrow .seg{flex:1;margin:0}
+#rngbox{margin:-2px 0 2px calc(2.6em + 12px)}#rngbox input{margin-top:8px}
+.rchips{display:flex;gap:6px;flex-wrap:wrap}.rchips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:13.5px/1.2 inherit;font-family:inherit;cursor:pointer}
+.rchips button.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+
 </style>
 </head>
 <body>
@@ -743,16 +751,16 @@ html{touch-action:manipulation}
       <div class="seg" id="dpiseg" aria-label="清晰度"><button data-v="phone">125</button><button data-v="150">150</button><button data-v="220">220</button><button data-v="300">300</button></div>
       <p class="sub" id="dpihint" style="margin:8px 0 0"></p>
       <select id="dpi" hidden><option value="phone">手机阅读版 · 文件最小</option><option value="150">150 dpi · 电脑阅读</option><option value="220" selected>220 dpi · 通用</option><option value="300">300 dpi · 送印刷</option></select>
-      <div class="sw"><label>矢量字：放大不发虚，印刷厂要的格式<input id="pdfvec" type="checkbox" checked></label><label>印刷用：3 毫米出血和裁切线<input id="pdfprint" type="checkbox"></label></div>
-      <div class="row"><button class="b pri" id="save" hidden>下载 PDF</button><button class="b" id="share" hidden>分享</button><button id="go2" hidden></button></div>
-      <div class="acc-list" style="margin-top:6px">
-      <details class="acc"><summary><b>样章、简繁两版</b><span>只导出部分页 · 一次两版</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
-        <label class="f" for="prange">只导出这些正文页（样章用，不填就是整本）</label><input id="prange" type="text" inputmode="numeric" placeholder="例如 1-30 或 1-12,40-48" autocomplete="off">
-        <p class="sub" style="margin-top:6px">封面、扉页、版权页、目录会自动带上。</p>
-        <div class="row"><button class="b" id="dual">简繁两版一起生成</button></div>
-        <label class="mini-opt" id="pdftxtrow"><input id="pdftxt" type="checkbox" checked> 关掉矢量字时，也给 PDF 加一层可以搜索的文字</label>
-      </div></details>
+      <div class="sw"><label>矢量字：放大不发虚，印刷厂要的格式<input id="pdfvec" type="checkbox" checked></label><label>印刷用：3 毫米出血和裁切线<input id="pdfprint" type="checkbox"></label><label id="pdftxtrow"><span>文字可以选中、搜索<small id="txtnote">矢量字本来就能</small></span><input id="pdftxt" type="checkbox" checked></label></div>
+      <div class="exopt">
+        <div class="exrow"><span>页数</span><div class="seg" id="rngseg"><button data-v="all" class="on">整本</button><button data-v="part">样章</button></div></div>
+        <div id="rngbox" hidden><div class="rchips" id="rchips"><button data-r="1-10">前 10 页</button><button data-r="1-30">前 30 页</button><button data-r="1-50">前 50 页</button></div>
+          <input id="prange" type="text" inputmode="numeric" placeholder="或自己填，例如 1-12,40-48" autocomplete="off" aria-label="导出哪些正文页"><p class="sub" style="margin:6px 0 0">只算正文页码；封面、扉页、版权页、目录会自动带上。</p></div>
+        <div class="exrow"><span>版本</span><div class="seg" id="verseg"><button data-v="1" class="on" id="ver1">只出简体</button><button data-v="2">简繁两版</button></div></div>
+        <p class="sub" id="dualnote" hidden style="margin:6px 0 0">点右上角“生成 PDF”会一次做好两本，分别保存。</p>
+        <input id="pdfdual" type="checkbox" hidden>
       </div>
+      <div class="row"><button class="b pri" id="save" hidden>下载 PDF</button><button class="b" id="share" hidden>分享</button><button id="go2" hidden></button></div>
       <div class="prog" id="prog"><i></i></div>
       <div class="msg" id="msg2" role="status"></div>
     </section>
@@ -776,7 +784,7 @@ html{touch-action:manipulation}
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 1.0.5.9</p>
+    <p class="ver">版本 1.0.6.0</p>
   </div>
 </main>
 
@@ -813,7 +821,7 @@ html{touch-action:manipulation}
   <div class="shead"><b>生成 PDF</b><span>选用途，清晰度和印刷设置自动配好</span><button class="x" id="gox" aria-label="关闭">×</button></div>
   <div class="szgrid gogrid" id="gogrid"><button data-v="phone"><b>手机、平板看</b><small>文件最小，发微信方便</small></button><button data-v="220"><b>电脑看、打印</b><small>通用清晰度</small></button><button data-v="print"><b>送印刷厂</b><small>300 dpi，出血和裁切线</small></button><button data-v="sample"><b>样章</b><small>只导出部分正文页</small></button></div>
   <div id="gosample" hidden><label class="f" for="grange">导出哪些正文页</label><div class="row" style="margin-top:0;flex-wrap:nowrap"><input id="grange" type="text" inputmode="numeric" placeholder="例如 1-30" autocomplete="off" style="flex:1"><button class="b pri" id="gsgo">生成样章</button></div></div>
-  <p class="sub" style="margin-top:10px">更细的设置（文字能不能搜索、简繁两版）在“导出”里。</p>
+  <p class="sub" style="margin-top:10px" id="gonote">更细的设置（矢量字、简繁两版）在“导出”里。</p>
 </div></div>
 <div class="sheet" id="srsheet" hidden role="dialog" aria-modal="true" aria-label="搜索功能"><div class="sheetbox glass">
   <div class="shead"><b>找功能</b><span>输入想改的东西，比如“页边距”“书号”“勒口”</span><button class="x" id="srx" aria-label="关闭">×</button></div>
@@ -937,7 +945,7 @@ const SAMPLE=`# 前言
 这是示例稿件的最后一页。换上你自己的书稿，调好版式，满意以后点“生成 PDF”就可以下载。`;
 
 /* ---------- 设置 ---------- */
-const CTRL=['title','author','series','sub','pub','copy','cover','cp','cpp','cpdir','vert','fnpos','theme','pnfmt','hdrm','orn','dropcap','widow','cols','idx','size','pw','ph','mt','mb','mi','mo','font','fs','lh','ls','ps','ind','just','h1s','h1t','h2s','h1a','partpg','odd','auto','tp','toc','toc2','hdr','pno','pnp','dpi','zoom','spread','pdftxt','pdfprint','pdfvec'];
+const CTRL=['title','author','series','sub','pub','copy','cover','cp','cpp','cpdir','vert','fnpos','theme','pnfmt','hdrm','orn','dropcap','widow','cols','idx','size','pw','ph','mt','mb','mi','mo','font','fs','lh','ls','ps','ind','just','h1s','h1t','h2s','h1a','partpg','odd','auto','tp','toc','toc2','hdr','pno','pnp','dpi','zoom','spread','pdftxt','pdfprint','pdfvec','pdfdual'];
 const DEF={};for(const id of CTRL){const el=$(id);DEF[id]=el.type==='checkbox'?el.checked:el.value}
 DEF.pw='148';DEF.ph='210';
 function setVal(id,v){const el=$(id);if(!el)return;el.type==='checkbox'?el.checked=!!v:el.value=v}
@@ -1490,7 +1498,7 @@ async function render(){const my=++run;S=readS();const text=$('txt').value;
   pdf=null;$('save').hidden=true;persist()}
 function dropMini(on){$('drop').classList.toggle('mini',on);$('dropt').textContent=on?'换一本稿件，或追加文件':'拖入文件，或点这里选择';$('impsub').hidden=on}
 let tm;const schedule=fast=>{try{U.touch()}catch(e){}clearTimeout(tm);tm=setTimeout(render,fast===true?90:$('txt').value.length>60000?600:250)};
-for(const id of CTRL){if(['dpi','zoom','spread','pdftxt','pdfprint','pdfvec'].includes(id))continue;const el=$(id);el.addEventListener(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input',()=>{
+for(const id of CTRL){if(['dpi','zoom','spread','pdftxt','pdfprint','pdfvec','pdfdual'].includes(id))continue;const el=$(id);el.addEventListener(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input',()=>{
   if(id==='size')syncSize();if(id==='pw'||id==='ph')$('size').value='自定义';if(el.type==='range')syncOut();schedule(el.type==='range'||el.type==='checkbox'||el.tagName==='SELECT')})}
 $('txt').addEventListener('input',e=>{redo=0;schedule(e)});
 $('zoom').addEventListener('input',()=>{preview();persist()});
@@ -1941,9 +1949,9 @@ async function makePdf(){if(!book){msg('msg2','还没有书稿：先在“文件
   fill.style.width=pdf?'100%':'0';gos.forEach(b=>b.disabled=false)}
 $('go').addEventListener('click',()=>{if(pdf&&!$('save').hidden){$('save').click();return}openGo()});
 {const lbl=()=>{$('go').textContent=pdf&&!$('save').hidden?'下载 PDF':'生成 PDF'};new MutationObserver(lbl).observe($('save'),{attributes:true,attributeFilter:['hidden']});lbl()}
-$('go2').addEventListener('click',makePdf);
+$('go2').addEventListener('click',()=>genPdf());
 const DPIH={phone:'125 dpi：文件最小，适合手机、平板看，发微信方便。','150':'150 dpi：电脑屏幕上看，文件小。','220':'220 dpi：通用，屏幕看和普通打印都清楚。','300':'300 dpi：送印刷厂用。记得打开下面的“印刷用”。'};
-function sumPdf(){const v=$('dpi').value,vec=$('pdfvec').checked;for(const b of [...$('dpiseg').children].filter(x=>x.tagName==='BUTTON'))b.classList.toggle('on',b.dataset.v===v);$('pdftxtrow').hidden=vec;
+function sumPdf(){const v=$('dpi').value,vec=$('pdfvec').checked;for(const b of [...$('dpiseg').children].filter(x=>x.tagName==='BUTTON'))b.classList.toggle('on',b.dataset.v===v);$('pdftxt').disabled=vec;$('pdftxtrow').classList.toggle('dis',vec);$('txtnote').hidden=!vec;exSync();
   $('dpihint').textContent=vec?`字和线条放大多少倍都清晰，文字能选中、搜索，文件也小。清晰度只管插图（现在 ${v==='phone'?125:v} dpi）。`:v==='300'&&$('pdfprint').checked?'300 dpi：送印刷厂用，已带 3 毫米出血和裁切线。':DPIH[v]||''}
 $('dpiseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('dpi').value===b.dataset.v)return;$('dpi').value=b.dataset.v;$('dpi').dispatchEvent(new Event('change'))});
 for(const id of ['dpi','pdfprint','pdftxt','pdfvec'])$(id).addEventListener('change',sumPdf);sumPdf();
@@ -1955,14 +1963,30 @@ function canShare(){try{return!!(navigator.canShare&&navigator.canShare({files:[
 $('share').addEventListener('click',async()=>{if(!pdf)return;try{await navigator.share({files:[new File([pdf],PDFNAME||'book.pdf',{type:'application/pdf'})],title:S.title||'图书'})}catch(e){}});
 /* 简繁两版：先生成现在这一版，再临时转成另一种文字生成一版，最后恢复原样 */
 const waitBook=old=>new Promise(r=>{const t0=Date.now(),ch=()=>{if(book&&book!==old)r();else if(Date.now()-t0>20000)r();else setTimeout(ch,80)};ch()});
-$('dual').addEventListener('click',async()=>{if(!book){msg('msg2','先导入一本书稿。');return}const b0=$('dual');b0.disabled=true;
+async function runDual(){if(!book){msg('msg2','先导入一本书稿。');return}
   try{const trad=isTrad(),n1=(S.title||'图书')+(trad?'-繁體版':'-简体版')+'.pdf';
     await makePdf();if(!pdf)throw 0;await saveFile(n1,pdf,'msg2','application/pdf');
     const st=U.cap();U.applying=true;const old=book;const ok=await conv(!trad,true);if(!ok)throw 0;schedule(true);await waitBook(old);
     await makePdf();const n2=(S.title||'图书')+(trad?'-简体版':'-繁體版')+'.pdf';if(pdf)await saveFile(n2,pdf,'msg2','application/pdf');
     $('txt').value=st.txt;for(const[k,v]of Object.entries(st.v))setVal(k,v);syncOut();const old2=book;schedule(true);await waitBook(old2);U.applying=false;U.base=U.cap();
     msg('msg2',`两版都生成好了：《${n1}》和《${n2}》。`)}
-  catch(e){U.applying=false;msg('msg2','两版没能都生成，请再试一次。')}b0.disabled=false});
+  catch(e){U.applying=false;msg('msg2','两版没能都生成，请再试一次。')}}
+const genPdf=()=>$('pdfdual').checked?runDual():makePdf();
+/* 导出：页数（整本 / 样章）和版本（一版 / 简繁两版） */
+var RNGOPEN=false;
+function exSync(){const part=RNGOPEN||!!$('prange').value.trim();$('rngbox').hidden=!part;
+  for(const b of $('rngseg').children)b.classList.toggle('on',b.dataset.v===(part?'part':'all'));
+  for(const b of $('rchips').children)b.classList.toggle('on',b.dataset.r===$('prange').value.trim());
+  const two=$('pdfdual').checked;for(const b of $('verseg').children)b.classList.toggle('on',b.dataset.v===(two?'2':'1'));$('dualnote').hidden=!two;
+  try{$('ver1').textContent=isTrad()?'只出繁體':'只出简体'}catch(e){}}
+const setRange=v=>{$('prange').value=v;$('prange').dispatchEvent(new Event('input'));$('prange').dispatchEvent(new Event('change'));pdf=null;$('save').hidden=true;exSync()};
+$('rngseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='all'){RNGOPEN=false;setRange('')}else{RNGOPEN=true;if(!$('prange').value.trim())setRange('1-30');else exSync()}});
+$('rchips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRange(b.dataset.r)});
+$('prange').addEventListener('input',()=>{for(const b of $('rchips').children)b.classList.toggle('on',b.dataset.r===$('prange').value.trim())});
+$('prange').addEventListener('blur',()=>{if(!$('prange').value.trim()){RNGOPEN=false;exSync()}});
+$('verseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('pdfdual').checked=b.dataset.v==='2';persist();exSync()});
+exSync();
+
 $('exmd').addEventListener('click',()=>saveFile((S.title||'书稿')+'.md',$('txt').value,'msg6','text/markdown;charset=utf-8'));
 $('extxt').addEventListener('click',()=>saveFile((S.title||'书稿')+'.txt',$('txt').value.split('\n').map(l=>l.replace(/^#{1,6}\s*|^>\s*/,'')).join('\n'),'msg6'));
 
@@ -2467,7 +2491,7 @@ $('ckchips').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('ckgo').addEventListener('click',()=>{$('cksum').textContent='正在检查…';setTimeout(()=>{checkRun();badges()},30)});
 
 /* ---------- 撤销：书稿、书名、版权页、版式的改动都能退回一步 ---------- */
-const U={stack:[],base:null,t:0,pend:false,skip:['zoom','spread','dpi','pdftxt','pdfprint','pdfvec']};
+const U={stack:[],base:null,t:0,pend:false,skip:['zoom','spread','dpi','pdftxt','pdfprint','pdfvec','pdfdual']};
 U.cap=()=>({txt:$('txt').value,v:Object.fromEntries(CTRL.filter(id=>!U.skip.includes(id)).map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])),cover:COVERSRC,back:BACKSRC,imgs:{...IMGS}});
 U.same=(a,b)=>a.txt===b.txt&&a.cover===b.cover&&a.back===b.back&&JSON.stringify(a.v)===JSON.stringify(b.v);
 U.settle=()=>{clearTimeout(U.t);U.pend=false;const c=U.cap();if(U.base&&!U.same(c,U.base)){U.stack.push(U.base);if(U.stack.length>40)U.stack.shift();{let tot=U.stack.reduce((a,x)=>a+((x&&x.txt)||'').length,0);while(U.stack.length>1&&tot>12e6){tot-=(U.stack[0].txt||'').length;U.stack.shift()}}}U.base=c;$('undo').disabled=!U.stack.length};
@@ -2482,7 +2506,7 @@ U.base=U.cap();
 
 /* ---------- 开关的液态玻璃：按住变玻璃、可以拖、松手 Q 弹回去 ---------- */
 {let d=null;const R=(v,lim)=>lim*(1-1/(v/lim*.6+1)),TRAVEL=16;
-  document.addEventListener('pointerdown',e=>{if(e.button)return;const lb=e.target.closest('.sw label');if(!lb)return;const i=lb.querySelector('input');if(!i)return;
+  document.addEventListener('pointerdown',e=>{if(e.button)return;const lb=e.target.closest('.sw label');if(!lb)return;const i=lb.querySelector('input');if(!i||i.disabled)return;
     d={i,own:e.target===i,x0:e.clientX,id:e.pointerId,base:i.checked?TRAVEL:0,moved:false,lx:e.clientX,lt:performance.now()};i.classList.add('press');
     if(d.own)try{i.setPointerCapture(e.pointerId)}catch(_){}});
   document.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id||!d.own)return;const dx=e.clientX-d.x0;if(!d.moved&&Math.abs(dx)<4)return;d.moved=true;d.i.classList.add('drag');
@@ -2563,9 +2587,9 @@ zhLbl();
 
 /* ---------- 生成 PDF：先选用途 ---------- */
 function openGo(){if(!book){showTab('file');msg('msg','还没有书稿：先在这里导入。');return}const cur=$('prange').value.trim()?'sample':$('pdfprint').checked?'print':$('dpi').value==='phone'?'phone':'220';
-  for(const b of $('gogrid').children)b.classList.toggle('on',b.dataset.v===cur);$('gosample').hidden=cur!=='sample';$('grange').value=$('prange').value;shw('gosheet')}
+  for(const b of $('gogrid').children)b.classList.toggle('on',b.dataset.v===cur);$('gosample').hidden=cur!=='sample';$('grange').value=$('prange').value;$('gonote').textContent=$('pdfdual').checked?'会一次生成简繁两版（在“导出”里可以改回一版）。':'更细的设置（矢量字、简繁两版）在“导出”里。';shw('gosheet')}
 function goWith(dpi,print,range){$('dpi').value=dpi;$('pdfprint').checked=print;$('prange').value=range||'';
-  for(const id of ['dpi','pdfprint'])$(id).dispatchEvent(new Event('change'));hd('gosheet');showTab('out');scrollTo({top:0});makePdf()}
+  for(const id of ['dpi','pdfprint'])$(id).dispatchEvent(new Event('change'));hd('gosheet');showTab('out');exSync();scrollTo({top:0});genPdf()}
 $('gogrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;
   if(v==='sample'){for(const x of $('gogrid').children)x.classList.toggle('on',x===b);$('gosample').hidden=false;if(!$('grange').value)$('grange').value='1-30';setTimeout(()=>$('grange').focus(),60);return}
   goWith(v==='print'?'300':v,v==='print','')});
