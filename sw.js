@@ -1,5 +1,5 @@
 /* 离线缓存：第一次打开后，断网也能使用 */
-const V='book-typesetter-1.0.6.1';
+const V='book-typesetter-1.0.6.2';
 /* 从网上取到的字体、组件单独存一份，网站更新时不删，免得每次更新后又要联网 */
 const KEEP='book-typesetter-keep';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
