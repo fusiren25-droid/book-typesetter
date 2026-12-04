@@ -483,6 +483,28 @@ html{touch-action:manipulation}
 .fixall{width:100%;margin-top:8px;min-height:46px}
 .ckabout{margin:10px 0 0;font-size:12.5px}
 
+/* 预览顶栏：第一行 关闭 · 章节 · 尺寸；第二行三块一样宽的胶囊：字号、对开单页、单栏双栏 */
+.vbar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 12px}
+.vrow{display:flex;align-items:center;gap:8px;min-width:0}
+.vrow .t{flex:1;min-width:0}
+.vbar .vx{width:42px;min-width:42px;height:42px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}.vbar .vx svg{width:18px;height:18px;margin:0}
+.vbar .vrow select{flex:1;min-width:0;max-width:none;min-height:42px}
+.vbar .vsz{min-height:42px}
+@media(max-width:600px){.vrow .t{display:none}}
+@media(min-width:601px){.vbar .vrow select{flex:0 1 240px}}
+.vctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:720px){.vctl{grid-template-columns:repeat(3,176px)}}
+.vbar .vctl .seg.lg,.vbar .vctl .vstep{height:44px;box-sizing:border-box;padding:3px;margin:0;border-radius:999px;background:rgba(0,0,0,.26)!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.04)}
+.vbar .vctl .seg.lg button{min-height:36px!important;padding:0 2px!important;font-size:14.5px;letter-spacing:.02em;color:rgba(255,255,255,.55)}
+.vbar .vctl .seg.lg button.on{color:#fff}
+.vbar .vctl .vstep{display:flex;align-items:center;gap:0}
+.vbar .vctl .vstep .b{flex:none;width:36px;min-width:0;min-height:36px!important;height:36px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:999px!important;background:rgba(255,255,255,.12)!important;border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;font-size:14px;font-weight:600}
+.vbar .vctl .vstep .b:active{background:rgba(255,255,255,.22)!important}
+.vbar .vctl .vstep span{flex:1;min-width:0;font-size:13.5px;color:#fff;letter-spacing:.01em}
+.vhint{justify-content:center;padding:6px 12px;font-size:12px}.vhint>span{flex:none;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 30px)}
+.vhint .x{margin-left:4px}
+.vbar .vrow select{-webkit-appearance:none;appearance:none;padding-right:34px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffffb3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center/14px,linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05))!important}
+
 </style>
 </head>
 <body>
@@ -753,7 +775,7 @@ html{touch-action:manipulation}
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 1.0.5.5</p>
+    <p class="ver">版本 1.0.5.6</p>
   </div>
 </main>
 
@@ -841,16 +863,20 @@ html{touch-action:manipulation}
 
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="书页预览">
   <div class="vbar">
-    <button class="b" id="closev" aria-label="关闭预览"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>关闭</button>
-    <div class="t" id="vt">预览</div>
-    <select id="jump" aria-label="跳到章节"></select>
-    <button class="b vsz" id="vsize" aria-label="改变书的尺寸">148×210</button>
-    <div class="vstep" aria-label="正文字号"><button class="b" id="fsm" aria-label="字号减小">A−</button><span id="fsv">10.5 pt</span><button class="b" id="fsp" aria-label="字号增大">A+</button></div>
-    <div class="seg" id="mode"><button data-m="2" class="on">对开</button><button data-m="1">单页</button></div>
-    <div class="seg" id="vcol" aria-label="正文分栏"><button data-v="1">单栏</button><button data-v="2">双栏</button></div>
-    <input id="zoom" type="range" min="140" max="560" step="10" value="260" aria-label="缩放" class="hide-s">
+    <div class="vrow">
+      <button class="b vx" id="closev" aria-label="关闭预览"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="t" id="vt">预览</div>
+      <select id="jump" aria-label="跳到章节"></select>
+      <button class="b vsz" id="vsize" aria-label="改变书的尺寸">148×210</button>
+      <input id="zoom" type="range" min="140" max="560" step="10" value="260" aria-label="缩放" class="hide-s">
+    </div>
+    <div class="vctl">
+      <div class="vstep" aria-label="正文字号"><button class="b" id="fsm" aria-label="字号减小">A−</button><span id="fsv">10.5 pt</span><button class="b" id="fsp" aria-label="字号增大">A+</button></div>
+      <div class="seg" id="mode"><button data-m="2" class="on">对开</button><button data-m="1">单页</button></div>
+      <div class="seg" id="vcol" aria-label="正文分栏"><button data-v="1">单栏</button><button data-v="2">双栏</button></div>
+    </div>
   </div>
-  <div class="vhint" id="vhint"><span><b>点文字</b>改这段 · <b>点插图</b>改大小 · <b>长按</b>加图、分页、插空白页</span><button class="x" id="vhintx" aria-label="不再显示">×</button></div>
+  <div class="vhint" id="vhint"><span><b>点字</b>改这段 · <b>点图</b>改大小 · <b>长按</b>加图、分页</span><button class="x" id="vhintx" aria-label="不再显示">×</button></div>
   <div class="vscroll" id="vscroll"><div class="pages" id="desk"></div></div>
   <div class="vpos glass" id="vpos"><button class="b" id="vprev" aria-label="上一页">‹</button><span id="vposn">—</span><button class="b" id="vnext" aria-label="下一页">›</button></div>
 </div>
