@@ -505,6 +505,11 @@ html{touch-action:manipulation}
 .vhint .x{margin-left:4px}
 .vbar .vrow select{-webkit-appearance:none;appearance:none;padding-right:34px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffffb3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center/14px,linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05))!important}
 
+/* 同一行的两个按钮一样宽；标题行右边的小按钮 */
+.row.eq{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.row.eq>.b{width:100%;padding-left:6px;padding-right:6px}
+.hacts{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.cpgrid .w2{grid-column:1/-1}
+
 </style>
 </head>
 <body>
@@ -591,23 +596,22 @@ html{touch-action:manipulation}
       </div>
     </section>
     <section class="card">
-      <div class="hrow"><h3>版权页</h3><button class="linkb" id="cpgo" hidden>翻到版权页</button></div>
+      <div class="hrow"><h3>版权页</h3><span class="hacts"><button class="linkb" id="cpgo" hidden>翻到版权页</button><button class="clrb" id="cpauto" hidden>自动补全</button><button class="clrb" id="cpclr">清空</button></span></div>
       <p class="sub" id="cpwhere"></p>
       <div class="sw"><label>加版权页<input id="cp" type="checkbox" checked></label></div>
-      <div class="row"><button class="b" id="cpauto" hidden>自动补全</button><button class="b" id="cpclr">清空</button></div>
       <textarea id="copy" hidden aria-hidden="true"></textarea>
       <div class="cpgrid">
           <div><label class="f" for="cf-title">书名</label><input id="cf-title" type="text"></div>
           <div><label class="f" for="cf-author">作者</label><input id="cf-author" type="text"></div>
           <div><label class="f" for="cf-pub">出版发行</label><input id="cf-pub" type="text" placeholder="可不填"></div>
           <div><label class="f" for="cf-editor">责任编辑</label><input id="cf-editor" type="text" placeholder="可不填"></div>
-          <div><label class="f" for="cf-kb">开本</label><input id="cf-kb" type="text"></div>
+          <div class="w2"><label class="f" for="cf-kb">开本</label><input id="cf-kb" type="text"></div>
           <div><label class="f" for="cf-sheets">印张</label><input id="cf-sheets" type="text"></div>
           <div><label class="f" for="cf-words">字数</label><input id="cf-words" type="text"></div>
-          <div><label class="f" for="cf-ed">版次</label><input id="cf-ed" type="text" placeholder="例如 2026年12月第1版"></div>
-          <div><label class="f" for="cf-pr">印次</label><input id="cf-pr" type="text" placeholder="例如 2026年12月第1次印刷"></div>
           <div><label class="f" for="cf-isbn">书号</label><input id="cf-isbn" type="text" placeholder="ISBN 978-7-…"></div>
           <div><label class="f" for="cf-price">定价</label><input id="cf-price" type="text" placeholder="例如 58.00元"></div>
+          <div class="w2"><label class="f" for="cf-ed">版次</label><input id="cf-ed" type="text" placeholder="例如 2026年12月第1版"></div>
+          <div class="w2"><label class="f" for="cf-pr">印次</label><input id="cf-pr" type="text" placeholder="例如 2026年12月第1次印刷"></div>
       </div>
       <label class="f">其他内容（每行一条，例如在版编目数据、地址、版权声明）</label>
       <div class="cprows" id="cprows"></div>
@@ -615,8 +619,8 @@ html{touch-action:manipulation}
       <div class="acc-list" style="margin-top:8px">
       <details class="acc"><summary><b>位置和排法</b><span id="sum-cppos"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
       <div class="two">
-        <div><label class="f" for="cpp">放在哪里</label><select id="cpp"><option value="front">扉页背面（最常见）</option><option value="end">全书最后一页</option></select></div>
-        <div><label class="f" for="cpdir">竖排书的版权页</label><select id="cpdir"><option value="h">横排（数字好读）</option><option value="v">跟正文一样竖排</option></select></div>
+        <div><label class="f" for="cpp">放在哪里</label><select id="cpp"><option value="front">扉页背面</option><option value="end">全书最后一页</option></select></div>
+        <div><label class="f" for="cpdir">竖排书的版权页</label><select id="cpdir"><option value="h">横排</option><option value="v">竖排</option></select></div>
       </div>
       </div></details>
       </div>
@@ -658,17 +662,18 @@ html{touch-action:manipulation}
       <div class="acc-list">
       <details class="acc" id="acc-size" open><summary><b>开本</b><span id="sum-size"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <label class="f" for="size">常用开本</label><select id="size"></select>
-        <div class="seg" id="colseg" style="margin-top:12px"><button data-v="1">单栏</button><button data-v="2">双栏</button></div><select id="cols" hidden><option value="1">单栏</option><option value="2">双栏</option></select>
-        <p class="sub" id="colwarn" hidden style="margin:8px 0 0">这个开本比较窄，分成两栏后每行只有十来个字，读的时候要先读左栏再读右栏。一般的书用单栏；双栏多用在 A4 这类大开本、杂志和词典。</p>
         <div class="two">
           <div><label class="f" for="pw">宽（毫米）</label><input id="pw" type="number" inputmode="decimal" min="50" max="420" step="1"></div>
           <div><label class="f" for="ph">高（毫米）</label><input id="ph" type="number" inputmode="decimal" min="50" max="420" step="1"></div>
         </div>
       </div></details>
-      <details class="acc" id="acc-dir"><summary><b>排版方向</b><span id="sum-dir"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+      <details class="acc" id="acc-dir"><summary><b>方向与分栏</b><span id="sum-dir"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <div class="seg" id="dirseg"><button data-v="h">横排</button><button data-v="v">竖排</button></div>
         <select id="vert" hidden><option value="h">横排</option><option value="v">竖排</option></select>
         <p class="sub" style="margin-top:10px">竖排：文字从上往下、一列一列从右往左排，书从右往左翻，常用于台湾、香港的繁体书。扉页和目录也竖排；标点放在格子正中，括号、破折号和英文会转过来，目录页码用中文数字。版权页横排还是竖排，在“版权”里选。</p>
+        <label class="f" style="margin-top:14px">正文分栏（横排时）</label>
+        <div class="seg" id="colseg"><button data-v="1">单栏</button><button data-v="2">双栏</button></div><select id="cols" hidden><option value="1">单栏</option><option value="2">双栏</option></select>
+        <p class="sub" id="colwarn" hidden style="margin:8px 0 0">这个开本比较窄，分成两栏后每行只有十来个字，读的时候要先读左栏再读右栏。一般的书用单栏；双栏多用在 A4 这类大开本、杂志和词典。</p>
       </div></details>
       <details class="acc" id="acc-margin"><summary><b>页边距</b><span id="sum-margin"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <div class="mpv" id="mpv" aria-hidden="true"><div><i></i></div><div><i></i></div></div>
@@ -714,7 +719,7 @@ html{touch-action:manipulation}
         <div><label class="f" for="paper">内文纸张</label><select id="paper"><option value="0.085">70 克胶版纸</option><option value="0.1" selected>80 克胶版纸</option><option value="0.13">80 克轻型纸</option><option value="0.12">100 克胶版纸</option><option value="0.11">105 克铜版纸</option></select></div>
         <div><label class="f" for="cvcolor">书脊和底色</label><input id="cvcolor" type="color" value="#3b4a5c" class="clr"></div>
       </div>
-      <div class="sw"><label>封面图上加书名（可在预览里拖动位置）<input id="cvtitle" type="checkbox"></label><label>封底印条形码（按“版权”里的书号）<input id="cvbar" type="checkbox" checked></label></div>
+      <div class="sw"><label>封面图上加书名<input id="cvtitle" type="checkbox"></label><label>封底印条形码（按“版权”里的书号）<input id="cvbar" type="checkbox" checked></label></div>
       <div class="two">
         <div><label class="f" for="cvts">封面书名大小</label><input id="cvts" type="range" min="1.6" max="5" step=".1" value="3"></div>
         <div><label class="f" for="cvtc">书名颜色</label><input id="cvtc" type="color" value="#ffffff" class="clr"></div>
@@ -766,16 +771,16 @@ html{touch-action:manipulation}
       <div class="acc-list">
       <details class="acc"><summary><b>电子书、Word</b><span>EPUB · Word</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <p class="sub">电子书（EPUB）可以放进 Apple 图书、Kindle 等阅读器，竖排的书导出后也是竖排。Word 版带章节标题、插图和脚注，方便交给编辑改。</p>
-      <div class="row"><button class="b pri" id="exepub">电子书（.epub）</button><button class="b" id="exdocx">Word（.docx）</button></div>
+      <div class="row eq"><button class="b pri" id="exepub">电子书（.epub）</button><button class="b" id="exdocx">Word（.docx）</button></div>
       <div class="msg" id="msg3" role="status"></div>
       </div></details>
   <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
-  <details class="acc"><summary><b>导出文字稿</b><span>Markdown · TXT，给别人改稿用</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
-    <div class="row" style="margin-top:0"><button class="b" id="exmd">Markdown（.md）</button><button class="b" id="extxt">纯文本（.txt）</button></div><div class="msg" id="msg6" role="status"></div>
+  <details class="acc"><summary><b>导出文字稿</b><span>Markdown · TXT</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+    <div class="row eq" style="margin-top:0"><button class="b" id="exmd">Markdown（.md）</button><button class="b" id="extxt">纯文本（.txt）</button></div><div class="msg" id="msg6" role="status"></div>
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 1.0.5.6</p>
+    <p class="ver">版本 1.0.5.7</p>
   </div>
 </main>
 
@@ -2270,7 +2275,7 @@ for(const id of ['colseg','vcol'])$(id).addEventListener('click',e=>{const b=e.t
 $('themeseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('theme').value===b.dataset.v)return;$('theme').value=b.dataset.v;$('theme').dispatchEvent(new Event('change'))});
 $('dirseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('vert').value===b.dataset.v)return;$('vert').value=b.dataset.v;$('vert').dispatchEvent(new Event('change'))});
 function sums(){const g=id=>$(id).value,on=id=>$(id).checked;
-  const sn=g('size').split('（')[0];$('sum-size').textContent=(sn==='自定义'?'':sn+' · ')+`${g('pw')}×${g('ph')} 毫米`+(g('cols')==='2'?' · 双栏':'');
+  const sn=g('size').split('（')[0];$('sum-size').textContent=(sn==='自定义'?'':sn+' · ')+`${g('pw')}×${g('ph')} 毫米`
   $('sum-margin').textContent=`上${g('mt')} 下${g('mb')} 内${g('mi')} 外${g('mo')}`;
   $('sum-head').textContent=[g('h1a')==='c'?'居中':'靠左',`${g('h1s')} 倍`,on('odd')?'右页起':''].filter(Boolean).join(' · ');
   $('sum-parts').textContent=[['cover','封面'],['tp','扉页'],['toc','目录']].filter(([k])=>on(k)).map(x=>x[1]).join(' · ')||'只有正文';
@@ -2280,7 +2285,7 @@ function sums(){const g=id=>$(id).value,on=id=>$(id).checked;
   for(const id of ['colseg','vcol'])for(const b of $(id).children)if(b.dataset.v)b.classList.toggle('on',b.dataset.v===g('cols'));
   $('colwarn').hidden=!(g('cols')==='2'&&g('vert')!=='v'&&+g('pw')<170);
   for(const b of $('themeseg').children)b.classList.toggle('on',b.dataset.v===g('theme'));$('themehint').textContent=THH[g('theme')]||'';
-  $('sum-dir').textContent=g('vert')==='v'?'竖排 · 从右往左翻':'横排';for(const b of $('dirseg').children)b.classList.toggle('on',b.dataset.v===g('vert'));
+  $('sum-dir').textContent=g('vert')==='v'?'竖排 · 从右往左翻':'横排'+(g('cols')==='2'?' · 双栏':'');for(const b of $('dirseg').children)b.classList.toggle('on',b.dataset.v===g('vert'));
   $('sum-cppos').textContent=($('cpp').value==='end'?'全书最后一页':'扉页背面')+(g('vert')==='v'?' · '+($('cpdir').value==='v'?'竖排':'横排'):'');
   $('sum-hdr').textContent=[on('hdr')?'页眉':'无页眉',on('pno')?{c:'页码居中',o:'页码外侧',t:'页码在上'}[g('pnp')]:'无页码'].join(' · ');
   /* 页边距小示意：一个对开，中间是订口 */
