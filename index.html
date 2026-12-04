@@ -760,21 +760,13 @@ html{touch-action:manipulation}
 
   <div id="p-out" hidden>
     <section class="card" id="fmtcard">
-      <h3>导出格式</h3><p class="sub">选一种，右上角的按钮就变成“生成”这种格式。</p>
-      <div class="fmtg">
-        <button class="fmt wide" id="expdf" data-f="pdf"><i class="fx fx-p">PDF</i><b>PDF</b><small>印刷、打印、手机看都用它；设置在下面</small></button>
-        <button class="fmt" id="exepub" data-f="epub"><i class="fx fx-e">EPUB</i><b>电子书</b><small>Apple 图书、Kindle 等阅读器；竖排也保留</small></button>
-        <button class="fmt" id="exdocx" data-f="docx"><i class="fx fx-w">DOCX</i><b>Word</b><small>带标题、插图、脚注，交给编辑改</small></button>
-        <button class="fmt" id="extxt" data-f="txt"><i class="fx fx-t">TXT</i><b>纯文本</b><small>只留文字，发给别人、存档</small></button>
-        <button class="fmt" id="exmd" data-f="md"><i class="fx fx-m">MD</i><b>Markdown</b><small>保留标题标记，给其他软件用</small></button>
-      </div>
+      <h3>导出格式</h3>
+      <div class="seg" id="fmtseg" aria-label="导出格式"><button data-f="pdf" class="on">PDF</button><button data-f="epub">EPUB</button><button data-f="docx">Word</button><button data-f="txt">TXT</button><button data-f="md">MD</button></div>
+      <p class="sub" id="fmtdesc" style="margin:10px 0 0"></p>
       <div class="msg" id="msg3" role="status"></div>
-      <div class="acc-list" style="margin-top:8px">
-      <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
-      </div>
     </section>
     <section class="card" id="pdfcard">
-      <h3>PDF 设置</h3><p class="sub">右上角的“生成 PDF”按这里的设置生成；在它弹出的用途里点一下，这里也会跟着换。</p>
+      <h3>PDF 设置</h3>
       <p class="pfok" id="pfok" hidden>✓ 印前检查没有发现问题</p>
       <label class="f">清晰度（dpi）</label>
       <div class="seg" id="dpiseg" aria-label="清晰度"><button data-v="phone">125</button><button data-v="150">150</button><button data-v="220">220</button><button data-v="300">300</button></div>
@@ -799,7 +791,12 @@ html{touch-action:manipulation}
   <details class="acc" open><summary><b>印前检查</b><span>送印刷前看一眼</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div class="row" style="margin-top:0"><button class="b pri" id="pfgo">重新检查</button></div><ul class="pfl" id="pflist"></ul></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.0.6.4</p>
+    <section class="card" id="chcard">
+      <div class="acc-list">
+      <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
+      </div>
+    </section>
+    <p class="ver">版本 1.0.6.5</p>
   </div>
 </main>
 
@@ -1965,9 +1962,10 @@ async function makePdf(){if(!book){msg('msg2','还没有书稿：先在“文件
 /* 导出格式：选哪种，右上角就生成哪种 */
 const FMTN={pdf:'PDF',epub:'EPUB',docx:'Word',txt:'TXT',md:'MD'};var FMT='pdf';try{FMT=localStorage.getItem('bt-fmt')||'pdf';if(!FMTN[FMT])FMT='pdf'}catch(e){}
 function goLbl(){$('go').textContent=FMT==='pdf'?(pdf&&!$('save').hidden?'下载 PDF':'生成 PDF'):'生成 '+FMTN[FMT]}
-function setFmt(f){FMT=f;try{localStorage.setItem('bt-fmt',f)}catch(e){}for(const b of $('fmtcard').querySelectorAll('.fmt'))b.classList.toggle('on',b.dataset.f===f);
+const FMTD={pdf:'印刷、打印、手机看都用它。',epub:'电子书：放进 Apple 图书、Kindle 等阅读器，竖排也保留。',docx:'Word：带章节标题、插图和脚注，交给编辑改。',txt:'纯文本：只留文字，发给别人或存档。',md:'Markdown：保留标题标记，给其他写作软件用。'};
+function setFmt(f){FMT=f;try{localStorage.setItem('bt-fmt',f)}catch(e){}for(const b of $('fmtseg').children)b.classList.toggle('on',b.dataset.f===f);$('fmtdesc').textContent=FMTD[f];
   $('pdfcard').hidden=f!=='pdf';if(f!=='pdf')$('pfcard').hidden=true;else try{badges()}catch(e){}goLbl()}
-$('fmtcard').querySelector('.fmtg').addEventListener('click',e=>{const b=e.target.closest('.fmt');if(!b)return;setFmt(b.dataset.f);if(b.dataset.f!=='pdf')toast(`点右上角“生成 ${FMTN[b.dataset.f]}”就导出`)});
+$('fmtseg').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b||b.dataset.f===FMT)return;setFmt(b.dataset.f);if(b.dataset.f!=='pdf')toast(`点右上角“生成 ${FMTN[b.dataset.f]}”就导出`)});
 const FMTRUN={epub:()=>makeEpub(),docx:()=>makeDocx(),md:()=>saveFile((S.title||'书稿')+'.md',$('txt').value,'msg3','text/markdown;charset=utf-8'),
   txt:()=>saveFile((S.title||'书稿')+'.txt',$('txt').value.split('\n').map(l=>l.replace(/^#{1,6}\s*|^>\s*/,'')).join('\n'),'msg3')};
 $('go').addEventListener('click',()=>{if(FMT!=='pdf'){if(!book){showTab('file');msg('msg','还没有书稿：先在这里导入。');return}showTab('out');requestAnimationFrame(()=>$('fmtcard').scrollIntoView({block:'start',behavior:'smooth'}));FMTRUN[FMT]();return}
