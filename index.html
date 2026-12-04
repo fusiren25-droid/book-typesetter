@@ -467,6 +467,9 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
 /* 老浏览器不认 light-dark()：按深浅色分别给出主要颜色 */
 @supports not (color:light-dark(#000,#fff)){:root{--bg:#eeedea;--card:#fff;--ink:#191817;--mut:#6d6962;--line:#e6e3dd;--field:#f7f6f3;--redink:#b02a19;--soft:#fbefec;--gl:rgba(255,255,255,.52);--gl2:rgba(255,255,255,.22);--glb:rgba(255,255,255,.75);--glsh:0 1px 1px rgba(0,0,0,.04),0 10px 30px rgba(60,40,30,.14),0 2px 6px rgba(0,0,0,.06)}:root[data-theme=dark]{--bg:#141312;--card:#1f1e1c;--ink:#edece8;--mut:#a39f98;--line:#302e2a;--field:#191816;--redink:#ff8f7a;--soft:#2b1d1a;--gl:rgba(36,35,33,.5);--gl2:rgba(255,255,255,.04);--glb:rgba(255,255,255,.14);--glsh:0 1px 1px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.06)}}
 html{touch-action:manipulation}
+.ckfix{margin:10px 0 4px;padding:12px;border-radius:14px;background:light-dark(rgba(200,50,31,.05),rgba(255,143,122,.06));border:1px solid light-dark(rgba(200,50,31,.15),rgba(255,143,122,.15))}
+.ckfix .row{flex-wrap:wrap;gap:8px}
+
 </style>
 </head>
 <body>
@@ -520,6 +523,7 @@ html{touch-action:manipulation}
         <p class="sub" style="margin-top:10px">导入和修改后会自动检查，问题数会显示在底栏“文件”上。检查常见问题：中文里用了英文标点、引号括号不成对、多余空格、标点重复、简繁混用；还会提醒“据报道”“综上所述”“思考题”“谢谢读到这里”这类写法。按页码列出来，点一条就跳到那一页去改。</p>
         <div class="row"><button class="b pri" id="ckgo">重新检查</button></div>
         <p class="sub" id="cksum" style="margin-top:10px"></p>
+        <div class="ckfix" id="ckfix" hidden></div>
         <ul class="hits" id="ckhits"></ul>
       </div>
       <div class="tools4"><button class="b" id="zhtog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span id="zhlbl">转繁体</span></button><button class="b" id="vtog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><path d="M8 4v14l-3.5-3.5M16 20V6l3.5 3.5"/></svg><span id="vlbl">竖排</span></button><button class="b" id="insimg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m20.5 16-4.5-4.5L7 19"/></svg><span>插图</span></button><button class="b" id="tidy" title="从 Word 复制粘贴进来的稿子，把开头的书名、作者和原有目录移走"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m15 17 2 2 4-4"/></svg><span>整理</span></button></div>
@@ -735,7 +739,7 @@ html{touch-action:manipulation}
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 1.0.5.2</p>
+    <p class="ver">版本 1.0.5.3</p>
   </div>
 </main>
 
@@ -2352,8 +2356,8 @@ const SSET=new Set(),TSET=new Set();for(let i=0;i<SP.length;i+=2){SSET.add(SP[i]
 /* 写法提醒：不想在书里出现的说法（可以按需要增减） */
 const STYLE_RE=/据报道|據報道|据悉|據悉|据了解|據了解|谢谢你?读到这里|謝謝你?讀到這裡|感谢阅读|感謝閱讀|本章小结|本章小結|思考题|思考題|复习题|複習題|练习题|練習題|讨论题|討論題|资料来源[:：]|資料來源[:：]|数据截止|數據截止|截至\s*\d{4}\s*年\s*\d{1,2}\s*月|写作说明|寫作說明|译名说明|譯名說明|术语说明|術語說明|值得注意的是|值得一提的是|综上所述|綜上所述|总而言之|總而言之|不难看出|不難看出|在当今社会|在當今社會|让我们一起|讓我們一起/g;
 const PAIRS=[['“','”'],['「','」'],['『','』'],['《','》'],['（','）'],['(',')'],['【','】']];
-let CKN=0;
-function checkRun(){if(!book){$('cksum').textContent='先导入一本书稿。';CKN=0;return 0}
+let CKN=0,CKCNT={},CKMINOR='s';
+function checkRun(){if(!book){$('cksum').textContent='先导入一本书稿。';CKN=0;CKCNT={};ckFixUI();return 0}
   const L=$('txt').value.replace(/\r/g,'').split('\n'),hits=[],cnt={};let ns=0,nt=0;
   for(const ch of $('txt').value){if(SSET.has(ch))ns++;else if(TSET.has(ch))nt++}
   const minor=ns>=nt?TSET:SSET,minorName=ns>=nt?'混进了繁体字':'混进了简体字';
@@ -2370,8 +2374,38 @@ function checkRun(){if(!book){$('cksum').textContent='先导入一本书稿。';
     if(!inRef){re=STYLE_RE;re.lastIndex=0;while(m=re.exec(line))add(ln,'写法提醒',line,m.index,m[0].length)}});
   hits.sort((x,y)=>x[0]-y[0]);
   const types=Object.entries(cnt).map(([k,v])=>`${k} ${v}`).join('，'),total=Object.values(cnt).reduce((a,b)=>a+b,0);
-  CKN=total;$('cksum').textContent=total?`发现 ${total} 处可能的问题：${types}。${total>400?'先列出前 400 处。':''}有些可能是故意这样写的，看一下再决定改不改。`:'没有发现常见问题。';
+  CKCNT=cnt;CKMINOR=ns>=nt?'s':'t';ckFixUI();CKN=total;$('cksum').textContent=total?`发现 ${total} 处可能的问题：${types}。${total>400?'先列出前 400 处。':''}有些可能是故意这样写的，看一下再决定改不改。`:'没有发现常见问题。';
   $('ckhits').innerHTML=hits.map(([ln,ty,line,pos,len])=>hitHTML(pageOfLine(ln,line.slice(pos,pos+Math.max(len,6))),ty,line,pos,len)).join('')}
+
+/* ---------- 检查出来的问题一键修正 ----------
+   能放心自动改的：英文标点、英文引号、重复标点、多余空格、混进的简体或繁体字。
+   引号括号不成对、写法提醒要看上下文，留给你自己改。 */
+const FIXK={punct:['英文标点','英文引号','标点重复'],space:['多余空格'],zh:['混进了繁体字','混进了简体字']};
+function ckFixUI(){const c=CKCNT||{},n=k=>FIXK[k].reduce((a,t)=>a+(c[t]||0),0),np=n('punct'),ns=n('space'),nz=n('zh'),all=np+ns+nz,box=$('ckfix');
+  box.hidden=!all;if(!all){box.innerHTML='';return}const zhName=CKMINOR==='s'?'统一成简体':'统一成繁体';
+  box.innerHTML=`<div class="row" style="margin-top:0">${np?`<button class="b" data-k="punct">修正标点（${np}）</button>`:''}${ns?`<button class="b" data-k="space">去掉多余空格（${ns}）</button>`:''}${nz?`<button class="b" data-k="zh">${zhName}（${nz}）</button>`:''}<button class="b pri" data-k="all">全部一键修正（${all}）</button></div>
+  <p class="sub" style="margin:8px 0 0">引号括号不成对、写法提醒要看上下文，不会自动改。改错了点“撤销”。</p>`}
+const CJ='[㐀-鿿]';
+function fixPunct(line){const zh=new RegExp(CJ).test(line);if(!zh)return line;const W={',':'，',';':'；',':':'：','!':'！','?':'？'};
+  line=line.replace(new RegExp('('+CJ+')([,;:!?])(?!\\d)','g'),(m,a,p)=>a+W[p]).replace(new RegExp('([,;:!?])(?='+CJ+')','g'),(m,p)=>W[p]);
+  line=line.replace(/\(([^()\n]{0,80})\)/g,(m,x,o,str)=>new RegExp(CJ).test(x+(str[o-1]||'')+(str[o+m.length]||''))?'（'+x+'）':m);
+  if((line.split('"').length-1)%2===0&&line.includes('"')){let k=0;line=line.replace(/"/g,()=>k++%2?'”':'“')}
+  return line.replace(/([，。、；：！？])\1+/g,'$1').replace(/[，、；：]([。，、；])/g,'$1')}
+function fixSpace(line){const t=line.trim();if(!t||/^#/.test(t)||/^\|/.test(t)||/^!\[/.test(t)||(t.length<=40&&CH.test(plain(t))))return line;
+  const lead=line.match(/^[ 　]*/)[0];let b=line.slice(lead.length);
+  b=b.replace(new RegExp('([㐀-鿿，。、；：！？”」）]) +(?=[㐀-鿿“「（])','g'),'$1').replace(/(\S) {2,}(?=\S)/g,'$1 ');return lead+b}
+async function ckFix(k){const ks=k==='all'?['punct','space','zh']:[k],t=$('txt'),L=t.value.replace(/\r/g,'').split('\n');let fn=null;
+  if(ks.includes('zh')){try{await load(LIB.occ);fn=window.OpenCC.Converter(CKMINOR==='s'?{from:'tw',to:'cn'}:{from:'cn',to:'tw'})}catch(e){toast('简繁词库没加载成功，先修正其他的');}}
+  const minor=CKMINOR==='s'?TSET:SSET;let changed=0;
+  for(let i=0;i<L.length;i++){let x=L[i];if(!x)continue;const o=x;
+    if(ks.includes('punct'))x=fixPunct(x);
+    if(ks.includes('space'))x=fixSpace(x);
+    if(fn&&[...x].some(c=>minor.has(c)))x=fn(x);
+    if(x!==o){L[i]=x;changed++}}
+  if(!changed){toast('没有需要自动修正的地方');return}
+  t.value=L.join('\n');t.dispatchEvent(new Event('input'));toast(`已修正 ${changed} 段，点“撤销”可以找回`);$('cksum').textContent='已修正，正在重新检查…';$('ckfix').hidden=true;
+  setTimeout(()=>{checkRun();badges()},1600)}
+$('ckfix').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)ckFix(b.dataset.k)});
 $('ckgo').addEventListener('click',()=>{$('cksum').textContent='正在检查…';setTimeout(()=>{checkRun();badges()},30)});
 
 /* ---------- 撤销：书稿、书名、版权页、版式的改动都能退回一步 ---------- */
