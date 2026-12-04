@@ -1,9 +1,9 @@
 /* 离线缓存：第一次打开后，断网也能使用 */
-const V='book-typesetter-1.0.5.7';
+const V='book-typesetter-1.0.5.8';
 /* 从网上取到的字体、组件单独存一份，网站更新时不删，免得每次更新后又要联网 */
 const KEEP='book-typesetter-keep';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
-  './vendor/jszip.min.js','./vendor/opencc.js','./vendor/i18n-en.js','./vendor/pdf.js','./vendor/pdf.worker.js',
+  './vec.js','./vendor/jszip.min.js','./vendor/opencc.js','./vendor/i18n-en.js','./vendor/pdf.js','./vendor/pdf.worker.js',
   './fonts/noto-serif-sc-400.js','./fonts/noto-serif-sc-700.js','./fonts/noto-sans-sc-400.js','./fonts/noto-sans-sc-700.js'];
 /* 比较大、不是马上要用的：网站装好后在后台慢慢存 */
 const LATER=['./fonts/lxgw-wenkai-tc-400.woff','./fonts/lxgw-wenkai-tc-700.woff'];
