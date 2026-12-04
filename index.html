@@ -637,6 +637,7 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-size" open><summary><b>开本</b><span id="sum-size"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <label class="f" for="size">常用开本</label><select id="size"></select>
         <div class="seg" id="colseg" style="margin-top:12px"><button data-v="1">单栏</button><button data-v="2">双栏</button></div><select id="cols" hidden><option value="1">单栏</option><option value="2">双栏</option></select>
+        <p class="sub" id="colwarn" hidden style="margin:8px 0 0">这个开本比较窄，分成两栏后每行只有十来个字，读的时候要先读左栏再读右栏。一般的书用单栏；双栏多用在 A4 这类大开本、杂志和词典。</p>
         <div class="two">
           <div><label class="f" for="pw">宽（毫米）</label><input id="pw" type="number" inputmode="decimal" min="50" max="420" step="1"></div>
           <div><label class="f" for="ph">高（毫米）</label><input id="ph" type="number" inputmode="decimal" min="50" max="420" step="1"></div>
@@ -752,7 +753,7 @@ html{touch-action:manipulation}
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 1.0.5.4</p>
+    <p class="ver">版本 1.0.5.5</p>
   </div>
 </main>
 
@@ -846,6 +847,7 @@ html{touch-action:manipulation}
     <button class="b vsz" id="vsize" aria-label="改变书的尺寸">148×210</button>
     <div class="vstep" aria-label="正文字号"><button class="b" id="fsm" aria-label="字号减小">A−</button><span id="fsv">10.5 pt</span><button class="b" id="fsp" aria-label="字号增大">A+</button></div>
     <div class="seg" id="mode"><button data-m="2" class="on">对开</button><button data-m="1">单页</button></div>
+    <div class="seg" id="vcol" aria-label="正文分栏"><button data-v="1">单栏</button><button data-v="2">双栏</button></div>
     <input id="zoom" type="range" min="140" max="560" step="10" value="260" aria-label="缩放" class="hide-s">
   </div>
   <div class="vhint" id="vhint"><span><b>点文字</b>改这段 · <b>点插图</b>改大小 · <b>长按</b>加图、分页、插空白页</span><button class="x" id="vhintx" aria-label="不再显示">×</button></div>
@@ -2220,7 +2222,7 @@ function segLens(seg){if(seg._lens||!seg.querySelector('button'))return;const L=
   const end=e=>{if(!st||e.pointerId!==st.id)return;const moved=st.moved;st=null;SP.drop();for(const b of btns())b.classList.remove('hov');
     if(moved){const n=near(),on=seg.querySelector('button.on');if(n&&n!==on)pick(n);else place();just=true;setTimeout(()=>just=false,0)}else place()};
   seg.addEventListener('pointerup',end);seg.addEventListener('pointercancel',end);
-  const HEAVY=/^(themeseg|colseg|dirseg|mode|presets)$/.test(seg.id);
+  const HEAVY=/^(themeseg|colseg|vcol|dirseg|mode|presets)$/.test(seg.id);
   pick=n=>{for(const b of btns())b.classList.toggle('on',b===n);place();const fire=()=>{seg._pass=true;try{n.click()}finally{seg._pass=false}};
     if(!HEAVY){fire();return}const t0=performance.now(),wait=()=>{if((SP.pop<.02&&Math.abs(SP.x-SP.tx)<.5)||performance.now()-t0>900)setTimeout(fire,30);else requestAnimationFrame(wait)};requestAnimationFrame(wait)};
   seg.addEventListener('click',e=>{if(seg._pass)return;if(just){e.stopImmediatePropagation();e.preventDefault();return}
@@ -2238,7 +2240,7 @@ for(const P of document.querySelectorAll('.tpill')){const L=P.classList.contains
 
 /* ---------- 版面：上下展开，标题行上显示现在的设置 ---------- */
 const THH={plain:'简约：章标题居中，下面一条短线。',lit:'文学：章号小字在上，标题居中，留白多，页眉不加线，适合小说、散文。',biz:'商业：大号数字章号，标题靠左，整条粗线，节标题前有竖条，适合商业、管理类。',classic:'古典：章号两边各一条线，标题下一个小菱形，页眉双线，适合历史、文化类。'};
-$('colseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('cols').value===b.dataset.v)return;$('cols').value=b.dataset.v;$('cols').dispatchEvent(new Event('change'))});
+for(const id of ['colseg','vcol'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('cols').value===b.dataset.v)return;$('cols').value=b.dataset.v;$('cols').dispatchEvent(new Event('change'))});
 $('themeseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('theme').value===b.dataset.v)return;$('theme').value=b.dataset.v;$('theme').dispatchEvent(new Event('change'))});
 $('dirseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||$('vert').value===b.dataset.v)return;$('vert').value=b.dataset.v;$('vert').dispatchEvent(new Event('change'))});
 function sums(){const g=id=>$(id).value,on=id=>$(id).checked;
@@ -2249,7 +2251,8 @@ function sums(){const g=id=>$(id).value,on=id=>$(id).checked;
   $('sum-text').textContent=`${g('fs')} pt · 行距 ${g('lh')} · 字距 ${g('ls')}%`+(+g('ps')?` · 段距 ${g('ps')}`:'');
   $('sum-para').textContent=[{2:'缩进 2 字',1:'缩进 1 字',0:'不缩进'}[g('ind')],on('just')?'两端对齐':'左对齐'].join(' · ');
   $('sum-font').textContent=g('font');
-  for(const b of $('colseg').children)b.classList.toggle('on',b.dataset.v===g('cols'));
+  for(const id of ['colseg','vcol'])for(const b of $(id).children)if(b.dataset.v)b.classList.toggle('on',b.dataset.v===g('cols'));
+  $('colwarn').hidden=!(g('cols')==='2'&&g('vert')!=='v'&&+g('pw')<170);
   for(const b of $('themeseg').children)b.classList.toggle('on',b.dataset.v===g('theme'));$('themehint').textContent=THH[g('theme')]||'';
   $('sum-dir').textContent=g('vert')==='v'?'竖排 · 从右往左翻':'横排';for(const b of $('dirseg').children)b.classList.toggle('on',b.dataset.v===g('vert'));
   $('sum-cppos').textContent=($('cpp').value==='end'?'全书最后一页':'扉页背面')+(g('vert')==='v'?' · '+($('cpdir').value==='v'?'竖排':'横排'):'');
