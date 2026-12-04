@@ -528,6 +528,7 @@ html{touch-action:manipulation}
 .fmt{position:relative}.fmt.on::after{content:'✓';position:absolute;top:12px;right:13px;width:20px;height:20px;border-radius:50%;background:var(--acc,#d4724f);color:#fff;font:700 12px/20px system-ui;text-align:center}
 .fx-p{background:#b44a3c}
 
+#go{justify-content:center;text-align:center}
 </style>
 </head>
 <body>
@@ -798,7 +799,7 @@ html{touch-action:manipulation}
   <details class="acc" open><summary><b>印前检查</b><span>送印刷前看一眼</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div class="row" style="margin-top:0"><button class="b pri" id="pfgo">重新检查</button></div><ul class="pfl" id="pflist"></ul></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.0.6.3</p>
+    <p class="ver">版本 1.0.6.4</p>
   </div>
 </main>
 
@@ -1972,6 +1973,10 @@ const FMTRUN={epub:()=>makeEpub(),docx:()=>makeDocx(),md:()=>saveFile((S.title||
 $('go').addEventListener('click',()=>{if(FMT!=='pdf'){if(!book){showTab('file');msg('msg','还没有书稿：先在这里导入。');return}showTab('out');requestAnimationFrame(()=>$('fmtcard').scrollIntoView({block:'start',behavior:'smooth'}));FMTRUN[FMT]();return}
   if(pdf&&!$('save').hidden){$('save').click();return}openGo()});
 new MutationObserver(goLbl).observe($('save'),{attributes:true,attributeFilter:['hidden']});
+/* 右上角按钮宽度固定成最长那个字样的宽度，换格式时不跟着变长变短 */
+function goFix(){const g=$('go'),c=g.cloneNode(false);c.removeAttribute('id');c.style.cssText='position:absolute;visibility:hidden;min-width:0;width:auto;left:-999px;top:0';g.parentNode.appendChild(c);
+  let w=0;for(const l of ['生成 PDF','下载 PDF',...Object.values(FMTN).map(n=>'生成 '+n)]){c.textContent=(()=>{try{return trText(l)}catch(e){return l}})();w=Math.max(w,c.getBoundingClientRect().width)}c.remove();if(w)g.style.minWidth=Math.ceil(w)+'px'}
+try{goFix()}catch(e){}setTimeout(()=>{try{goFix()}catch(e){}},0);try{document.fonts.ready.then(()=>{try{goFix()}catch(e){}})}catch(e){}
 $('go2').addEventListener('click',()=>genPdf());
 const DPIH={phone:'125 dpi：文件最小，适合手机、平板看，发微信方便。','150':'150 dpi：电脑屏幕上看，文件小。','220':'220 dpi：通用，屏幕看和普通打印都清楚。','300':'300 dpi：送印刷厂用。记得打开下面的“印刷用”。'};
 function sumPdf(){const v=$('dpi').value,vec=$('pdfvec').checked;for(const b of [...$('dpiseg').children].filter(x=>x.tagName==='BUTTON'))b.classList.toggle('on',b.dataset.v===v);$('pdftxt').disabled=vec;$('pdftxtrow').classList.toggle('dis',vec);$('txtnote').hidden=!vec;exSync();
@@ -2732,7 +2737,7 @@ async function setLang(l,quiet){if(l==='zh-Hant'&&!UIL.cc){try{await load(LIB.oc
     const E=window.I18N_EN;UIL.en={d:E.d,s:E.s,rx:E.r.map(([a,b])=>[new RegExp(a),b])}}catch(e){if(!quiet)toast('English 词表没加载成功，请稍后再试');l='zh-Hans'}}
   UIL.cur=l;UIL.cache.clear();try{localStorage.setItem('bt-lang',l)}catch(e){}
   document.documentElement.lang=l==='en'?'en':l==='zh-Hant'?'zh-TW':'zh-CN';i18nTree(document.body);document.title=trText(DOCT);
-  for(const b of [...$('lang').children].filter(x=>x.tagName==='BUTTON'))b.classList.toggle('on',b.dataset.v===l);try{lens()}catch(e){}}
+  for(const b of [...$('lang').children].filter(x=>x.tagName==='BUTTON'))b.classList.toggle('on',b.dataset.v===l);try{lens()}catch(e){}try{goFix()}catch(e){}}
 $('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.v!==UIL.cur)setLang(b.dataset.v)});
 {let l='zh-Hans';try{l=localStorage.getItem('bt-lang')||'zh-Hans'}catch(e){}
   for(const b of [...$('lang').children].filter(x=>x.tagName==='BUTTON'))b.classList.toggle('on',b.dataset.v===l);if(l!=='zh-Hans')setLang(l,true)}
