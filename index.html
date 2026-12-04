@@ -453,11 +453,6 @@ main.wrap>[id^="p-"][hidden]{display:block!important;position:absolute;top:0;lef
 .pfok{margin:6px 0 2px;color:#2f8a4e;font-size:13.5px}
 
 /* 版式里的预览细条：滚动时一直停在顶栏下面，改字号、行距、缩进、页边距马上看到 */
-.lvstrip{position:sticky;top:calc(env(safe-area-inset-top) + 70px);z-index:5;margin:0 0 12px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 6px 20px light-dark(rgba(90,50,30,.16),rgba(0,0,0,.45)),0 0 0 1px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));transition:height .3s cubic-bezier(.22,1,.36,1)}
-.lvbox{display:block;width:100%;padding:0;border:0;background:#fff;cursor:zoom-in}
-.lvbox canvas{display:block;width:100%;height:auto}
-.lvx{position:absolute;right:8px;top:8px;border:0;border-radius:999px;padding:4px 11px;font:12.5px/1.4 inherit;font-family:inherit;color:#5b524b;background:rgba(255,255,255,.82);box-shadow:0 1px 4px rgba(0,0,0,.15);cursor:pointer}
-.lvstrip.mini .lvbox{max-height:44px;overflow:hidden}
 
 /* 很长的书稿：全文框收起来，不让浏览器去排几百万字 */
 #txt.big{display:none}
@@ -510,6 +505,7 @@ html{touch-action:manipulation}
 .hacts{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
 .cpgrid .w2{grid-column:1/-1}
 
+.mini-opt{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--mut);cursor:pointer}.mini-opt input{width:16px;height:16px;margin:0;accent-color:var(--acc,#d4724f)}
 </style>
 </head>
 <body>
@@ -628,7 +624,6 @@ html{touch-action:manipulation}
   </div>
 
   <div id="p-text" hidden>
-    <div class="lvstrip" id="lvstrip" hidden><button class="lvbox" id="lvbox" aria-label="边调边看：点一下翻到这一页"><canvas id="lvcv"></canvas></button><button class="lvx" id="lvtog" aria-label="收起或展开预览条">收起</button></div>
     <section class="card">
       <h3>一键套用</h3>
       <div class="seg" id="themeseg" aria-label="整体风格"><button data-v="plain">简约</button><button data-v="lit">文学</button><button data-v="biz">商业</button><button data-v="classic">古典</button></div>
@@ -748,13 +743,14 @@ html{touch-action:manipulation}
       <div class="seg" id="dpiseg" aria-label="清晰度"><button data-v="phone">125</button><button data-v="150">150</button><button data-v="220">220</button><button data-v="300">300</button></div>
       <p class="sub" id="dpihint" style="margin:8px 0 0"></p>
       <select id="dpi" hidden><option value="phone">手机阅读版 · 文件最小</option><option value="150">150 dpi · 电脑阅读</option><option value="220" selected>220 dpi · 通用</option><option value="300">300 dpi · 送印刷</option></select>
-      <div class="sw"><label>矢量字：放大不发虚，印刷厂要的格式<input id="pdfvec" type="checkbox" checked></label><label id="pdftxtrow">文字可以选中、搜索<input id="pdftxt" type="checkbox" checked></label><label>印刷用：3 毫米出血和裁切线<input id="pdfprint" type="checkbox"></label></div>
+      <div class="sw"><label>矢量字：放大不发虚，印刷厂要的格式<input id="pdfvec" type="checkbox" checked></label><label>印刷用：3 毫米出血和裁切线<input id="pdfprint" type="checkbox"></label></div>
       <div class="row"><button class="b pri" id="save" hidden>下载 PDF</button><button class="b" id="share" hidden>分享</button><button id="go2" hidden></button></div>
       <div class="acc-list" style="margin-top:6px">
       <details class="acc"><summary><b>样章、简繁两版</b><span>只导出部分页 · 一次两版</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
         <label class="f" for="prange">只导出这些正文页（样章用，不填就是整本）</label><input id="prange" type="text" inputmode="numeric" placeholder="例如 1-30 或 1-12,40-48" autocomplete="off">
         <p class="sub" style="margin-top:6px">封面、扉页、版权页、目录会自动带上。</p>
         <div class="row"><button class="b" id="dual">简繁两版一起生成</button></div>
+        <label class="mini-opt" id="pdftxtrow"><input id="pdftxt" type="checkbox" checked> 关掉矢量字时，也给 PDF 加一层可以搜索的文字</label>
       </div></details>
       </div>
       <div class="prog" id="prog"><i></i></div>
@@ -780,7 +776,7 @@ html{touch-action:manipulation}
   </div></details>
       </div>
     </section>
-    <p class="ver">版本 1.0.5.8</p>
+    <p class="ver">版本 1.0.5.9</p>
   </div>
 </main>
 
@@ -2666,22 +2662,7 @@ $('pardel').addEventListener('click',()=>{if(!PAR)return;VKEEP=PAR.i;txtEdit(raw
     else if(a==='blank'){VKEEP=i;txtEdit(raw=>raw.splice(pgEnd(i),0,'--- 空白页 ---'));toast('已插入一页空白页')}})}
 
 /* ---------- 版式里的预览细条 ---------- */
-let LVI=-1,LVraf=0,LVLN=null,LVTX='';
-function lvPick(){if(!book)return -1;let best=-1,bn=0;for(let i=book.front;i<Math.min(book.pages.length,book.front+14);i++){const p=book.pages[i];if(p.kind!=='body')continue;const n=p.ops.filter(o=>o.k==='t').length;if(n>bn*1.2){bn=n;best=i}if(bn>200)break}return best<0?book.front:best}
-function lvDraw(){LVraf=0;const box=$('lvstrip');if(!book||$('p-text').hidden){box.hidden=!book;return}box.hidden=false;
-  /* 盯住同一段文字：第一次挑一页正文里的一段，之后不管怎么调，都显示这段所在的位置 */
-  const raw=$('txt').value.split('\n');if(LVLN==null||LVTX!==(raw[LVLN]||'')){const j=lvPick(),q=book.pages[j];const o=q&&q.ops.find(o=>o.k==='t'&&o.ln!=null&&!/^#/.test(raw[o.ln]||'')&&(raw[o.ln]||'').length>40);LVLN=o?o.ln:null;LVTX=LVLN!=null?raw[LVLN]:''}
-  let i=-1,yy=null;if(LVLN!=null)for(let a=book.front;a<book.pages.length&&i<0;a++)for(const o of book.pages[a].ops)if(o.k==='t'&&o.ln===LVLN){i=a;yy=yy==null?o.y:Math.min(yy,o.y);if(S.vert)break}
-  if(i<0){i=lvPick();yy=null}LVI=i;const p=book.pages[i];if(!p)return;
-  const W=$('lvbox').clientWidth||340,dpr=Math.min(3,devicePixelRatio||1),k=W*dpr/book.PW,off=document.createElement('canvas');drawPage(off,p,k);
-  const mini=box.classList.contains('mini'),hh=Math.round((mini?44:Math.min(190,W*.52))*dpr),y0=Math.max(0,Math.min(off.height-hh,(S.vert||yy==null?Math.min(S.mt*MM*.55,book.PH*.08):yy-S.fs*S.lh*1.1)*k)),h=Math.round(Math.min(off.height-y0,hh));
-  const cv=$('lvcv');cv.width=off.width;cv.height=h;const c=cv.getContext('2d');c.drawImage(off,0,y0,off.width,h,0,0,off.width,h);
-  const g=c.createLinearGradient(0,h-26*dpr,0,h);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,1)');c.fillStyle=g;c.fillRect(0,h-26*dpr,off.width,26*dpr)}
-const lvSoon=()=>{if(!LVraf)LVraf=requestAnimationFrame(lvDraw)};
-$('lvbox').addEventListener('click',()=>{if(LVI<0)return;openV();setTimeout(()=>{const f=$('desk').querySelector(`[data-i="${LVI}"]`);if(f)f.scrollIntoView({block:'start'})},120)});
-$('lvtog').addEventListener('click',()=>{const m=$('lvstrip').classList.toggle('mini');$('lvtog').textContent=m?'展开':'收起';try{localStorage.setItem('bt-lvmini',m?'1':'0')}catch(e){}lvDraw()});
-try{if(localStorage.getItem('bt-lvmini')==='1'){$('lvstrip').classList.add('mini');$('lvtog').textContent='展开'}}catch(e){}
-addEventListener('resize',lvSoon);
+const lvSoon=()=>{};/* 版式页顶上的预览条去掉了：封面缩略图、右下角都能直接翻书 */
 
 /* ---------- 界面语言：简体（原样）、繁體（OpenCC 逐句转换）、English（词表） ----------
    只翻译界面上的字；书名、正文、目录、查找结果这些书里的内容不动（标了 translate="no"） */
