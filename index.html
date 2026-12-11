@@ -815,7 +815,7 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.0.7.0</p>
+    <p class="ver">版本 1.0.7.1</p>
   </div>
   <div id="p-zip" hidden>
     <section class="card">
@@ -823,6 +823,9 @@ html{touch-action:manipulation}
       <p class="sub" id="zsub">选文件或文件夹，打包成一个 ZIP。文件只在你的设备上处理，不会上传。</p>
       <label class="drop" id="zdrop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><strong id="zdropt">拖入文件，或点这里选择</strong><small>可以多选，也可以把整个文件夹拖进来</small><input id="zfile" type="file" multiple></label>
       <div class="row2" style="margin-top:10px"><button class="b" id="zpick">选择文件</button><button class="b" id="zfolder">选择文件夹</button></div>
+      <p class="sub" id="zhint" hidden style="margin:8px 0 0">iPhone 上要先<strong>进到文件夹里面</strong>，再点右上角的“打开”，才能整选文件夹。实在选不了，就用“选择文件”多选，再在下面填个文件夹名。</p>
+      <p class="sub" id="zhintold" hidden style="margin:8px 0 0">这个系统版本不能整选文件夹。请用“选择文件”多选，再在下面填个文件夹名。</p>
+      <div id="zbox" hidden><label class="f" for="zboxname">把用“选择文件”挑的文件放进这个文件夹（可不填）</label><input id="zboxname" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="例如：照片"></div>
       <input id="zdir" type="file" webkitdirectory directory multiple hidden>
       <ul class="zlist" id="zlist" hidden></ul>
       <p class="sub" id="zmore" hidden style="margin:8px 0 0"></p>
@@ -857,7 +860,7 @@ html{touch-action:manipulation}
       </div>
       <p class="sub" id="ztime" style="margin:10px 0 0"></p>
     </section>
-    <p class="ver">版本 1.0.7.0</p>
+    <p class="ver">版本 1.0.7.1</p>
   </div>
 </main>
 
@@ -3061,7 +3064,21 @@ hAll().then(a=>{histCount(a.length);
   const zpad=n=>(n<10?'0':'')+n;
   const zdef=()=>{const d=new Date();return'压缩包-'+d.getFullYear()+zpad(d.getMonth()+1)+zpad(d.getDate())+'-'+zpad(d.getHours())+zpad(d.getMinutes())};
   /* 文件名里不能有路径分隔符和系统不认的字符 */
-  const zclean=raw=>{const t=String(raw||'').replace(/[\\\/:*?"<>|\u0000-\u001f]/g,'').replace(/^\.+/,'').trim();return t||zdef()};
+  const ztrim=raw=>String(raw||'').replace(/[\\\/:*?"<>|\u0000-\u001f]/g,'').replace(/^\.+/,'').trim();
+  const zclean=raw=>ztrim(raw)||zdef();
+  /* iPhone、iPad（也包括微信等内置浏览器）：系统选文件夹的界面要先进到文件夹里再点“打开”，很多人不知道，所以给一句提示，再给一个保底办法 */
+  const ziOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  /* iOS 18.4 起才支持整选文件夹；读不出系统版本时按新的算 */
+  const zdirOK=()=>{const m=/\s(?:iPhone |iPad |iPod touch )?OS (\d+)[_.](\d+)/.exec(navigator.userAgent);if(!m)return true;const a=+m[1],b=+m[2];return a>18||(a===18&&b>=4)};
+  const zbox=()=>ztrim($('zboxname').value);
+  const zshowBox=t=>{$('zbox').hidden=false;if(t)msg('msgz',t)};
+  /* 填了文件夹名：之前直接放在压缩包根目录里的文件（用“选择文件”挑的）也一起挪进去；清空名字就挪回来 */
+  const zrebox=()=>{const bx=zbox();let ch=false;zst.paths={};
+    for(const it of zst.items)if(!it.loose)zst.paths[it.path]=1;
+    for(const it of zst.items){if(!it.loose)continue;
+      const p=zuniq(zpath((bx?bx+'/':'')+it.name)||it.path);
+      if(p!==it.path){it.path=p;ch=true}zst.paths[p]=1}
+    if(ch){zkill();zrender()}};
   const zpath=p=>String(p||'').replace(/\\/g,'/').split('/').filter(x=>x&&x!=='.'&&x!=='..').join('/');
   /* 同名文件自动加序号：a.txt → a (1).txt */
   const zuniq=p=>{if(!zst.paths[p])return p;const s=p.lastIndexOf('/'),d=p.lastIndexOf('.'),has=d>s+1,base=has?p.slice(0,d):p,ext=has?p.slice(d):'';let n=1;while(zst.paths[base+' ('+n+')'+ext])n++;return base+' ('+n+')'+ext};
@@ -3093,11 +3110,12 @@ hAll().then(a=>{histCount(a.length);
     $('zmore').hidden=a.length<=ZMAX;if(a.length>ZMAX)$('zmore').textContent='只列出前 '+ZMAX+' 个，压缩时会包含全部 '+a.length+' 个文件。';
     $('zwarn').hidden=total<1073741824;
     zsync()};
-  const zadd=(files,base)=>{let n=0;
+  const zadd=(files,base)=>{let n=0;const bx=base?'':zbox();
     for(const f of files){if(!f||typeof f.size!=='number')continue;
-      const rel=f.webkitRelativePath&&f.webkitRelativePath.charAt(0)!=='/'?f.webkitRelativePath:(base?base+'/':'')+f.name;
+      const inDir=!!(f.webkitRelativePath&&f.webkitRelativePath.charAt(0)!=='/');
+      const rel=inDir?f.webkitRelativePath:(base?base+'/':'')+(bx?bx+'/':'')+f.name;
       const path=zuniq(zpath(rel)||'file-'+zst.next);
-      zst.paths[path]=1;zst.items.push({id:zst.next++,file:f,path,size:f.size,mtime:f.lastModified||0});n++}
+      zst.paths[path]=1;zst.items.push({id:zst.next++,file:f,path,name:f.name,loose:!base&&!inDir,size:f.size,mtime:f.lastModified||0});n++}
     if(n){zkill();zrender()}return n};
   /* 只读压缩包尾部的中央目录，取每个文件压缩后的大小（不把整个包再读一遍） */
   const zreadSizes=async blob=>{const map={};
@@ -3172,8 +3190,9 @@ hAll().then(a=>{histCount(a.length);
     msg('msgz',bad?'有 '+bad+' 项读取失败，已跳过。':'')};
   $('zpick').addEventListener('click',()=>{if(!zst.busy)$('zfile').click()});
   $('zfolder').addEventListener('click',()=>{if(!zst.busy)$('zdir').click()});
-  $('zfile').addEventListener('change',()=>{zadd($('zfile').files);$('zfile').value=''});
-  $('zdir').addEventListener('change',()=>{zadd($('zdir').files);$('zdir').value=''});
+  $('zfile').addEventListener('change',()=>{const n=zadd($('zfile').files);$('zfile').value='';if(!n&&ziOS)zshowBox('没选到文件。请在系统窗口里勾选文件后再点“打开”。')});
+  $('zdir').addEventListener('change',()=>{const n=zadd($('zdir').files);$('zdir').value='';if(!n&&ziOS)zshowBox(zdirOK()?'没选到文件夹。先进到文件夹里面，再点右上角的“打开”。':'这个系统版本不能整选文件夹。请用“选择文件”多选，再在下面填个文件夹名。')});
+  $('zboxname').addEventListener('input',zrebox);
   $('zlist').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b||zst.busy)return;
     const id=+b.dataset.id,i=zst.items.findIndex(x=>x.id===id);if(i<0)return;
     delete zst.paths[zst.items[i].path];zst.items.splice(i,1);zkill();zrender()});
@@ -3191,6 +3210,8 @@ hAll().then(a=>{histCount(a.length);
   const zguard=e=>{if(!$('p-zip').hidden&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()};
   addEventListener('dragover',zguard);addEventListener('drop',zguard);
   $('zname').value=zdef();$('zlevelhint').textContent=ZHINT[zlevel()];zrender();
+  if(ziOS){const ok=zdirOK();$('zhint').hidden=!ok;$('zhintold').hidden=ok;$('zbox').hidden=false;
+    if(!ok){$('zfolder').hidden=true;$('zpick').parentElement.style.gridTemplateColumns='1fr'}}
 }
 
 /* 放在网站上时：装成桌面应用、断网也能打开 */
