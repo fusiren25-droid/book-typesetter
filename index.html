@@ -529,6 +529,27 @@ html{touch-action:manipulation}
 .fx-p{background:#b44a3c}
 
 #go{justify-content:center;text-align:center}
+
+/* 压缩：文件列表、三格数字、逐文件表格 */
+.zlist{list-style:none;margin:12px 0 0;padding:0;max-height:min(46vh,420px);overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--field)}
+.zlist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 6px 8px 12px;border-top:1px solid var(--line)}
+.zlist li:first-child{border-top:0}
+.zlist .n{min-width:0;font-size:14.5px;line-height:1.5;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.zlist .n i{font-style:normal;color:var(--mut)}
+.zlist .s{color:var(--mut);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ztotal{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px;color:var(--mut)}
+.ztotal b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.zgo{width:100%}
+.zstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.zstats div{min-width:0;padding:10px 12px;border-radius:14px;background:var(--field);border:1px solid var(--line)}
+.zstats small{display:block;font-size:12.5px;color:var(--mut)}
+.zstats b{display:block;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ztab{width:100%;border-collapse:collapse;font-size:13.5px}
+.ztab th,.ztab td{padding:8px 4px;text-align:right;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:400}
+.ztab th:first-child,.ztab td:first-child{text-align:left;white-space:normal;word-break:break-all;padding-left:0}
+.ztab thead th{border-top:0;color:var(--mut)}
+.zgood{color:#2f8a4e}.zbad{color:var(--redink)}
+@media(max-width:600px){.zstats b{font-size:15px}}
 </style>
 </head>
 <body>
@@ -544,7 +565,7 @@ html{touch-action:manipulation}
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
 
 <main class="wrap">
-  <section class="card hero">
+  <section class="card hero" id="hero">
     <button class="thumb" id="thumb" aria-label="打开预览"><canvas id="tcv"></canvas><span>点开翻书</span></button>
     <div><h2 id="hTitle" translate="no">还没有书稿</h2><div class="by" id="hBy" translate="no">拖入 Word、PDF 等文件，或在“书稿”里粘贴文字</div><div class="chips" id="chips"><span>正在准备…</span></div><button class="linkb" id="demo" hidden>先看看示例效果</button></div>
   </section>
@@ -794,7 +815,49 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.0.6.6</p>
+    <p class="ver">版本 1.0.7.0</p>
+  </div>
+  <div id="p-zip" hidden>
+    <section class="card">
+      <div class="hrow"><h3>压缩文件</h3><span class="hacts"><button class="clrb" id="zsort" hidden>排序</button><button class="clrb" id="zclr" hidden>清空</button></span></div>
+      <p class="sub" id="zsub">选文件或文件夹，打包成一个 ZIP。文件只在你的设备上处理，不会上传。</p>
+      <label class="drop" id="zdrop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><strong id="zdropt">拖入文件，或点这里选择</strong><small>可以多选，也可以把整个文件夹拖进来</small><input id="zfile" type="file" multiple></label>
+      <div class="row2" style="margin-top:10px"><button class="b" id="zpick">选择文件</button><button class="b" id="zfolder">选择文件夹</button></div>
+      <input id="zdir" type="file" webkitdirectory directory multiple hidden>
+      <ul class="zlist" id="zlist" hidden></ul>
+      <p class="sub" id="zmore" hidden style="margin:8px 0 0"></p>
+      <div class="ztotal" id="ztotal" hidden><span>合计 <b id="zsum">0 B</b></span><span id="zcount"></span></div>
+      <p class="sub" id="zwarn" hidden style="margin:8px 0 0">文件加起来超过 1 GB，手机上可能内存不够，建议分几次压缩。</p>
+      <div class="msg" id="msgz" role="status"></div>
+    </section>
+    <section class="card">
+      <h3>压缩设置</h3>
+      <label class="f" for="zname">压缩包名称</label>
+      <input id="zname" type="text" autocomplete="off" spellcheck="false" maxlength="120">
+      <label class="f">压缩级别</label>
+      <div class="seg" id="zlevel" aria-label="压缩级别"><button data-v="0">不压缩</button><button data-v="1">最快</button><button data-v="6" class="on">标准</button><button data-v="9">最高</button></div>
+      <p class="sub" id="zlevelhint" style="margin:8px 0 0"></p>
+      <div class="row"><button class="b pri zgo" id="zgo" disabled>开始压缩</button></div>
+      <div class="prog" id="zprog"><i></i></div>
+    </section>
+    <section class="card" id="zres" hidden>
+      <h3>压缩完成</h3>
+      <p class="sub" id="zresname" style="margin:0 0 12px"></p>
+      <div class="zstats">
+        <div><small>原始大小</small><b id="zorig">—</b></div>
+        <div><small>压缩后</small><b id="zafter">—</b></div>
+        <div><small>节省</small><b id="zsaved">—</b></div>
+      </div>
+      <div class="row eq"><button class="b pri" id="zsave">保存 ZIP</button><button class="b" id="zshare" hidden>分享</button></div>
+      <div class="acc-list" style="margin-top:6px">
+        <details class="acc"><summary><b>每个文件</b><span id="zresn"></span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+          <table class="ztab"><thead><tr><th>文件</th><th>原始</th><th>压缩后</th><th>变化</th></tr></thead><tbody id="zresbody"></tbody></table>
+          <p class="sub" id="zresmore" hidden style="margin:8px 0 0"></p>
+        </div></details>
+      </div>
+      <p class="sub" id="ztime" style="margin:10px 0 0"></p>
+    </section>
+    <p class="ver">版本 1.0.7.0</p>
   </div>
 </main>
 
@@ -804,6 +867,7 @@ html{touch-action:manipulation}
     <button role="tab" data-t="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.6a3.4 3.4 0 1 0 0 4.8"/></svg><span>版权</span></button>
     <button role="tab" data-t="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>版式</span></button>
     <button role="tab" data-t="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>导出</span><i class="bdg" id="bdg-out" hidden></i></button>
+    <button role="tab" data-t="zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v9.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg><span>压缩</span></button>
   </nav>
   <button class="fab glass" id="fab" aria-label="翻书预览"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6.5C9.8 5 7 4.6 3.5 5v13c3.5-.4 6.3 0 8.5 1.5 2.2-1.5 5-1.9 8.5-1.5V5C17 4.6 14.2 5 12 6.5Z"/><path d="M12 6.5v13"/></svg><em id="fabn">…</em></button>
 </div>
@@ -1528,7 +1592,11 @@ $('jump').addEventListener('change',()=>{const f=$('desk').querySelector(`[data-
 const tabs=[...document.querySelectorAll('.tabs button')];
 function lens(now){const b=tabs.find(x=>x.getAttribute('aria-selected')==='true');if(!b)return;$('lens').style.width=b.offsetWidth+'px';if(window.LENS)LENS.to(b.offsetLeft-6,0,now===true)}
 addEventListener('resize',lens);
-function showTab(t){if(t==='page')t='text';if(t==='text')setTimeout(lvSoon,0);if(t==='copy')requestAnimationFrame(()=>{const r=$('cprows');r&&r._refit&&r._refit()});for(const b of tabs){const on=b.dataset.t===t;b.setAttribute('aria-selected',on);$('p-'+b.dataset.t).hidden=!on}lens();try{location.hash!=='#'+t&&history.replaceState(null,'','#'+t)}catch(e){}}
+function showTab(t){if(t==='page')t='text';if(t==='text')setTimeout(lvSoon,0);if(t==='copy')requestAnimationFrame(()=>{const r=$('cprows');r&&r._refit&&r._refit()});for(const b of tabs){const on=b.dataset.t===t;b.setAttribute('aria-selected',on);$('p-'+b.dataset.t).hidden=!on}
+  /* 压缩页和书稿无关：书名卡片和右上角的“生成 PDF”先收起来 */
+  const wasZip=!$('p-zip').hidden;
+  $('hero').hidden=t==='zip';$('go').hidden=t==='zip';lens();
+  if(wasZip&&t!=='zip')setTimeout(()=>{try{goFix()}catch(e){}},0);try{location.hash!=='#'+t&&history.replaceState(null,'','#'+t)}catch(e){}}
 tabs.forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.t);scrollTo({top:0})}));
 /* 三步引导 */
 /* 一键套用样式 */
@@ -1539,7 +1607,7 @@ for(const b of [...$('presets').children].filter(x=>x.tagName==='BUTTON'))b.addE
 for(const id of ['fs','lh','ls','ps','mt','mb','mi','mo'])$(id).addEventListener('input',markPreset);
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('.acc'))try{sums()}catch(_){}});document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.acc'))try{sums()}catch(_){}});
 markPreset();
-{const h=location.hash.slice(1);if(['file','page','text','copy','out'].includes(h))showTab(h);else if(h==='struct')showTab('page')}
+{const h=location.hash.slice(1);if(['file','page','text','copy','out','zip'].includes(h))showTab(h);else if(h==='struct')showTab('page')}
 lens();try{document.fonts.ready.then(lens)}catch(e){}
 
 /* ---------- 文件导入 ---------- */
@@ -2629,11 +2697,11 @@ function flashSaved(){const sv=$('saved');sv.innerHTML='<svg viewBox="0 0 24 24"
   addEventListener('beforeunload',e=>{if(!warned&&ed>=20&&$('bkremind').checked&&$('txt').value.length>2000){warned=true;e.preventDefault();e.returnValue=''}})}
 
 /* ---------- 找功能 ---------- */
-const TABN={file:'文件',copy:'版权',text:'版式',page:'版式',out:'导出',menu:'菜单'};
+const TABN={file:'文件',copy:'版权',text:'版式',page:'版式',out:'导出',zip:'压缩',menu:'菜单'};
 const SYN={'cf-isbn':'ISBN 书号 条形码',cvbar:'条形码 ISBN',pdfprint:'出血 裁切线 印刷',dpi:'清晰度 分辨率 dpi',font:'字体 宋体 黑体 楷体',flap:'勒口 作者简介 内容简介',idx:'索引 关键词',fnpos:'脚注 尾注 注释',cols:'双栏 分栏',colseg:'双栏 分栏 单栏',dropcap:'首字下沉',night:'夜间 暗 护眼',appear:'深色 浅色 外观 夜间模式 暗色',exbak:'备份 恢复 换设备',exdocx:'Word docx 导出',exepub:'电子书 epub kindle',prange:'样章 部分页',dual:'简繁 两版 繁体版',pfgo:'印前检查 印刷',cvgo:'封面 展开图 书脊',cvfile:'封面图 上传封面',bkfile:'封底 上传封底',cp:'版权页',copy:'版权页 CIP',cpadd:'版权页 添加 在版编目 CIP 地址',cpauto:'版权页 自动',size:'开本 尺寸 纸张大小 A5 32开 16开',theme:'风格 主题 模板',orn:'分隔符 花饰',pnfmt:'页码 样式',hdrm:'页眉 内容',hdr:'页眉',pno:'页码',widow:'孤字 孤行',zhtog:'简体 繁体 简繁 转换',vtog:'竖排 横排 直排',toc:'目录',odd:'右页 奇数页',reset:'恢复默认',cvtpl:'文字封面 模板',paper:'纸张 书脊 厚度',cvcolor:'颜色 书脊 底色',cvts:'书名 大小',cvtc:'书名 颜色',exmd:'markdown md',extxt:'txt 纯文本',bkremind:'备份 提醒',insimg:'图片 插图 插入',tidy:'整理',vert:'竖排 横排 方向',dirseg:'竖排 横排 方向'};
 const EXTRA=[{name:'按页改',kw:'页码 改某一页 跳页',path:['文件','书稿'],act:()=>{showTab('file');edMode('page');goEl('file','edmode')}},{name:'查找替换',kw:'搜索 替换 查找',path:['文件','书稿'],act:()=>{showTab('file');edMode('find');goEl('file','edmode')}},
   {name:'检查书稿',kw:'错别字 标点 问题 检查',path:['文件','书稿'],act:()=>{showTab('file');edMode('check');goEl('file','edmode')}},{name:'翻书预览',kw:'预览 看书 翻页',path:['右下角圆按钮'],act:()=>openV()},
-  {name:'生成 PDF',kw:'pdf 下载 导出',path:['右上角'],act:()=>openGo()},{name:'我的书架',kw:'书架 以前的书 历史 记录',path:['菜单'],act:()=>openSheet()},{name:'使用说明',kw:'帮助 教程 引导',path:['菜单'],act:()=>guide(0)}];
+  {name:'生成 PDF',kw:'pdf 下载 导出',path:['右上角'],act:()=>openGo()},{name:'压缩文件',kw:'zip 打包 压缩包 文件夹 压缩',path:['压缩'],act:()=>{showTab('zip');goEl('zip','zdrop')}},{name:'我的书架',kw:'书架 以前的书 历史 记录',path:['菜单'],act:()=>openSheet()},{name:'使用说明',kw:'帮助 教程 引导',path:['菜单'],act:()=>guide(0)}];
 function srIndex(){const out=[],seen=new Set(),roots=[...document.querySelectorAll('[id^="p-"]'),$('menu')];
   const where=el=>{const pane=el.closest('[id^="p-"]'),tab=pane?pane.id.slice(2):el.closest('#menu')?'menu':null;const sec=(el.closest('section.card')||{querySelector:()=>null}).querySelector('h3'),det=el.closest('details');
     return{tab,path:[trText(TABN[tab]),sec&&sec.textContent,det&&det.querySelector('summary b').textContent].filter((x,i,a)=>x&&a.indexOf(x)===i)}};
@@ -2981,6 +3049,149 @@ hAll().then(a=>{histCount(a.length);
   tx('readonly',st=>st.get(0)).then(m=>{const cur=m&&m.cur;
   if(cur&&!$('txt').value.trim()){const r=a.find(x=>x.id===cur);if(r){CUR=r.id;CPSRC=null;$('cpp').value='front';$('txt').value=r.txt;for(const[k,v]of Object.entries(r.f||{}))setVal(k,v);setCover(r.cover||'');setBack(r.back||'');loadImgs(r.imgs||{});
     U.base=null;msg('msg',`已接着打开上次的《${r.title}》。`);schedule(true);setTimeout(()=>{try{U.base=U.cap()}catch(e){}},1500)}}}).catch(()=>{})});
+
+/* ---------- 压缩文件：选文件或文件夹，在浏览器里直接打包成 ZIP（文件不上传） ---------- */
+{
+  const ZMAX=500,ZSORT=['排序','按名称','按大小'];
+  const ZHINT={0:'不压缩：只把文件装到一起，速度最快，体积基本不变。',1:'最快：压缩率略低，适合赶时间。',6:'标准：速度和体积的平衡，推荐。',9:'最高：体积最小，但耗时最长。'};
+  const zst={items:[],paths:{},dirs:[],next:1,sort:0,busy:false,blob:null,name:''};
+  const zfmt=n=>{if(typeof n!=='number'||!isFinite(n)||n<0)return'—';if(n<1024)return n+' B';const u=['KB','MB','GB','TB'];let v=n,i=-1;do{v/=1024;i++}while(v>=1024&&i<u.length-1);return(v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2))+' '+u[i]};
+  const zchg=(a,b)=>{if(!b)return a?'—':'0%';const p=(1-a/b)*100;if(Math.abs(p)<.05)return'0%';return p>0?'−'+p.toFixed(1)+'%':'+'+(-p).toFixed(1)+'%'};
+  const zms=ms=>ms<1000?ms+' 毫秒':ms<60000?(ms/1000).toFixed(1)+' 秒':Math.floor(ms/60000)+' 分 '+Math.round(ms%60000/1000)+' 秒';
+  const zpad=n=>(n<10?'0':'')+n;
+  const zdef=()=>{const d=new Date();return'压缩包-'+d.getFullYear()+zpad(d.getMonth()+1)+zpad(d.getDate())+'-'+zpad(d.getHours())+zpad(d.getMinutes())};
+  /* 文件名里不能有路径分隔符和系统不认的字符 */
+  const zclean=raw=>{const t=String(raw||'').replace(/[\\\/:*?"<>|\u0000-\u001f]/g,'').replace(/^\.+/,'').trim();return t||zdef()};
+  const zpath=p=>String(p||'').replace(/\\/g,'/').split('/').filter(x=>x&&x!=='.'&&x!=='..').join('/');
+  /* 同名文件自动加序号：a.txt → a (1).txt */
+  const zuniq=p=>{if(!zst.paths[p])return p;const s=p.lastIndexOf('/'),d=p.lastIndexOf('.'),has=d>s+1,base=has?p.slice(0,d):p,ext=has?p.slice(d):'';let n=1;while(zst.paths[base+' ('+n+')'+ext])n++;return base+' ('+n+')'+ext};
+  const zsum=()=>zst.items.reduce((s,it)=>s+it.size,0);
+  const zlevel=()=>{const b=$('zlevel').querySelector('button.on');return b?+b.dataset.v:6};
+  /* 列表变了，压缩好的结果就不能再用了 */
+  const zkill=()=>{zst.blob=null;zst.name='';$('zres').hidden=true;$('zshare').hidden=true};
+  const zsync=()=>{const none=!zst.items.length;
+    $('zgo').disabled=zst.busy||none;$('zgo').textContent=zst.busy?'处理中…':'开始压缩';
+    $('zclr').hidden=$('zsort').hidden=none;$('zsub').hidden=!none;
+    for(const id of ['zpick','zfolder','zfile','zdir'])$(id).disabled=zst.busy};
+  const zrender=()=>{
+    const a=zst.items.slice();
+    if(zst.sort===1)a.sort((x,y)=>x.path.localeCompare(y.path,'zh-CN'));
+    if(zst.sort===2)a.sort((x,y)=>y.size-x.size||x.path.localeCompare(y.path,'zh-CN'));
+    $('zsort').textContent=ZSORT[zst.sort];
+    const ul=$('zlist'),frag=document.createDocumentFragment();ul.textContent='';
+    a.slice(0,ZMAX).forEach(it=>{const li=document.createElement('li'),n=document.createElement('span'),s=document.createElement('span'),x=document.createElement('button');
+      n.className='n';n.title=it.path;n.setAttribute('translate','no');const cut=it.path.lastIndexOf('/');
+      if(cut>0){const i=document.createElement('i');i.textContent=it.path.slice(0,cut+1);n.appendChild(i)}
+      n.appendChild(document.createTextNode(it.path.slice(cut+1)));
+      s.className='s';s.textContent=zfmt(it.size);
+      x.type='button';x.className='x';x.dataset.id=it.id;x.setAttribute('aria-label','移除 '+it.path);x.textContent='×';
+      li.append(n,s,x);frag.appendChild(li)});
+    ul.appendChild(frag);
+    const total=zsum();
+    $('zlist').hidden=$('ztotal').hidden=!a.length;
+    $('zsum').textContent=zfmt(total);$('zcount').textContent=a.length+' 个文件';
+    $('zmore').hidden=a.length<=ZMAX;if(a.length>ZMAX)$('zmore').textContent='只列出前 '+ZMAX+' 个，压缩时会包含全部 '+a.length+' 个文件。';
+    $('zwarn').hidden=total<1073741824;
+    zsync()};
+  const zadd=(files,base)=>{let n=0;
+    for(const f of files){if(!f||typeof f.size!=='number')continue;
+      const rel=f.webkitRelativePath&&f.webkitRelativePath.charAt(0)!=='/'?f.webkitRelativePath:(base?base+'/':'')+f.name;
+      const path=zuniq(zpath(rel)||'file-'+zst.next);
+      zst.paths[path]=1;zst.items.push({id:zst.next++,file:f,path,size:f.size,mtime:f.lastModified||0});n++}
+    if(n){zkill();zrender()}return n};
+  /* 只读压缩包尾部的中央目录，取每个文件压缩后的大小（不把整个包再读一遍） */
+  const zreadSizes=async blob=>{const map={};
+    try{const tl=Math.min(blob.size,66000),tail=new Uint8Array(await blob.slice(blob.size-tl).arrayBuffer()),dv=new DataView(tail.buffer,tail.byteOffset,tail.byteLength);
+      let e=-1;for(let i=tail.length-22;i>=0;i--)if(dv.getUint32(i,true)===0x06054b50&&dv.getUint16(i+20,true)===tail.length-i-22){e=i;break}
+      if(e<0)return map;
+      const cnt=dv.getUint16(e+10,true),cs=dv.getUint32(e+12,true),co=dv.getUint32(e+16,true);
+      if(cnt===0xffff||cs===0xffffffff||co===0xffffffff||co+cs>blob.size)return map;
+      const cd=new Uint8Array(await blob.slice(co,co+cs).arrayBuffer()),cv=new DataView(cd.buffer,cd.byteOffset,cd.byteLength),dec=new TextDecoder('utf-8');let p=0;
+      for(let n=0;n<cnt&&p+46<=cd.length;n++){if(cv.getUint32(p,true)!==0x02014b50)break;
+        const csize=cv.getUint32(p+20,true),nl=cv.getUint16(p+28,true),el=cv.getUint16(p+30,true),cl=cv.getUint16(p+32,true);
+        if(p+46+nl+el+cl>cd.length)break;
+        const nm=dec.decode(cd.subarray(p+46,p+46+nl));if(nm.charAt(nm.length-1)!=='/')map[nm]=csize;p+=46+nl+el+cl}
+    }catch(err){/* 逐文件大小只是参考，取不到就不显示 */}
+    return map};
+  const zshow=(blob,name,sizes,ms)=>{
+    zst.blob=blob;zst.name=name;
+    const orig=zsum(),rows=zst.items.slice().sort((a,b)=>b.size-a.size);
+    const rn=$('zresname'),nm=document.createElement('span'),cnt=document.createElement('span');rn.textContent='';
+    nm.setAttribute('translate','no');nm.textContent=name;cnt.textContent=rows.length+' 个文件';
+    rn.append(nm,document.createTextNode(' · '),cnt);
+    $('zorig').textContent=zfmt(orig);$('zafter').textContent=zfmt(blob.size);
+    $('zsaved').textContent=zchg(blob.size,orig);$('zsaved').className=blob.size<=orig?'zgood':'zbad';
+    $('zsave').textContent='保存 ZIP（'+zfmt(blob.size)+'）';
+    $('zresn').textContent=rows.length+' 个文件';
+    $('ztime').textContent='耗时 '+zms(ms);
+    const tb=$('zresbody'),frag=document.createDocumentFragment();tb.textContent='';
+    rows.slice(0,ZMAX).forEach(it=>{const tr=document.createElement('tr'),has=typeof sizes[it.path]==='number',after=has?sizes[it.path]:null;
+      [it.path,zfmt(it.size),has?zfmt(after):'—',has?zchg(after,it.size):'—'].forEach((t,i)=>{const c=document.createElement(i?'td':'th');
+        if(!i){c.scope='row';c.setAttribute('translate','no')}if(i===3&&has)c.className=after<=it.size?'zgood':'zbad';c.textContent=t;tr.appendChild(c)});
+      frag.appendChild(tr)});
+    tb.appendChild(frag);
+    $('zresmore').hidden=rows.length<=ZMAX;if(rows.length>ZMAX)$('zresmore').textContent='只列出体积最大的 '+ZMAX+' 个，共 '+rows.length+' 个文件。';
+    let can=false;try{can=!!(window.File&&navigator.canShare&&navigator.canShare({files:[new File([blob],name,{type:'application/zip'})]}))}catch(e){}
+    $('zshare').hidden=!can;$('zres').hidden=false;
+    requestAnimationFrame(()=>{try{$('zres').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}})};
+  const zrun=async()=>{
+    if(zst.busy||!zst.items.length)return;
+    zst.busy=true;zkill();msg('msgz','');zsync();
+    const bar=$('zprog'),fill=bar.firstElementChild,level=zlevel(),name=zclean($('zname').value)+'.zip',t0=Date.now();
+    bar.style.display='block';fill.style.width='0';msg('msgz','正在压缩…');
+    try{
+      await load(LIB.zip);
+      const Z=new window.JSZip();
+      zst.dirs.forEach(d=>Z.folder(d));
+      zst.items.forEach(it=>Z.file(it.path,it.file,{date:it.mtime?new Date(it.mtime):new Date()}));
+      const opt={type:'blob',mimeType:'application/zip',streamFiles:true,compression:level?'DEFLATE':'STORE'};if(level)opt.compressionOptions={level};
+      let last=-1;
+      const blob=await Z.generateAsync(opt,m=>{const p=Math.round(m.percent||0);if(p===last)return;last=p;fill.style.width=p+'%';msg('msgz',m.currentFile?'正在压缩：'+m.currentFile:'正在压缩…')});
+      fill.style.width='100%';msg('msgz','');
+      zshow(blob,name,await zreadSizes(blob),Date.now()-t0)
+    }catch(e){console.error(e);msg('msgz','压缩失败：'+(e&&e.message?e.message:'请重试'))}
+    finally{bar.style.display='none';zst.busy=false;zsync()}};
+  /* 拖进来的文件夹：逐层读出里面的文件，保留目录结构；空文件夹也照样建一个 */
+  const zentry=async(entry,base)=>{
+    if(entry.isFile)return new Promise((res,rej)=>entry.file(f=>res(zadd([f],base)),rej));
+    if(!entry.isDirectory)return 0;
+    const dir=(base?base+'/':'')+entry.name,rd=entry.createReader(),all=[];
+    const batch=()=>new Promise((res,rej)=>rd.readEntries(res,rej)).then(b=>{if(!b.length)return;all.push(...b);return batch()});
+    await batch();
+    if(!all.length){const d=zpath(dir);if(d&&!zst.dirs.includes(d))zst.dirs.push(d)}
+    for(const c of all)await zentry(c,dir);
+    return 0};
+  const zdropFiles=async e=>{
+    const dt=e.dataTransfer;if(!dt)return;
+    const entries=[];
+    if(dt.items&&dt.items.length)for(const it of dt.items){if(it.kind&&it.kind!=='file')continue;const en=typeof it.webkitGetAsEntry==='function'?it.webkitGetAsEntry():null;if(en)entries.push(en)}
+    if(!entries.length){if(dt.files&&dt.files.length)zadd(dt.files);return}
+    zst.busy=true;zsync();msg('msgz','正在读取文件…');
+    let bad=0;for(const en of entries){try{await zentry(en,'')}catch(err){bad++}}
+    zst.busy=false;zrender();
+    msg('msgz',bad?'有 '+bad+' 项读取失败，已跳过。':'')};
+  $('zpick').addEventListener('click',()=>{if(!zst.busy)$('zfile').click()});
+  $('zfolder').addEventListener('click',()=>{if(!zst.busy)$('zdir').click()});
+  $('zfile').addEventListener('change',()=>{zadd($('zfile').files);$('zfile').value=''});
+  $('zdir').addEventListener('change',()=>{zadd($('zdir').files);$('zdir').value=''});
+  $('zlist').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b||zst.busy)return;
+    const id=+b.dataset.id,i=zst.items.findIndex(x=>x.id===id);if(i<0)return;
+    delete zst.paths[zst.items[i].path];zst.items.splice(i,1);zkill();zrender()});
+  $('zclr').addEventListener('click',()=>{if(zst.busy)return;zst.items=[];zst.paths={};zst.dirs=[];zkill();zrender()});
+  $('zsort').addEventListener('click',()=>{zst.sort=(zst.sort+1)%3;zrender()});
+  $('zlevel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('zlevel').children)x.classList.toggle('on',x===b);$('zlevelhint').textContent=ZHINT[+b.dataset.v]||''});
+  $('zgo').addEventListener('click',zrun);
+  $('zsave').addEventListener('click',()=>{if(zst.blob)saveFile(zst.name,zst.blob,'msgz','application/zip')});
+  $('zshare').addEventListener('click',()=>{if(!zst.blob)return;navigator.share({files:[new File([zst.blob],zst.name,{type:'application/zip'})],title:zst.name}).catch(()=>{})});
+  const zd=$('zdrop');
+  for(const ev of ['dragenter','dragover'])zd.addEventListener(ev,e=>{e.preventDefault();if(!zst.busy)zd.classList.add('on')});
+  for(const ev of ['dragleave','drop'])zd.addEventListener(ev,e=>{e.preventDefault();zd.classList.remove('on')});
+  zd.addEventListener('drop',e=>{if(!zst.busy)zdropFiles(e)});
+  /* 压缩页开着时，文件拖到空白处不要让浏览器直接打开它（那样会把正在排的书丢掉） */
+  const zguard=e=>{if(!$('p-zip').hidden&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()};
+  addEventListener('dragover',zguard);addEventListener('drop',zguard);
+  $('zname').value=zdef();$('zlevelhint').textContent=ZHINT[zlevel()];zrender();
+}
 
 /* 放在网站上时：装成桌面应用、断网也能打开 */
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)){
