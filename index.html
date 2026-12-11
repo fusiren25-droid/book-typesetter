@@ -815,11 +815,11 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.0.7.1</p>
+    <p class="ver">版本 1.0.7.2</p>
   </div>
   <div id="p-zip" hidden>
     <section class="card">
-      <div class="hrow"><h3>压缩文件</h3><span class="hacts"><button class="clrb" id="zsort" hidden>排序</button><button class="clrb" id="zclr" hidden>清空</button></span></div>
+      <div class="hrow"><h3>压缩文件</h3><span class="hacts"><button class="clrb" id="zsort" hidden>排序</button></span></div>
       <p class="sub" id="zsub">选文件或文件夹，打包成一个 ZIP。文件只在你的设备上处理，不会上传。</p>
       <label class="drop" id="zdrop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><strong id="zdropt">拖入文件，或点这里选择</strong><small>可以多选，也可以把整个文件夹拖进来</small><input id="zfile" type="file" multiple></label>
       <div class="row2" style="margin-top:10px"><button class="b" id="zpick">选择文件</button><button class="b" id="zfolder">选择文件夹</button></div>
@@ -830,6 +830,7 @@ html{touch-action:manipulation}
       <ul class="zlist" id="zlist" hidden></ul>
       <p class="sub" id="zmore" hidden style="margin:8px 0 0"></p>
       <div class="ztotal" id="ztotal" hidden><span>合计 <b id="zsum">0 B</b></span><span id="zcount"></span></div>
+      <div class="row" id="zacts" hidden><button class="b" id="zclr">清空全部</button><button class="b" id="zundo" hidden>撤销清空</button></div>
       <p class="sub" id="zwarn" hidden style="margin:8px 0 0">文件加起来超过 1 GB，手机上可能内存不够，建议分几次压缩。</p>
       <div class="msg" id="msgz" role="status"></div>
     </section>
@@ -860,7 +861,7 @@ html{touch-action:manipulation}
       </div>
       <p class="sub" id="ztime" style="margin:10px 0 0"></p>
     </section>
-    <p class="ver">版本 1.0.7.1</p>
+    <p class="ver">版本 1.0.7.2</p>
   </div>
 </main>
 
@@ -3057,7 +3058,7 @@ hAll().then(a=>{histCount(a.length);
 {
   const ZMAX=500,ZSORT=['排序','按名称','按大小'];
   const ZHINT={0:'不压缩：只把文件装到一起，速度最快，体积基本不变。',1:'最快：压缩率略低，适合赶时间。',6:'标准：速度和体积的平衡，推荐。',9:'最高：体积最小，但耗时最长。'};
-  const zst={items:[],paths:{},dirs:[],next:1,sort:0,busy:false,blob:null,name:''};
+  const zst={items:[],paths:{},dirs:[],next:1,sort:0,busy:false,blob:null,name:'',undo:null};
   const zfmt=n=>{if(typeof n!=='number'||!isFinite(n)||n<0)return'—';if(n<1024)return n+' B';const u=['KB','MB','GB','TB'];let v=n,i=-1;do{v/=1024;i++}while(v>=1024&&i<u.length-1);return(v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2))+' '+u[i]};
   const zchg=(a,b)=>{if(!b)return a?'—':'0%';const p=(1-a/b)*100;if(Math.abs(p)<.05)return'0%';return p>0?'−'+p.toFixed(1)+'%':'+'+(-p).toFixed(1)+'%'};
   const zms=ms=>ms<1000?ms+' 毫秒':ms<60000?(ms/1000).toFixed(1)+' 秒':Math.floor(ms/60000)+' 分 '+Math.round(ms%60000/1000)+' 秒';
@@ -3088,7 +3089,9 @@ hAll().then(a=>{histCount(a.length);
   const zkill=()=>{zst.blob=null;zst.name='';$('zres').hidden=true;$('zshare').hidden=true};
   const zsync=()=>{const none=!zst.items.length;
     $('zgo').disabled=zst.busy||none;$('zgo').textContent=zst.busy?'处理中…':'开始压缩';
-    $('zclr').hidden=$('zsort').hidden=none;$('zsub').hidden=!none;
+    /* 有文件时给“清空全部”；清空后只留“撤销清空” */
+    $('zacts').hidden=none&&!zst.undo;$('zclr').hidden=none;$('zclr').disabled=zst.busy;
+    $('zundo').hidden=!none||!zst.undo;$('zsort').hidden=none;$('zsub').hidden=!none;
     for(const id of ['zpick','zfolder','zfile','zdir'])$(id).disabled=zst.busy};
   const zrender=()=>{
     const a=zst.items.slice();
@@ -3116,7 +3119,7 @@ hAll().then(a=>{histCount(a.length);
       const rel=inDir?f.webkitRelativePath:(base?base+'/':'')+(bx?bx+'/':'')+f.name;
       const path=zuniq(zpath(rel)||'file-'+zst.next);
       zst.paths[path]=1;zst.items.push({id:zst.next++,file:f,path,name:f.name,loose:!base&&!inDir,size:f.size,mtime:f.lastModified||0});n++}
-    if(n){zkill();zrender()}return n};
+    if(n){if(zst.undo){zst.undo=null;msg('msgz','')}zkill();zrender()}return n};
   /* 只读压缩包尾部的中央目录，取每个文件压缩后的大小（不把整个包再读一遍） */
   const zreadSizes=async blob=>{const map={};
     try{const tl=Math.min(blob.size,66000),tail=new Uint8Array(await blob.slice(blob.size-tl).arrayBuffer()),dv=new DataView(tail.buffer,tail.byteOffset,tail.byteLength);
@@ -3196,7 +3199,16 @@ hAll().then(a=>{histCount(a.length);
   $('zlist').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b||zst.busy)return;
     const id=+b.dataset.id,i=zst.items.findIndex(x=>x.id===id);if(i<0)return;
     delete zst.paths[zst.items[i].path];zst.items.splice(i,1);zkill();zrender()});
-  $('zclr').addEventListener('click',()=>{if(zst.busy)return;zst.items=[];zst.paths={};zst.dirs=[];zkill();zrender()});
+  /* 一键清空：整份列表先留着，点“撤销清空”就能原样拿回来；新选文件后旧的撤销作废 */
+  const zclearAll=()=>{if(zst.busy||!zst.items.length)return;
+    zst.undo={items:zst.items,paths:zst.paths,dirs:zst.dirs};
+    zst.items=[];zst.paths={};zst.dirs=[];zkill();zrender();
+    msg('msgz','已清空 '+zst.undo.items.length+' 个文件。点“撤销清空”可以找回。')};
+  const zundoClear=()=>{const u=zst.undo;if(zst.busy||!u)return;zst.undo=null;
+    zst.items=u.items;zst.paths=u.paths;zst.dirs=u.dirs;zkill();zrender();
+    msg('msgz','已恢复 '+zst.items.length+' 个文件。')};
+  $('zclr').addEventListener('click',zclearAll);
+  $('zundo').addEventListener('click',zundoClear);
   $('zsort').addEventListener('click',()=>{zst.sort=(zst.sort+1)%3;zrender()});
   $('zlevel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('zlevel').children)x.classList.toggle('on',x===b);$('zlevelhint').textContent=ZHINT[+b.dataset.v]||''});
   $('zgo').addEventListener('click',zrun);
