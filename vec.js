@@ -110,7 +110,7 @@ function sfnt(tb){const tags=Object.keys(tb).sort(),n=tags.length;let es=0;while
 const FONTS={};
 async function getFont(key){if(FONTS[key])return FONTS[key];
   FONTS[key]=(async()=>{const [fam,wt]=key.split('/');let bytes;
-    if(fam==='kai'){const r=await fetch(`fonts/lxgw-wenkai-tc-${wt}.woff`);if(!r.ok)throw new Error('font');bytes=new Uint8Array(await r.arrayBuffer())}
+    if(window.pressFonts?.[key])bytes=window.pressFonts[key];else if(fam==='kai'){const r=await fetch(`fonts/lxgw-wenkai-tc-${wt}.woff`);if(!r.ok)throw new Error('font');bytes=new Uint8Array(await r.arrayBuffer())}
     else{const r=await fetch(`fonts/noto-${fam==='sans'?'sans':'serif'}-sc-${wt}.js`);if(!r.ok)throw new Error('font');const t=await r.text();
       const a=t.indexOf("'",t.indexOf(','+wt+',')),b=t.indexOf("'",a+1);const bin=atob(t.slice(a+1,b));bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)}
     return loadFont(bytes)})();FONTS[key].catch(()=>{delete FONTS[key]});return FONTS[key]}
@@ -153,7 +153,7 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
     const a=f(fr.ux*fr.sx),b=f(-fr.uy*fr.sx),c=f(fr.uy),dd=f(fr.ux);
     const flush=()=>{if(seg){out+=`BT /${R.nm} ${f(px)} Tf ${seg.tm} Tm [${seg.tj}] TJ ET\n`;seg=null}};
     for(let i=0;i<ch.length;i++){const cp=ch[i].codePointAt(0);if(/\s/.test(ch[i]))continue;const g=F.cmap.get(cp);
-      if(!g){flush();const G=await fallback(fs,ch[i]);const [X,Y]=P(us[i],0);/* 图的中线对齐文字中线 */
+      if(!g){o.onFallback?.(ch[i]);flush();const G=await fallback(fs,ch[i]);const [X,Y]=P(us[i],0);/* 图的中线对齐文字中线 */
         const A=fr.ux*fr.sx,B=-fr.uy*fr.sx,C=fr.uy,D=fr.ux;/* u 轴、字头方向 */
         out+=`q ${f(A*G.wpt)} ${f(B*G.wpt)} ${f(C*G.hpt)} ${f(D*G.hpt)} ${f(X-C*G.hpt/2)} ${f(Y-D*G.hpt/2)} cm /${G.nm} Do Q\n`;continue}
       R.gids.add(g);const cid=F.cid(g);if(!R.uni.has(cid))R.uni.set(cid,ch[i]);const hex=cid.toString(16).padStart(4,'0'),w=F.adv(g)*sc;

@@ -1,0 +1,31 @@
+/* 纸色、墨绿、朱砂 */
+:root {
+ --bg:light-dark(#f4f2eb,#101917); --card:light-dark(#fffefa,#192622);
+ --ink:light-dark(#182e2a,#f1f4ed); --mut:light-dark(#556762,#afc1b9);
+ --red:light-dark(#1b6157,#236b60); --redink:light-dark(#165c50,#91d6c5);
+ --soft:light-dark(#e3f0e9,#213e38); --field:light-dark(#f4f6f2,#11201e);
+ --line:light-dark(#dce3dd,#344b44);
+}
+body .art{display:none}
+main.wrap .card{background:var(--card);border:1px solid var(--line);border-radius:17px;box-shadow:0 3px 12px #10292207}
+main.wrap .hero{background:#143932;color:#fff9ed;border:none;box-shadow:0 6px 16px #0d342017;isolation:isolate}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 110% 116%,transparent 0 12px,#f8dfa11a 13px 14px,transparent 15px 19px);mask-image:linear-gradient(90deg,transparent 36%,#000)}
+.hero #hTitle{font:600 clamp(21px,4vw,30px)/1.4 "Songti SC",STSong,serif;letter-spacing:.04em;color:inherit}
+.hero #hBy,.hero #demo{color:#e2ece1}
+.hero #chips span{background:#ffffff16;color:#fbf7e8;border-color:#ffffff25}
+.hero .thumb{box-shadow:0 5px 16px #00110b55;border-radius:3px 8px 8px 3px}
+.pressBrand{font-size:12px;letter-spacing:.22em;color:#edcf98;display:flex;gap:8px;align-items:center;margin-bottom:7px}
+.pressBrand:before{content:"";width:18px;height:2px;background:#df9566}
+#workflow{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #ffffff33;padding-top:12px;gap:4px}
+#workflow button{cursor:pointer;border:0;border-radius:8px;background:#ffffff0e;font:inherit;font-size:14px;color:#faf6eb;min-height:44px;padding:4px}
+#workflow button:hover,#workflow button:focus-visible{background:#ffffff27}
+#workflow button:disabled{opacity:.55;cursor:default}
+#workflow button:last-child:enabled{background:#e8d5ac;color:#143932;font-weight:600}
+#offlineState{grid-column:1/-1;color:#d5e9df;font-size:13px;line-height:1.6;margin:-8px 0 0}
+#pressInfo,#jobSummary{padding:14px;background:var(--field);border-inline-start:3px solid var(--redink);line-height:1.85;border-radius:6px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:var(--ink)}
+#press .row{flex-wrap:wrap}
+#press,#pdfcard,#edmode,#acc-size,#pfcard{scroll-margin-top:88px}
+main .sub{font-size:14px;line-height:1.7}
+main .b.pri,header .b.pri{background:var(--red);color:white}
+@media(max-width:480px){main.wrap .hero{gap:14px;padding:16px}#workflow button{font-size:13px}.hero .pressBrand{letter-spacing:.1em}#offlineState{font-size:12px}}
+.hero::after{width:auto;height:auto;border:none;border-radius:0;pointer-events:none}body{background:var(--bg)}
