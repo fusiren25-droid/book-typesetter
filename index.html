@@ -166,7 +166,7 @@ body{background:transparent}
 .vsz{font-variant-numeric:tabular-nums}
 .vstep{display:flex;align-items:center;gap:2px}.vstep .b{min-width:40px;padding:0 10px}
 .vstep span{min-width:52px;text-align:center;font-size:14px;color:#ddd;font-variant-numeric:tabular-nums}
-.tabs{touch-action:none;user-select:none;-webkit-user-select:none}
+.tabs{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 .lens{transition:width .3s cubic-bezier(.3,1.3,.5,1)!important;will-change:transform;transform-origin:center}
 .tabs button svg{transition:transform .25s cubic-bezier(.3,1.5,.5,1)}.tabs.drag button.hov svg{transform:scale(1.1)}
 .fab{touch-action:none;user-select:none;-webkit-user-select:none;will-change:transform}
@@ -836,12 +836,12 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.2.1</p>
+    <p class="ver">版本 1.2.2</p>
   </div>
 </main>
 
 <div class="dock">
-  <nav class="tabs glass" role="tablist" aria-label="设置分区"><span class="lens" id="lens" aria-hidden="true"></span>
+  <nav class="tabs glass" role="tablist" aria-label="设置分区">
     <button role="tab" data-t="file" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>文件</span><i class="bdg" id="bdg-file" hidden></i></button>
     <button role="tab" data-t="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.6a3.4 3.4 0 1 0 0 4.8"/></svg><span>版权</span></button>
     <button role="tab" data-t="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>版式</span></button>
@@ -1578,11 +1578,83 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen())closeV()});
 $('jump').addEventListener('change',()=>{const f=$('desk').querySelector(`[data-i="${$('jump').value}"]`);if(f)f.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 
 /* ---------- 分区标签 ---------- */
-const tabs=[...document.querySelectorAll('.tabs button')];
-function lens(now){const b=tabs.find(x=>x.getAttribute('aria-selected')==='true');if(!b)return;$('lens').style.width=b.offsetWidth+'px';if(window.LENS)LENS.to(b.offsetLeft-6,0,now===true)}
-addEventListener('resize',lens);
-function showTab(t){if(t==='page')t='text';if(t==='text')setTimeout(lvSoon,0);if(t==='copy')requestAnimationFrame(()=>{const r=$('cprows');r&&r._refit&&r._refit()});for(const b of tabs){const on=b.dataset.t===t;b.setAttribute('aria-selected',on);$('p-'+b.dataset.t).hidden=!on}lens();try{location.hash!=='#'+t&&history.replaceState(null,'','#'+t)}catch(e){}}
-tabs.forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.t);scrollTo({top:0})}));
+const tabBar=document.querySelector('.dock .tabs');
+const tabs=[...tabBar.querySelectorAll(':scope > button[data-t]')];
+function showTab(name){
+  const key=name==='page'||name==='struct'?'text':name;
+  if(!tabs.some(b=>b.dataset.t===key))return;
+  for(const button of tabs){
+    const active=button.dataset.t===key;
+    button.setAttribute('aria-selected',String(active));
+    button.tabIndex=active?0:-1;
+    $('p-'+button.dataset.t).hidden=!active;
+  }
+  try{if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)}catch{}
+  if(key==='copy')requestAnimationFrame(()=>{
+    if(!$('p-copy').hidden)$('cprows')._refit?.();
+  });
+}
+function activateTab(button){
+  const key=button.dataset.t;
+  const changed=button.getAttribute('aria-selected')!=='true';
+  showTab(key);
+  if(changed)$('p-'+key).scrollIntoView({block:'start',behavior:'instant'});
+  else scrollTo({top:0,behavior:'instant'});
+}
+for(const b of tabs){
+  const panel=$('p-'+b.dataset.t);
+  b.id='tab-'+b.dataset.t;
+  b.setAttribute('aria-controls',panel.id);
+  panel.setAttribute('role','tabpanel');
+  panel.setAttribute('aria-labelledby',b.id);
+  b.addEventListener('click',()=>activateTab(b));
+  b.addEventListener('keydown',e=>{
+    const i=tabs.indexOf(b),n=tabs.length;
+    const next={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];
+    if(!Number.isInteger(next))return;
+    e.preventDefault();
+    tabs[next].focus({preventScroll:true});
+    activateTab(tabs[next]);
+  });
+}
+// Leave taps to native buttons. Capture only confirmed horizontal drags.
+{
+  let gesture=null;
+  function hit(x){
+    return tabs.find(b=>{const r=b.getBoundingClientRect();return x>=r.left&&x<r.right});
+  }
+  function clear(){
+    gesture=null;
+    for(const b of tabs)b.classList.remove('hov');
+  }
+  tabBar.addEventListener('pointerdown',e=>{
+    if(e.button!==0||!e.isPrimary||!e.target.closest('button[data-t]'))return;
+    gesture={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};
+  });
+  tabBar.addEventListener('pointermove',e=>{
+    if(gesture?.id!==e.pointerId)return;
+    const dx=Math.abs(e.clientX-gesture.x),dy=Math.abs(e.clientY-gesture.y);
+    if(!gesture.drag){
+      if(Math.max(dx,dy)<10)return;
+      if(dy>=dx){clear();return}
+      try{tabBar.setPointerCapture(e.pointerId)}catch{clear();return}
+      gesture.drag=true;
+    }
+    const target=hit(e.clientX);
+    for(const b of tabs)b.classList.toggle('hov',b===target);
+  });
+  tabBar.addEventListener('pointerup',e=>{
+    if(gesture?.id!==e.pointerId)return;
+    const r=tabBar.getBoundingClientRect();
+    const target=gesture.drag&&e.clientY>=r.top&&e.clientY<=r.bottom&&hit(e.clientX);
+    clear();
+    if(target&&target.getAttribute('aria-selected')!=='true')activateTab(target);
+  });
+  for(const type of ['pointercancel','lostpointercapture'])tabBar.addEventListener(type,e=>{
+    if(gesture?.id===e.pointerId&&(type==='pointercancel'||e.target===tabBar))clear();
+  });
+  window.addEventListener('blur',clear);
+}
 /* 三步引导 */
 /* 一键套用样式 */
 const PRESET={std:{fs:10.5,lh:1.8,ls:0,ps:0,mt:20,mb:20,mi:20,mo:16},air:{fs:11.5,lh:2,ls:3,ps:0,mt:22,mb:22,mi:22,mo:18},tight:{fs:10,lh:1.6,ls:0,ps:0,mt:16,mb:16,mi:18,mo:14},big:{fs:13,lh:1.9,ls:2,ps:0,mt:22,mb:22,mi:22,mo:18}};
@@ -1592,8 +1664,13 @@ for(const b of [...$('presets').children].filter(x=>x.tagName==='BUTTON'))b.addE
 for(const id of ['fs','lh','ls','ps','mt','mb','mi','mo'])$(id).addEventListener('input',markPreset);
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('.acc'))try{sums()}catch(_){}});document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.acc'))try{sums()}catch(_){}});
 markPreset();
-{const h=location.hash.slice(1);if(['file','page','text','copy','out'].includes(h))showTab(h);else if(h==='struct')showTab('page')}
-lens();try{document.fonts.ready.then(lens)}catch(e){}
+function restoreTab(){
+  const name=location.hash.slice(1);
+  showTab(['file','page','text','copy','out','struct'].includes(name)?name:'file');
+}
+restoreTab();
+addEventListener('hashchange',restoreTab);
+
 
 /* ---------- 文件导入 ---------- */
 const msg=(id,t)=>{const e=$(id);e.textContent=t;e.classList.toggle('err',/失败|未能|不能|无法|错误|不够|取消/.test(t))};
@@ -2388,26 +2465,6 @@ function Elastic(el,o){const S={x:0,y:0,vx:0,vy:0,drag:false,press:0,raf:0,last:
     else{S.x=S.y=S.vx=S.vy=S.press=0;S.raf=0;S.last=0;el.style.transform=''}};
   const go=()=>{if(RM){draw();return}if(!S.raf){S.last=0;S.raf=requestAnimationFrame(tick)}};
   S.grab=()=>{S.drag=true;go()};S.move=(x,y)=>{S.x=x;S.y=y;go()};S.drop=()=>{S.drag=false;go()};return S}
-window.LENS=Spring($('lens'),{k:520,c:29,lift:.04,squish:.00016,popx:.16,popy:.42});lens(true);addEventListener('resize',()=>lens(true));
-/* 底部导航：栏本身不动；按住小球可以在原地上下左右拉，左右滑有磨砂阻力，松手弹回 */
-{const bar=document.querySelector('.tabs'),L=$('lens');let st=null,justDragged=false;
-  /* 磨砂感：小球只跟手指走八成多，而且在每个栏位附近会“粘”一下，越过中间才跳到下一格 */
-  const detent=r=>r;
-  /* 松手时：没拉过本格的六成就回到原来那格，不会一甩就换页 */
-  const pick=()=>{const W=L.offsetWidth||1,i=Math.round(LENS.x/W);return tabs[Math.max(0,Math.min(tabs.length-1,i))]};
-  bar.addEventListener('pointerdown',e=>{if(e.button)return;const br=bar.getBoundingClientRect();st={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,ox:LENS.x,bx:br.left,home:null};
-    const sel=tabs.find(x=>x.getAttribute('aria-selected')==='true'),r=sel&&sel.getBoundingClientRect();
-    st.onBall=!!(r&&e.clientX>=r.left&&e.clientX<=r.right);if(st.onBall){st.home=tabs.indexOf(sel);LENS.grab();try{bar.setPointerCapture(e.pointerId)}catch(_){}}});
-  bar.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
-    if(!st.moved&&Math.hypot(dx,dy)<6)return;
-    if(!st.moved){st.moved=true;bar.classList.add('drag');if(!st.onBall){LENS.grab();st.ox=e.clientX-st.bx-6-L.offsetWidth/2;try{bar.setPointerCapture(e.pointerId)}catch(_){}}}
-    const w=L.offsetWidth,max=bar.clientWidth-12-w,raw=detent(st.ox+dx),x=raw<0?rubber(raw,10):raw>max?max+rubber(raw-max,10):raw;
-    /* 只有小球跟着手指：上下拉会被拉长一点，整条栏不动 */
-    LENS.move(x,rubber(dy,12));const b=pick();for(const t of tabs)t.classList.toggle('hov',t===b)});
-  const end=e=>{if(!st||e.pointerId!==st.id)return;const moved=st.moved,tgt=moved?pick():null;st=null;bar.classList.remove('drag');for(const t of tabs)t.classList.remove('hov');LENS.drop();
-    if(moved){justDragged=true;setTimeout(()=>justDragged=false,0);const cur=tabs.find(x=>x.getAttribute('aria-selected')==='true');if(tgt!==cur){showTab(tgt.dataset.t);scrollTo({top:0})}else lens()}else lens()};
-  bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
-  bar.addEventListener('click',e=>{if(justDragged){e.stopPropagation();e.preventDefault()}},true)}
 /* 右边的翻书圆球：固定在原位，按住往哪边拉就往哪边伸长一点，松手弹回；轻点打开翻书 */
 {const F=$('fab'),FS=Elastic(F,{travel:4,stretch:.1,span:220,lift:.06,k:640,c:25});let st=null,justDragged=false;
   F.addEventListener('pointerdown',e=>{if(e.button)return;st={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};FS.grab();try{F.setPointerCapture(e.pointerId)}catch(_){}});
@@ -2863,7 +2920,7 @@ async function setLang(l,quiet){if(l==='zh-Hant'&&!UIL.cc){try{await load(LIB.oc
     const E=window.I18N_EN;UIL.en={d:E.d,s:E.s,rx:E.r.map(([a,b])=>[new RegExp(a),b])}}catch(e){if(!quiet)toast('English 词表没加载成功，请稍后再试');l='zh-Hans'}}
   UIL.cur=l;UIL.cache.clear();try{localStorage.setItem('bt-lang',l)}catch(e){}
   document.documentElement.lang=l==='en'?'en':l==='zh-Hant'?'zh-TW':'zh-CN';i18nTree(document.body);document.title=trText(DOCT);
-  for(const b of [...$('lang').children].filter(x=>x.tagName==='BUTTON'))b.classList.toggle('on',b.dataset.v===l);try{lens()}catch(e){}try{goFix()}catch(e){}}
+  for(const b of [...$('lang').children].filter(x=>x.tagName==='BUTTON'))b.classList.toggle('on',b.dataset.v===l);try{goFix()}catch(e){}}
 $('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.v!==UIL.cur)setLang(b.dataset.v)});
 {let l='zh-Hans';try{l=localStorage.getItem('bt-lang')||'zh-Hans'}catch(e){}
   for(const b of [...$('lang').children].filter(x=>x.tagName==='BUTTON'))b.classList.toggle('on',b.dataset.v===l);if(l!=='zh-Hans')setLang(l,true)}

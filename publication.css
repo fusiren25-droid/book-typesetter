@@ -41,3 +41,11 @@ main .b.pri,header .b.pri{background:var(--red);color:white}
 .inkbox input[type=file]{width:100%;font-size:14px}
 #inkMode{scroll-margin-top:100px}
 #inkHint,#coverMode{overflow-wrap:anywhere}
+/* 底栏高亮和可见面板共用同一选中状态。 */
+.dock .tabs > button[aria-selected=true]{
+ background:var(--soft)!important;color:var(--redink);font-weight:650;
+}
+.dock .tabs > button[aria-selected=true] svg{color:currentColor}
+.dock .tabs > button.hov{outline:2px solid var(--redink);outline-offset:-3px}
+.dock .tabs > button > *{pointer-events:none}
+main.wrap > [role=tabpanel]{scroll-margin-top:calc(78px + env(safe-area-inset-top))}
