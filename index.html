@@ -791,10 +791,20 @@ html{touch-action:manipulation}
     </section>
     <section class="card" id="chcard">
       <div class="acc-list">
+      <details class="acc" id="press"><summary><b>送印清单</b><span>版心、书帖与补白</span><i class="chev" aria-hidden="true"></i></summary>
+        <div class="accb">
+          <label class="f" for="signatureSize">每帖页数</label>
+          <select id="signatureSize"><option>4</option><option>8</option><option selected>16</option><option>32</option></select>
+          <p id="pressInfo" class="sub" style="white-space:pre-line" aria-live="polite"></p>
+          <p class="sub">按全书内文等帖试算，含已有空白页，排除封面、封底及随封面加入的空白背面。不会自动补页或改变封面尺寸。混帖、纸厚与最终书脊请与印厂确认。</p>
+          <button id="pressSave" class="b pri">下载送印清单 TXT</button>
+          <div id="pressMsg" class="msg" role="status"></div>
+        </div>
+      </details>
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.0.6.6</p>
+    <p class="ver">版本 1.0.6.7</p>
   </div>
 </main>
 
@@ -2012,7 +2022,13 @@ exSync();
 
 /* ---------- 封面展开图：封底 + 书脊 + 封面 ---------- */
 let CVPDF=null,CVJPG=null,cvTouched=false;
-const innerPages=()=>book?book.pages.filter(p=>p.kind!=='cover'&&p.kind!=='back').length:0;
+function innerPages(){
+  if(!book)return 0;
+  const pages=book.pages;
+  const front=pages[0]?.kind==='cover'?(pages[1]?.kind==='blank'?2:1):0;
+  const back=pages[pages.length-1]?.kind==='back'?1:0;
+  return pages.length-front-back;
+}
 const spineMM=()=>Math.round(Math.ceil(innerPages()/2)*(+$('paper').value||.1)*10)/10;
 function spInfo(){if(!book){$('spinfo').textContent='先导入书稿。';return}const n=innerPages();$('spinfo').textContent=`书脊宽 ${spineMM()} 毫米（内文 ${n} 页，${Math.ceil(n/2)} 张纸）。整张展开尺寸 ${(2*S.w+spineMM()+2*(+$('flap').value||0)+6).toFixed(1)}×${S.h+6} 毫米（含出血${+$('flap').value?'、两边勒口':''}）。`}
 function avgColor(im){try{const c=document.createElement('canvas');c.width=8;c.height=32;const x=c.getContext('2d');const iw=im.naturalWidth,ih=im.naturalHeight;x.drawImage(im,0,0,Math.max(1,iw*.05),ih,0,0,8,32);
@@ -2027,7 +2043,18 @@ function vText(c,str,cx,y0,maxH,sz,wt,color){/* 书脊上竖着写的字 */
   return cols.length?cols[0].end:0}
 let CVPOS={x:.5,y:.2},CVBOX=null;
 /* 书号转成 EAN-13：10 位的旧书号前面补 978 并重算校验位 */
-function isbn13(v){let d=String(v).replace(/[^0-9Xx]/g,'');if(d.length===10)d='978'+d.slice(0,9);else if(d.length!==13)return'';if(d.length===12||d.length===13){const b=d.slice(0,12);let s=0;for(let i=0;i<12;i++)s+=(+b[i])*(i%2?3:1);return b+((10-s%10)%10)}return''}
+function isbn13(v){
+  let d=String(v).normalize('NFKC').trim().replace(/^ISBN(?:-1[03])?\s*:?/i,'').replace(/[\s‐‑–—-]/g,'').toUpperCase();
+  if(/^\d{9}[\dX]$/.test(d)){
+    const sum=[...d].reduce((n,c,i)=>n+(c==='X'?10:Number(c))*(10-i),0);
+    if(sum%11)return '';
+    d='978'+d.slice(0,9);
+  }else if(!/^97[89]\d{10}$/.test(d)||d.startsWith('9790'))return '';
+  const base=d.slice(0,12);
+  const sum=[...base].reduce((n,c,i)=>n+Number(c)*(i%2?3:1),0);
+  const code=base+((10-sum%10)%10);
+  return d.length===12||d===code?code:'';
+}
 function eanBits(e){const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'],G=L.map(x=>[...x].reverse().map(c=>c==='1'?'0':'1').join('')),R=L.map(x=>[...x].map(c=>c==='1'?'0':'1').join('')),P=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
   let s='101';const p=P[+e[0]];for(let i=1;i<7;i++)s+=(p[i-1]==='L'?L:G)[+e[i]];s+='01010';for(let i=7;i<13;i++)s+=R[+e[i]];return s+'101'}
 function drawSpread(k){const W=book.PW,H=book.PH,sp=spineMM()*MM,bl=3*MM,M=9*MM,FL=(+$('flap').value||0)*MM,TW1=2*W+sp,TW2=TW1+2*FL,bg=$('cvcolor').value,ink=lum(bg)>150?'#1d1b18':'#fff';
@@ -2619,7 +2646,7 @@ $('grange').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(
 /* ---------- 自动检查：改完稍等一下就查一遍，问题数显示在底栏 ---------- */
 function badges(){for(const[id,n]of[['bdg-file',CKN],['bdg-out',PFN]]){const b=$(id);b.hidden=!n;b.textContent=n>99?'99+':n}
   $('pfcard').hidden=!PFN||(typeof FMT!=='undefined'&&FMT!=='pdf');$('pfh').textContent=`印前检查：有 ${PFN} 处要注意`;$('pfok').hidden=!book||!!PFN}
-let acT=0;function autoChk(){if(AUTOCP&&book){AUTOCP=false;if($('cp').checked)setTimeout(()=>{try{cpFill()}catch(e){}},0)}clearTimeout(acT);const huge=$('txt').value.length>1500000;acT=setTimeout(()=>{if(!book){CKN=PFN=0;badges();return}try{const d=$('cvgo').closest('details');if(d&&d.open)cvPreview()}catch(e){}if(huge){CKN=0;$('cksum').textContent='这本书很长，为了不卡，不自动检查。要检查请点“重新检查”（要几秒钟）。'}else try{checkRun()}catch(e){}try{preflight()}catch(e){}badges()},huge?4000:1800)}
+let acT=0;function autoChk(){refreshPress();if(AUTOCP&&book){AUTOCP=false;if($('cp').checked)setTimeout(()=>{try{cpFill()}catch(e){}},0)}clearTimeout(acT);const huge=$('txt').value.length>1500000;acT=setTimeout(()=>{if(!book){CKN=PFN=0;badges();return}try{const d=$('cvgo').closest('details');if(d&&d.open)cvPreview()}catch(e){}if(huge){CKN=0;$('cksum').textContent='这本书很长，为了不卡，不自动检查。要检查请点“重新检查”（要几秒钟）。'}else try{checkRun()}catch(e){}try{preflight()}catch(e){}badges()},huge?4000:1800)}
 
 /* ---------- 自动保存提示 ---------- */
 function flashSaved(){const sv=$('saved');sv.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-4px"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 9.3 4.4 4.4 0 0 0 7 18z"/><path d="m9.5 13 2 2 3.5-3.5"/></svg><span> 已保存</span>';
@@ -2757,18 +2784,57 @@ function chStats(){const box=$('chstat');if(!book){box.innerHTML='<p class="sub"
   const tc=book.toc.filter(e=>e.lv<2);rows.forEach(r=>{const i=tc.findIndex(e=>e.s===r.t);if(i>=0){r.p=tc[i].p;r.pe=(tc[i+1]?tc[i+1].p:book.body)-tc[i].p}});
   const max=Math.max(1,...rows.map(r=>r.n)),avg=rows.reduce((a,r)=>a+r.n,0)/Math.max(1,rows.length);
   box.innerHTML=rows.filter(r=>r.n).map(r=>`<div class="chrow"><div class="n"><b translate="no">${esc(r.t.length>18?r.t.slice(0,18)+'…':r.t)}</b><span>${(r.n/10000).toFixed(r.n>=10000?1:2)} 万字${r.pe?` · ${r.pe} 页`:''}</span></div><i style="width:${(r.n/max*100).toFixed(1)}%;${r.n<avg*.5||r.n>avg*1.8?'background:#d99a2b':''}"></i></div>`).join('')+`<p class="sub" style="margin-top:8px">平均每章 ${(avg/10000).toFixed(2)} 万字。黄色的明显比平均短或长。</p>`}
+function pressPlan(){
+  const n=innerPages(),size=Number($('signatureSize').value);
+  const count=Math.ceil(n/size),pad=count*size-n;
+  const summary=`内文 ${n} 页，每帖 ${size} 页，共 ${count} 帖，需补 ${pad} 页。`;
+  const width=S.w-S.mi-S.mo,height=S.h-S.mt-S.mb;
+  const cols=!S.vert&&S.cols===2?2:1;
+  const across=(width*MM-(cols-1)*S.fs*1.6)/cols;
+  const chars=Math.floor((S.vert?height*MM:across)/S.fs);
+  const rows=Math.floor((S.vert?across:height*MM)/(S.fs*S.lh));
+  const grid=chars>0&&rows>0?`${S.vert?'竖排':'横排'}，${cols} 栏，每栏约 ${rows} 行 × ${chars} 个全角字（不计字距、标题和段间距）`:'版心过小，请检查边距或字号';
+  const paper=$('paper'),thick=Number(paper.value);
+  const lines=[
+    `《${S.title||'未命名'}》 ${S.author||''}`,
+    `成品 ${S.w} × ${S.h} mm，版心 ${+width.toFixed(2)} × ${+height.toFixed(2)} mm`,
+    `边距（毫米）上 ${S.mt} / 下 ${S.mb} / 内 ${S.mi} / 外 ${S.mo}`,
+    grid,summary,
+    `${paper.selectedOptions[0].text}，估算单叶厚度 ${thick} mm`,
+    `当前书脊约 ${spineMM()} mm，补齐后 ${n+pad} 页，书脊约 ${((n+pad)/2*thick).toFixed(1)} mm`
+  ];
+  return {pad,summary,lines};
+}
+function refreshPress(){
+  $('pressSave').disabled=!book;
+  $('pressInfo').textContent=book?pressPlan().lines.join('\n'):'请先导入书稿。';
+}
+$('press').addEventListener('toggle',refreshPress);
+$('signatureSize').addEventListener('change',()=>{preflight();badges()});
+$('paper').addEventListener('change',refreshPress);
+$('pressSave').addEventListener('click',()=>{
+  if(!book)return;
+  preflight();badges();
+  const checks=Array.from($('pflist').children,item=>item.textContent);
+  const report=[...pressPlan().lines,'全书试算，未自动补页。纸厚、拼帖与书脊请交印厂复核。','','印前检查',...checks];
+  saveFile('送印清单.txt','\uFEFF'+report.join('\r\n'),'pressMsg');
+});
 /* 印前检查 */
 let PFN=0;
-function preflight(){let imp=0;const L=[],add=(lv,t,im)=>{if(lv==='bad'||(lv==='warn'&&im))imp++;L.push(`<li class="${lv}"><b>${lv==='ok'?'✓':'!'}</b><span>${t}</span></li>`)};if(!book){$('pflist').innerHTML='<li class="warn"><b>!</b><span>先导入一本书稿。</span></li>';PFN=0;return 0}
+function preflight(){refreshPress();let imp=0;const L=[],add=(lv,t,im)=>{if(lv==='bad'||(lv==='warn'&&im))imp++;L.push(`<li class="${lv}"><b>${lv==='ok'?'✓':'!'}</b><span>${t}</span></li>`)};if(!book){$('pflist').innerHTML='<li class="warn"><b>!</b><span>先导入一本书稿。</span></li>';PFN=0;return 0}
   let low=[],bad=[];book.pages.forEach((p,i)=>p.ops.forEach(o=>{if(o.k==='img'&&o.id&&IMGS[o.id]&&IMGS[o.id].el){const dpi=IMGS[o.id].el.naturalWidth/(o.w/72);if(dpi<150)bad.push(i);else if(dpi<250)low.push(i)}}));
   if(bad.length)add('bad',`有 ${bad.length} 处插图清晰度不到 150 dpi，印出来会糊（${bad.slice(0,5).map(i=>label(i)).join('、')}）。请换更清楚的原图。`);
   if(low.length)add('warn',`有 ${low.length} 处插图在 150～250 dpi 之间，印刷勉强可以，最好换清楚一点的。`,1);
   if(!bad.length&&!low.length)add('ok','插图清晰度都够印刷（250 dpi 以上），或者书里没有插图。');
   if(COVER){const need=(book.PW+3*MM)/72*300;const ok=COVER.naturalWidth>=need*.8;add(ok?'ok':'warn',ok?'封面图清晰度够用。':`封面图只有 ${COVER.naturalWidth} 像素宽，印刷建议至少 ${Math.round(need)} 像素。`,1)}else add('warn','还没有封面图；封面展开图会用文字封面。');
   let over=0;book.pages.forEach(p=>p.ops.forEach(o=>{if(o.k==='t'&&(o.x<-1||o.x>book.PW+1||o.y>book.PH))over++}));add(over?'bad':'ok',over?`有 ${over} 处文字超出了纸张，请检查页边距。`:'没有文字超出版面。');
-  const isb=isbn13($('cf-isbn').value||'');add(isb?'ok':'warn',isb?`书号 ${isb}，封底条形码可以自动生成。`:'版权页还没有书号（ISBN），封底不会有条形码。');
+  const rawISBN=$('cf-isbn').value.trim(),isb=isbn13(rawISBN);
+  if(rawISBN&&!isb)add('bad','书号格式、前缀或校验位有误，请核对 ISBN。封底将跳过条形码。');
+  else add(isb?'ok':'warn',isb?'书号 '+isb+' 通过校验。':'版权页还没有书号（ISBN），封底不会有条形码。');
   add(S.cp&&$('copy').value.trim()?'ok':'warn',S.cp&&$('copy').value.trim()?'有版权页。':'没有版权页，正式出版一般需要。');
-  const n=book.pages.length;add(n%16===0?'ok':'warn',n%16===0?`共 ${n} 页，正好是 16 的倍数。`:`共 ${n} 页。印刷厂通常按 16 页（或 8 页）一帖装订，可能会在书末补 ${16-n%16} 页空白。`);
+  const plan=pressPlan();
+  add(plan.pad?'warn':'ok',plan.summary);
+  if($('prange').value.trim())add('warn','已设样章范围，送印全书前请清空页码范围。',1);
   add(spineMM()>=4?'ok':'warn',spineMM()>=4?`书脊 ${spineMM()} 毫米，可以印书名。`:`书脊只有 ${spineMM()} 毫米，太窄，书脊上不印字。`);
   add($('pdfprint').checked&&$('dpi').value==='300'?'ok':'warn',$('pdfprint').checked&&$('dpi').value==='300'?'PDF 已设为印刷用（300 dpi、出血和裁切线）。':'送印刷前，在“导出”里打开“印刷用”，清晰度选 300 dpi。');
   $('pflist').innerHTML=L.join('');PFN=imp;return imp}
