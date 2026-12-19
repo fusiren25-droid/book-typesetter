@@ -11,3 +11,9 @@ Object.assign(window.I18N_EN.d,{
  "导入书稿或从本机书架继续":"Import a draft or open a local book",
  "粘贴或输入书稿，使用 # 标记章标题、## 标记小节":"Paste or type a draft. Use # for chapters and ## for sections."
 });
+Object.assign(window.I18N_EN.d,{
+ "首页":"Home","快捷工具":"Quick tools","导入书稿":"Import","添加文件":"Add file","打开示例":"Try a sample",
+ "导入文件，或在下方直接写作":"Import a file or start writing below",
+ "粘贴书稿，或从这里开始写…":"Paste your manuscript or start writing…",
+ "支持 Word、PDF、EPUB、TXT、Markdown、HTML、ODT、RTF，多个文件按顺序合并。":"Import Word, PDF, EPUB, TXT, Markdown, HTML, ODT or RTF. Files are merged in order."
+});
