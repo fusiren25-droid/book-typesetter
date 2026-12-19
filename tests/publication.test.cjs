@@ -46,8 +46,8 @@ test('离线安装、断网导航、非本应用缓存保护、资源完整性',
   });
   await send('install');await send('activate');
   assert.deepEqual(removed,['book-typesetter:'+scope+':1.3.1']);
-  assert.ok(saved.has(scope+'publication.css?v=1.3.5'));
-  assert.ok(saved.has(scope+'publication.js?v=1.3.5'));
+  assert.ok(saved.has(scope+'publication.css?v=1.3.6'));
+  assert.ok(saved.has(scope+'publication.js?v=1.3.6'));
   assert.ok(!saved.has(scope+'publication.css'));
   offline=true;
   const response=await send('fetch',{request:{method:'GET',mode:'navigate',url:scope+'?from=home'}});
@@ -138,4 +138,15 @@ test('侧栏滚动区与底部工具栏分开，弹层停用编辑器底栏并�
   assert.match(css,/background:none;\s*\}\s*#menu \.sideFoot > div/);
   assert.match(css,/body:has\(> :is\(\.sheet,\.guide,\.lbox,\.viewer\):not\(\[hidden\]\)\) > :is\(\.dock/);
   assert.match(css,/#menu \.sideFoot > div\{\s*isolation:auto;[\s\S]*?backdrop-filter:none;/);
+});
+test('顶栏搜索直达，专业工具深链会展开折叠区',()=>{
+  const html=fs.readFileSync('index.html','utf8');
+  assert.match(html,/id="topFind"[^>]*aria-controls="srsheet"/);
+  assert.match(html,/\$\('topFind'\)\.addEventListener\('click',searchTools\)/);
+  const reveal=html.match(/function revealTool\(el\)\{[\s\S]*?\n\}/)[0];
+  const f=vm.runInNewContext(reveal+';revealTool');
+  const outer={tagName:'DETAILS',open:false,parentElement:{closest:()=>null}};
+  const inner={tagName:'DETAILS',open:false,parentElement:{closest:()=>outer}};
+  const target={tagName:'SELECT',parentElement:{closest:()=>inner}};
+  f(target);assert.ok(outer.open&&inner.open);
 });

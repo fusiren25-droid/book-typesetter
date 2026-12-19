@@ -337,3 +337,52 @@ body > .guide{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-
 :root.opaque body > #menu:not([hidden]){
  -webkit-backdrop-filter:none;backdrop-filter:none;
 }
+
+/* Workbench shortcuts use the same rounded smoke glass as the drawer. */
+#topFind{
+ display:grid;place-items:center;width:44px;min-width:44px;min-height:44px;
+ background:transparent;border:0;border-radius:999px;color:var(--ink);padding:0;
+ box-shadow:none;touch-action:manipulation;
+}
+#topFind svg{width:19px;height:19px}
+#topFind:active,#undo:not(:disabled):active,#go:active{background:var(--soft)}
+.top .tpill.tr{gap:1px;padding:1px 4px}
+.top .tpill.tr #undo{min-width:40px;padding:0;justify-content:center}
+.top .tpill.tr #go{min-width:0;padding-inline:11px;white-space:nowrap}
+#srsheet #srq{
+ margin-top:4px;width:100%;min-height:46px;border-radius:999px;
+ background:var(--field);border:1px solid var(--overlap-line);padding:8px 16px;
+}
+#srsheet #srl li:has(>button){padding:0;display:block}
+#srsheet #srl li>button{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;
+ padding:9px 12px;border:0;border-radius:14px;background:transparent;color:inherit;
+ text-align:left;font:inherit;cursor:pointer;overflow-wrap:anywhere;
+}
+#srsheet #srl li>button>span{max-width:48%;text-align:right;font-size:12px;color:var(--mut)}
+#srsheet #srl li:has(>button):hover{background:none}
+#srsheet #srl li>button:hover,#srsheet #srl li>button:active{background:var(--soft)}
+#srsheet #srl:has(li[data-q]){display:flex;flex-wrap:wrap;gap:6px}
+#srsheet #srl:has(li[data-q]) .empty{flex-basis:100%;padding:6px 0 1px}
+#srsheet #srl li[data-q]>button{width:auto;border:1px solid var(--overlap-line);border-radius:999px;min-height:40px}
+@media(max-width:640px){
+ #srsheet{align-items:flex-start;padding-top:calc(18px + env(safe-area-inset-top))}
+ #srsheet .sheetbox.glass{max-height:min(67dvh,560px)}
+ #srsheet .shead span{display:none}
+}
+/* Secondary operations are native disclosures, without another sheet or blur layer. */
+.quietFold{margin:4px 0}
+.quietFold>summary{min-height:44px;display:flex;align-items:center;gap:12px;justify-content:space-between;list-style:none;color:var(--ink);cursor:pointer;font:inherit}
+.quietFold>summary::-webkit-details-marker{display:none}
+.quietFold>summary b{font-weight:500}
+.quietFold>summary::after{content:"";width:7px;height:7px;margin-inline:6px;flex:none;border:solid var(--mut);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.quietFold[open]>summary::after{transform:rotate(225deg)}
+#menu .quietFold>summary,#menu #outline>summary{padding-inline:4px;min-height:46px}
+#menu .sideFrequent{display:grid;gap:2px;margin:8px 0}
+#menu #sideTools .quietFold>summary,#menu #sideBackup>summary{color:var(--mut);font-size:15px}
+#menu .quietFold .sideGrid{padding:0 0 8px 4px}
+#shortcuts[open] .tools4{margin-top:4px;margin-bottom:10px}
+#printColors{border-block:1px solid var(--line);margin:14px 0}
+#printColors>summary{font-size:15px}
+#printColors[open] .inkbox{margin-top:2px;margin-bottom:12px}
+#goAdvanced{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 2px;font:inherit;font-weight:550;color:var(--redink);text-decoration:none}

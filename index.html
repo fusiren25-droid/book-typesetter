@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>图书自动排版</title>
-<meta name="book-typesetter-version" content="1.3.5">
+<meta name="book-typesetter-version" content="1.3.6">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -526,16 +526,16 @@ html{touch-action:manipulation}
 
 #go{justify-content:center;text-align:center}
 </style>
-<link rel="stylesheet" href="publication.css?v=1.3.5">
+<link rel="stylesheet" href="publication.css?v=1.3.6">
 <script src="press-color.js"></script>
-<script src="publication.js?v=1.3.5"></script>
+<script src="publication.js?v=1.3.6"></script>
 </head>
 <body>
 <header class="top">
   <div class="bar1">
     <button class="b menub glass" id="menub" aria-label="打开侧边栏" aria-controls="menu" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h12"/></svg></button>
     <span class="saved" id="saved" aria-live="polite"></span>
-    <div class="tpill tr glass"><button class="b" id="undo" title="撤销上一步" aria-label="撤销上一步" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>撤销</button>
+    <div class="tpill tr glass"><button type="button" class="b" id="topFind" aria-label="搜索功能" title="搜索功能" aria-controls="srsheet" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0ZM15 15l5 5"/></svg></button><button class="b" id="undo" title="撤销上一步" aria-label="撤销上一步" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>撤销</button>
 <button class="b pri" id="go">生成 PDF</button></div>
   </div>
 </header>
@@ -584,9 +584,10 @@ html{touch-action:manipulation}
         <ul class="hits" id="ckhits"></ul>
         <p class="sub ckabout">会查：英文标点、引号括号不成对、多余空格、重复标点、简繁混用，以及“据报道”“综上所述”这类写法。点一条就跳到那一页去改。</p>
       </div>
-      <div class="tools4"><button class="b" id="zhtog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span id="zhlbl">转繁体</span></button><button class="b" id="vtog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><path d="M8 4v14l-3.5-3.5M16 20V6l3.5 3.5"/></svg><span id="vlbl">竖排</span></button><button class="b" id="insimg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m20.5 16-4.5-4.5L7 19"/></svg><span>插图</span></button><button class="b" id="tidy" title="从 Word 复制粘贴进来的稿子，把开头的书名、作者和原有目录移走"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m15 17 2 2 4-4"/></svg><span>整理</span></button></div>
       <div hidden><button id="s2t"></button><button id="t2s"></button><button id="vtrad"></button></div>
-    <details class="shortcuts" id="shortcuts"><summary><b>快捷工具</b></summary><nav id="workflow" aria-label="出版快捷操作">
+    <details class="shortcuts" id="shortcuts"><summary><b>稿件工具</b></summary>
+      <div class="tools4"><button class="b" id="zhtog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg><span id="zhlbl">转繁体</span></button><button class="b" id="vtog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><path d="M8 4v14l-3.5-3.5M16 20V6l3.5 3.5"/></svg><span id="vlbl">竖排</span></button><button class="b" id="insimg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m20.5 16-4.5-4.5L7 19"/></svg><span>插图</span></button><button class="b" id="tidy" title="从 Word 复制粘贴进来的稿子，把开头的书名、作者和原有目录移走"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;margin-right:5px"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m15 17 2 2 4-4"/></svg><span>整理</span></button></div>
+    <nav id="workflow" aria-label="出版快捷操作">
       <button id="quickProof" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M3 11h9M3 17h5m4 0 3 3 6-8"/></svg>校对书稿</button>
       <button id="quickLayout"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 9h16M10 9v11"/></svg>调整开本</button>
       <button id="quickBackup" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>备份工程</button>
@@ -780,6 +781,7 @@ html{touch-action:manipulation}
       <p class="sub" id="dpihint" style="margin:8px 0 0"></p>
       <select id="dpi" hidden><option value="phone">手机阅读版 · 文件最小</option><option value="150">150 dpi · 电脑阅读</option><option value="220" selected>220 dpi · 通用</option><option value="300">300 dpi · 送印刷</option></select>
       <div class="sw"><label>嵌入矢量文字与线条<input id="pdfvec" type="checkbox" checked></label><label>印刷用：3 毫米出血和裁切线<input id="pdfprint" type="checkbox"></label><label id="pdftxtrow"><span>文字可以选中、搜索<small id="txtnote">矢量字本来就能</small></span><input id="pdftxt" type="checkbox" checked></label></div>
+      <details id="printColors" class="quietFold"><summary><b>印刷色彩与 ICC</b></summary>
       <fieldset class="inkbox">
         <legend>印刷色彩 · 内文与封面 PDF</legend>
         <label class="f" for="inkMode">输出模式</label>
@@ -796,7 +798,7 @@ html{touch-action:manipulation}
         <p class="sub" id="inkHint" role="status"></p>
         <div class="sw"><label>严格矢量文字 · 遇到缺字停止生成<input type="checkbox" id="strictType"></label></div>
         <p class="sub">矢量模式保留文字与线条，照片仍为位图。严格模式关闭时，缺字使用系统字形图片并列出提示。</p>
-      </fieldset>
+      </fieldset></details>
       <div class="exopt">
         <div class="exrow"><span>页数</span><div class="seg" id="rngseg"><button data-v="all" class="on">整本</button><button data-v="part">样章</button></div></div>
         <div id="rngbox" hidden><div class="rchips" id="rchips"><button data-r="1-10">前 10 页</button><button data-r="1-30">前 30 页</button><button data-r="1-50">前 50 页</button></div>
@@ -835,7 +837,7 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.3.5</p>
+    <p class="ver">版本 1.3.6</p>
   </div>
 </main>
 
@@ -872,7 +874,8 @@ html{touch-action:manipulation}
   <div class="shead"><b>生成 PDF</b><span>选用途，清晰度和印刷设置自动配好</span><button class="x" id="gox" aria-label="关闭">×</button></div>
   <div class="szgrid gogrid" id="gogrid"><button data-v="phone"><b>手机、平板看</b><small>文件最小，发微信方便</small></button><button data-v="220"><b>电脑看、打印</b><small>通用清晰度</small></button><button data-v="print"><b>送印刷厂</b><small>300 dpi，出血和裁切线</small></button><button data-v="sample"><b>样章</b><small>只导出部分正文页</small></button></div>
   <div id="gosample" hidden><label class="f" for="grange">导出哪些正文页</label><div class="row" style="margin-top:0;flex-wrap:nowrap"><input id="grange" type="text" placeholder="例如 1-30" autocomplete="off" style="flex:1"><button class="b pri" id="gsgo">生成样章</button></div></div>
-  <p class="sub" style="margin-top:10px" id="gonote">更细的设置（矢量字等）在“导出”里。</p>
+  <p class="sub" style="margin:10px 0 0" id="gonote"></p>
+  <button type="button" class="linkb" id="goAdvanced" aria-controls="p-out">所有导出设置</button>
 </div></div>
 <div class="sheet" id="srsheet" hidden role="dialog" aria-modal="true" aria-label="搜索功能"><div class="sheetbox glass">
   <div class="shead"><b>找功能</b><span>输入想改的东西，比如“页边距”“书号”“勒口”</span><button class="x" id="srx" aria-label="关闭">×</button></div>
@@ -895,15 +898,17 @@ html{touch-action:manipulation}
   <section class="sideBook">
     <h3 id="sideName" translate="no"></h3>
     <p id="sideMeta"></p>
-    <div class="sideGrid"><button id="exbak" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>备份工程</button><button id="m-restore" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>恢复工程</button></div>
     <div class="msg" id="msg5" role="status"></div>
   </section>
   <details id="outline"><summary>章节导航 <span id="outlineCount"></span></summary>
     <input type="search" id="outlineQuery" aria-label="搜索章节" placeholder="按章名查找">
     <div id="outlineRows" translate="no"></div>
   </details>
-  <h4>出版工具</h4>
-  <div class="sideGrid" id="sideTools"><button id="sideFind" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h7M4 15h3m11 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm-1 3 4 4"/></svg>查找替换</button><button id="sideProof" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M3 11h9M3 17h5m4 0 3 3 6-8"/></svg>校对书稿</button><button id="sideFont" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 11 4h2l7 16M7 14h10"/></svg>字号间距</button><button id="sideMargin" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5M8 8h8v8H8z"/></svg>页边距</button><button id="sideCover" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h13v16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 4v16M11 9h5"/></svg>封面设计</button><button id="sidePrint" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>准备送印</button></div>
+  <details class="quietFold" id="sideBackup"><summary><b>工程备份与恢复</b></summary>
+    <div class="sideGrid"><button id="exbak" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>备份工程</button><button id="m-restore" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>恢复工程</button></div>
+  </details>
+  <div id="sideTools"><div class="sideFrequent"><button id="sideFind" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h7M4 15h3m11 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm-1 3 4 4"/></svg>查找替换</button><button id="sideProof" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M3 11h9M3 17h5m4 0 3 3 6-8"/></svg>校对书稿</button></div>
+  <details class="quietFold" id="sideProduction"><summary><b>版式与送印</b></summary><div class="sideGrid"><button id="sideFont" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 11 4h2l7 16M7 14h10"/></svg>字号间距</button><button id="sideMargin" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5M8 8h8v8H8z"/></svg>页边距</button><button id="sideCover" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h13v16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 4v16M11 9h5"/></svg>封面设计</button><button id="sidePrint" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>准备送印</button></div></details></div>
   <div class="acc-list">
   <details id="sideSettings" class="acc"><summary><b>设置</b><span>外观、夜间翻书、提醒</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
     <div class="sw"><label>降低透明度<input type="checkbox" id="opaque"></label></div><label class="f">界面语言</label><div class="seg" id="lang" translate="no"><button data-v="zh-Hans">简体</button><button data-v="zh-Hant">繁體</button><button data-v="en">English</button></div>
@@ -2834,7 +2839,11 @@ $('imgpick').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   ta.value=v.slice(0,p)+ins+v.slice(p);ta.dispatchEvent(new Event('input'));toast('图片已插入')});
 
 /* ---------- 第一页的“书名与版权页”，以及各处跳转 ---------- */
-const goEl=(tab,id,focus)=>{showTab(tab);setTimeout(()=>{const el=$(id);if(!el)return;const r=el.getBoundingClientRect();scrollTo({top:scrollY+r.top-90,behavior:'smooth'});if(focus)el.focus({preventScroll:true})},60)};
+function revealTool(el){
+  if(el?.tagName==='DETAILS')el.open=true;
+  for(let parent=el?.parentElement?.closest('details');parent;parent=parent.parentElement?.closest('details'))parent.open=true;
+}
+const goEl=(tab,id,focus)=>{showTab(tab);setTimeout(()=>{const el=$(id);if(!el)return;revealTool(el);const r=el.getBoundingClientRect();scrollTo({top:scrollY+r.top-90,behavior:'smooth'});if(focus)el.focus({preventScroll:true})},60)};
 $('gocv').addEventListener('click',()=>goEl('page','cvcard'));
 $('acc-chstat').addEventListener('toggle',()=>{if($('acc-chstat').open)chStats()});
 /* 预览里每页下面的按钮 */
@@ -2856,7 +2865,8 @@ zhLbl();
 
 /* ---------- 生成 PDF：先选用途 ---------- */
 function openGo(){if(!book){showTab('file');msg('msg','还没有书稿：先在这里导入。');return}const cur=$('prange').value.trim()?'sample':$('pdfprint').checked?'print':$('dpi').value==='phone'?'phone':'220';
-  for(const b of $('gogrid').children)b.classList.toggle('on',b.dataset.v===cur);$('gosample').hidden=cur!=='sample';$('grange').value=$('prange').value;$('gonote').textContent=inkLabel()+($('inkMode').value==='x1a'?' · 所有用途自动使用 300 dpi 和出血。':' · 可在“导出”里切换色彩。');shw('gosheet')}
+  for(const b of $('gogrid').children)b.classList.toggle('on',b.dataset.v===cur);$('gosample').hidden=cur!=='sample';$('grange').value=$('prange').value;$('gonote').textContent=inkLabel()+($('inkMode').value==='x1a'?' · 所有用途自动使用 300 dpi 和出血。':'');shw('gosheet')}
+$('goAdvanced').onclick=()=>{hd('gosheet');setFmt('pdf');goSection('out','fmtcard');requestAnimationFrame(()=>$('fmtseg').querySelector('[data-f=pdf]').focus({preventScroll:true}))};
 function goWith(dpi,print,range){RNGOPEN=!!range;$('dpi').value=dpi;$('pdfprint').checked=print;setRange(range||'');
   for(const id of ['dpi','pdfprint'])$(id).dispatchEvent(new Event('change'));hd('gosheet');showTab('out');exSync();scrollTo({top:0});genPdf()}
 $('gogrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;
@@ -2888,7 +2898,7 @@ function srIndex(){const out=[],seen=new Set(),roots=[...document.querySelectorA
     return{tab,path:[trText(TABN[tab]),sec&&sec.textContent,det?.querySelector('summary b')?.textContent].filter((x,i,a)=>x&&a.indexOf(x)===i)}};
   const add=(name,el,kw)=>{name=(name||'').replace(/\s+/g,' ').replace(/[（(].*$/,'').trim();if(!name||name.length>24||!el)return;const w=where(el);if(!w.tab||!TABN[w.tab])return;const k=name+'|'+w.path.join();if(seen.has(k))return;seen.add(k);out.push({name,el,kw:(kw||'')+' '+(SYN[el.id]||''),...w})};
   for(const r of roots){
-    r.querySelectorAll('details.acc>summary').forEach(sm=>add(sm.querySelector('b').textContent,sm.parentElement,(sm.querySelector('span')||{}).textContent));
+    r.querySelectorAll('details.acc>summary,details.quietFold>summary').forEach(sm=>add(sm.querySelector('b').textContent,sm.parentElement,(sm.querySelector('span')||{}).textContent));
     r.querySelectorAll('label.f').forEach(l=>{const t=l.htmlFor&&$(l.htmlFor);add(l.textContent,t||l,t&&SYN[t.id])});
     r.querySelectorAll('.sw label').forEach(l=>{const t=l.querySelector('input');add(l.textContent,l,t&&SYN[t.id])});
     r.querySelectorAll('button[id]').forEach(b=>{if(!/^(undo|go|menux)$/.test(b.id))add(b.textContent,b)});
@@ -2897,23 +2907,31 @@ function srIndex(){const out=[],seen=new Set(),roots=[...document.querySelectorA
   return out.concat(EXTRA)}
 let SRI=null;
 function srShow(){const q=$('srq').value.trim().toLowerCase(),ul=$('srl');if(!SRI)SRI=srIndex();
-  if(!q){const sug=['页边距','字号','版权页','封面','书号','印前检查','竖排','字体','页码','备份'];ul.innerHTML='<li class="empty"><span>常用：</span></li>'+sug.map(t=>`<li data-q="${t}"><b>${t}</b></li>`).join('');return}
+  if(!q){const sug=['页边距','字号','封面','查找替换','印前检查','备份'];ul.innerHTML='<li class="empty"><span>常用：</span></li>'+sug.map(t=>`<li data-q="${t}"><button type="button">${t}</button></li>`).join('');return}
   const toks=q.split(/\s+/),res=[];for(const e of SRI){const hay=(e.name+' '+e.kw+' '+e.path.join(' ')).toLowerCase();if(!toks.every(t=>hay.includes(t)))continue;
     const nm=e.name.toLowerCase();res.push([nm.includes(q)?(nm===q?0:1):(e.kw.toLowerCase().includes(q)?2:3),e.name.length,e])}
   res.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
   const hl=t=>{const i=t.toLowerCase().indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
-  ul.innerHTML=res.slice(0,14).map(([, ,e],k)=>`<li data-k="${SRI.indexOf(e)}"><b>${hl(e.name)}</b><span>${esc(e.path.join(' › '))}</span></li>`).join('')+
-    (book?`<li data-find="1"><b>在书稿里查找“${esc($('srq').value.trim())}”</b><span>文件 › 书稿 › 查找替换</span></li>`:'')+(res.length||book?'':'<li class="empty"><span>没有找到，换个说法试试，比如“字大小”“边距”。</span></li>')}
+  ul.innerHTML=res.slice(0,14).map(([, ,e],k)=>`<li data-k="${SRI.indexOf(e)}"><button type="button"><b>${hl(e.name)}</b><span>${esc(e.path.join(' › '))}</span></button></li>`).join('')+
+    (book?`<li data-find="1"><button type="button"><b>在书稿里查找“${esc($('srq').value.trim())}”</b><span>文件 › 书稿 › 查找替换</span></button></li>`:'')+(res.length||book?'':'<li class="empty"><span>没有找到，换个说法试试，比如“字大小”“边距”。</span></li>')}
 function srGo(e){hd('srsheet');if(e.act){e.act();return}const el=e.el;
   if(e.tab==='menu')openMenu();else{if(isOpen())closeV();showTab(e.tab)}
   const m=el.closest('#edpage,#edfind,#edcheck');if(m)edMode({edpage:'page',edfind:'find',edcheck:'check'}[m.id]);
   for(let d=el.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;
   setTimeout(()=>{el.scrollIntoView({block:'center',behavior:'smooth'});const h=el.matches('details')?el.querySelector('summary'):el.matches('section')?el.querySelector('h3'):(el.closest('.sw label,.two>div')||el);
     h.classList.remove('hlx');void h.offsetWidth;h.classList.add('hlx');setTimeout(()=>h.classList.remove('hlx'),1900)},90)}
-function searchTools(){SRI=null;$('srq').value='';srShow();shw('srsheet');setTimeout(()=>$('srq').focus(),60)}
+function searchTools(){SRI=null;$('srq').value='';srShow();shw('srsheet');$('srq').focus({preventScroll:true})}
+$('topFind').addEventListener('click',searchTools);
+$('srx').addEventListener('click',()=>$('topFind').focus({preventScroll:true}));
 $('srq').addEventListener('input',srShow);
-$('srq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const li=$('srl').querySelector('li[data-k],li[data-find]');if(li)li.click()}});
-$('srl').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;if(li.dataset.q){$('srq').value=li.dataset.q;srShow();return}
+$('srq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const li=$('srl').querySelector('li[data-k],li[data-find]');if(li)li.click()}else if(e.key==='ArrowDown'){const list=$('srl').querySelector('li > button');if(list){e.preventDefault();list.focus()}}});
+$('srl').addEventListener('keydown',e=>{
+  if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+  const list=[...$('srl').querySelectorAll('li > button')],i=list.indexOf(document.activeElement);
+  if(i<0)return;e.preventDefault();
+  (e.key==='ArrowDown'?list[Math.min(i+1,list.length-1)]:list[i-1]||$('srq')).focus();
+});
+$('srl').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;if(li.dataset.q){$('srq').value=li.dataset.q;srShow();$('srq').focus({preventScroll:true});return}
   if(li.dataset.find){const q=$('srq').value.trim();hd('srsheet');if(isOpen())closeV();showTab('file');edMode('find');$('fq').value=q;findRun();goEl('file','edmode');return}
   if(li.dataset.k)srGo(SRI[+li.dataset.k])});
 
@@ -2976,7 +2994,7 @@ const I18N_MO=new MutationObserver(ms=>{if(UIL.cur==='zh-Hans'&&!UIL.restoring)r
 I18N_MO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_AT});
 const DOCT=document.title;
 async function setLang(l,quiet){if(l==='zh-Hant'&&!UIL.cc){try{await load(LIB.occ);UIL.cc=window.OpenCC.Converter({from:'cn',to:'tw'})}catch(e){if(!quiet)toast('繁體词库没加载成功，请稍后再试');l='zh-Hans'}}
-  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.3.6';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     const E=window.I18N_EN;UIL.en={d:E.d,s:E.s,rx:E.r.map(([a,b])=>[new RegExp(a),b])}}catch(e){if(!quiet)toast('English 词表没加载成功，请稍后再试');l='zh-Hans'}}
   UIL.cur=l;UIL.cache.clear();try{localStorage.setItem('bt-lang',l)}catch(e){}
   document.documentElement.lang=l==='en'?'en':l==='zh-Hant'?'zh-TW':'zh-CN';i18nTree(document.body);document.title=trText(DOCT);
@@ -3369,7 +3387,7 @@ hAll().then(a=>{histCount(a.length);
     U.base=null;msg('msg',`已接着打开上次的《${r.title}》。`);schedule(true);setTimeout(()=>{try{U.base=U.cap()}catch(e){}},1500)}}}).catch(()=>{})});
 
 function goSection(tab,id){
-  showTab(tab);const el=$(id);if(el.tagName==='DETAILS')el.open=true;
+  showTab(tab);const el=$(id);if(!el)return;revealTool(el);
   requestAnimationFrame(()=>el.scrollIntoView({block:'start'}));
 }
 $('quickProof').onclick=()=>{goSection('file','edmode');edMode('check');checkRun();badges()};

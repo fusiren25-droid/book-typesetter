@@ -17,3 +17,10 @@ Object.assign(window.I18N_EN.d,{
  "粘贴书稿，或从这里开始写…":"Paste your manuscript or start writing…",
  "支持 Word、PDF、EPUB、TXT、Markdown、HTML、ODT、RTF，多个文件按顺序合并。":"Import Word, PDF, EPUB, TXT, Markdown, HTML, ODT or RTF. Files are merged in order."
 });
+Object.assign(window.I18N_EN.d,{
+ "稿件工具":"Manuscript tools",
+ "印刷色彩与 ICC":"Print color & ICC",
+ "所有导出设置":"All export settings",
+ "工程备份与恢复":"Back up & restore",
+ "版式与送印":"Layout & print"
+});
