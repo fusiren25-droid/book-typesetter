@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'book-typesetter:' + scope + ':';
-const version = '1.2.0';
+const version = '1.2.1';
 const cacheName = prefix + version;
 const assets = [
   './','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
