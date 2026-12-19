@@ -43,9 +43,24 @@ main .b.pri,header .b.pri{background:var(--red);color:white}
 #inkHint,#coverMode{overflow-wrap:anywhere}
 /* 底栏高亮和可见面板共用同一选中状态。 */
 .dock .tabs > button[aria-selected=true]{
- background:var(--soft)!important;color:var(--redink);font-weight:650;
+ background:transparent!important;color:var(--redink);font-weight:650;
 }
 .dock .tabs > button[aria-selected=true] svg{color:currentColor}
-.dock .tabs > button.hov{outline:2px solid var(--redink);outline-offset:-3px}
+.dock .tabs > button.hov{color:var(--redink)}
 .dock .tabs > button > *{pointer-events:none}
 main.wrap > [role=tabpanel]{scroll-margin-top:calc(78px + env(safe-area-inset-top))}
+.dock .tabs{position:relative;isolation:isolate}
+#tabLens,#tabLens *{pointer-events:none!important}
+#tabLens{
+ background:linear-gradient(155deg,#ffffff52,transparent 65%),var(--soft)!important;
+ box-shadow:inset 0 1px 1px #ffffff8c,inset 0 -1px 2px #444aa229,0 2px 6px #23265114!important;
+ transition:none!important;
+}
+#tabLens.live{
+ background:linear-gradient(150deg,#ffffff7a,#a6aff432 52%,#ffffff42)!important;
+ box-shadow:inset 0 1.5px 1px #ffffffd9,inset 0 -1.5px 2px #818bd694,0 4px 14px #2326512b!important;
+ -webkit-backdrop-filter:blur(5px) saturate(150%);backdrop-filter:blur(5px) saturate(150%);
+}
+#tabLens .gview{background:var(--gl)}
+:root[data-theme=dark] #tabLens{background:linear-gradient(145deg,#ffffff23,#adb5ff12),var(--soft)!important}
+:root[data-theme=dark] #tabLens.live{background:linear-gradient(145deg,#ffffff3d,#8b9afa33)!important}

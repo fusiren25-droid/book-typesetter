@@ -836,12 +836,12 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.2.2</p>
+    <p class="ver">版本 1.2.3</p>
   </div>
 </main>
 
 <div class="dock">
-  <nav class="tabs glass" role="tablist" aria-label="设置分区">
+  <nav class="tabs glass" role="tablist" aria-label="设置分区"><span class="lens" id="tabLens" aria-hidden="true" inert></span>
     <button role="tab" data-t="file" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>文件</span><i class="bdg" id="bdg-file" hidden></i></button>
     <button role="tab" data-t="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.6a3.4 3.4 0 1 0 0 4.8"/></svg><span>版权</span></button>
     <button role="tab" data-t="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>版式</span></button>
@@ -1580,6 +1580,7 @@ $('jump').addEventListener('change',()=>{const f=$('desk').querySelector(`[data-
 /* ---------- 分区标签 ---------- */
 const tabBar=document.querySelector('.dock .tabs');
 const tabs=[...tabBar.querySelectorAll(':scope > button[data-t]')];
+let tabGlass;
 function showTab(name){
   const key=name==='page'||name==='struct'?'text':name;
   if(!tabs.some(b=>b.dataset.t===key))return;
@@ -1589,6 +1590,7 @@ function showTab(name){
     button.tabIndex=active?0:-1;
     $('p-'+button.dataset.t).hidden=!active;
   }
+  tabGlass?.align();
   try{if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)}catch{}
   if(key==='copy')requestAnimationFrame(()=>{
     if(!$('p-copy').hidden)$('cprows')._refit?.();
@@ -1624,6 +1626,7 @@ for(const b of tabs){
     return tabs.find(b=>{const r=b.getBoundingClientRect();return x>=r.left&&x<r.right});
   }
   function clear(){
+    if(gesture?.drag)tabGlass?.release();
     gesture=null;
     for(const b of tabs)b.classList.remove('hov');
   }
@@ -1639,7 +1642,9 @@ for(const b of tabs){
       if(dy>=dx){clear();return}
       try{tabBar.setPointerCapture(e.pointerId)}catch{clear();return}
       gesture.drag=true;
+      tabGlass?.grab();
     }
+    tabGlass?.follow(e.clientX,e.clientY-gesture.y);
     const target=hit(e.clientX);
     for(const b of tabs)b.classList.toggle('hov',b===target);
   });
@@ -2438,6 +2443,7 @@ function Spring(el,o){const S={x:0,y:0,vx:0,vy:0,tx:0,ty:0,drag:false,press:0,ra
     const pu=Math.min(.16,Math.abs(S.y-S.ty)/75),p=1+S.press*(o.lift||.08),sx=p*(1+S.pop*(o.popx||0))*(1+st*Math.abs(Math.cos(ang))-st*.55*Math.abs(Math.sin(ang)))*(1-pu*.35),sy=p*(1+S.pop*(o.popy||0))*(1+st*Math.abs(Math.sin(ang))-st*.55*Math.abs(Math.cos(ang)))*(1+pu);
     el.style.transform=`translate(${S.x.toFixed(2)}px,${S.y.toFixed(2)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;S.sx=sx;S.sy=sy;o.onDraw&&o.onDraw(S)};
   const tick=t=>{const dt=Math.min(.032,(t-(S.last||t))/1000)||.016;S.last=t;
+    if(S.drag&&o.decay){const decay=Math.exp(-dt*18);S.vx*=decay;S.vy*=decay}
     if(!S.drag){const ax=-K*(S.x-S.tx)-C*S.vx,ay=-K*(S.y-S.ty)-C*S.vy;S.vx+=ax*dt;S.vy+=ay*dt;S.x+=S.vx*dt;S.y+=S.vy*dt}
     S.press+=((S.drag?1:0)-S.press)*Math.min(1,dt*14);
     /* 按住或正在滑：变成透明的液态玻璃、微微鼓起；停稳一小会儿后再慢慢变回扁平 */
@@ -2465,6 +2471,39 @@ function Elastic(el,o){const S={x:0,y:0,vx:0,vy:0,drag:false,press:0,raf:0,last:
     else{S.x=S.y=S.vx=S.vy=S.press=0;S.raf=0;S.last=0;el.style.transform=''}};
   const go=()=>{if(RM){draw();return}if(!S.raf){S.last=0;S.raf=requestAnimationFrame(tick)}};
   S.grab=()=>{S.drag=true;go()};S.move=(x,y)=>{S.x=x;S.y=y;go()};S.drop=()=>{S.drag=false;go()};return S}
+// The lens only draws. Selection always comes from a real tab or release hit test.
+tabGlass=(()=>{
+  const lens=$('tabLens');
+  const spring=Spring(lens,{decay:true,k:520,c:30,lift:.035,squish:.00015,popx:.11,popy:.24,
+    onDraw:state=>glassView(lens,state,.15)});
+  const left=b=>b.offsetLeft-lens.offsetLeft;
+  function align(snap=false){
+    const active=tabs.find(b=>b.getAttribute('aria-selected')==='true');
+    if(!active)return;
+    lens.style.width=active.offsetWidth+'px';
+    spring.to(left(active),0,snap);
+  }
+  function follow(clientX,dy){
+    if(RM)return;
+    const rect=tabBar.getBoundingClientRect();
+    const raw=clientX-rect.left-tabBar.clientLeft-lens.offsetLeft-lens.offsetWidth/2;
+    const min=left(tabs[0]),max=left(tabs[tabs.length-1]);
+    const x=raw<min?min+rubber(raw-min,10):raw>max?max+rubber(raw-max,10):raw;
+    spring.move(x,rubber(dy,10));
+  }
+  function release(){
+    if(RM)return;
+    spring.vx=Math.max(-650,Math.min(650,spring.vx));
+    spring.vy=0;
+    spring.drop();
+    align();
+  }
+  const resize=()=>{lens._dirty=true;align(true)};
+  if(window.ResizeObserver)new ResizeObserver(resize).observe(tabBar);
+  addEventListener('resize',resize);
+  align(true);
+  return {align,follow,release,grab(){if(!RM)spring.grab()}};
+})();
 /* 右边的翻书圆球：固定在原位，按住往哪边拉就往哪边伸长一点，松手弹回；轻点打开翻书 */
 {const F=$('fab'),FS=Elastic(F,{travel:4,stretch:.1,span:220,lift:.06,k:640,c:25});let st=null,justDragged=false;
   F.addEventListener('pointerdown',e=>{if(e.button)return;st={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};FS.grab();try{F.setPointerCapture(e.pointerId)}catch(_){}});
