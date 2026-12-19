@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>图书自动排版</title>
+<meta name="book-typesetter-version" content="1.3.3">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -253,7 +254,6 @@ html{background:var(--bg)}
 .top::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 94%,transparent);pointer-events:none;z-index:-1}
 .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 .dock{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
-@media(display-mode:standalone){.dock{bottom:calc(6px + env(safe-area-inset-bottom))}}
 #edmode{margin:10px 0 2px}
 .pgnav{display:flex;gap:8px;align-items:center}.pgin{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}.pgin input{width:88px!important;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}.pgin small{color:var(--mut);font-size:13.5px;white-space:nowrap}.pgnav .b{flex:none;width:48px;min-height:46px;padding:0;font-size:22px;line-height:1}
 #pgtxt{height:min(52vh,420px)}
@@ -526,9 +526,9 @@ html{touch-action:manipulation}
 
 #go{justify-content:center;text-align:center}
 </style>
-<link rel="stylesheet" href="publication.css">
+<link rel="stylesheet" href="publication.css?v=1.3.3">
 <script src="press-color.js"></script>
-<script src="publication.js"></script>
+<script src="publication.js?v=1.3.3"></script>
 </head>
 <body>
 <header class="top">
@@ -835,7 +835,7 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.3.2</p>
+    <p class="ver">版本 1.3.3</p>
   </div>
 </main>
 
@@ -917,6 +917,7 @@ html{touch-action:manipulation}
   </div>
 <button class="linkb" id="m-guide">使用说明</button>
 <p id="offlineState" role="status">正在检查离线资源…</p>
+<button id="appUpdate" type="button" class="b" hidden>应用新版</button>
 <footer class="sideFoot">
  <div role="group" aria-label="书稿与应用操作">
  <button id="sideImport"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg>导入书稿</button>
@@ -3386,7 +3387,7 @@ $('pressPdf').onclick=()=>{
 for(const id of ['inkMode','printICC','strictType'])$(id).addEventListener('change',()=>{syncInk();preflight();badges()});
 $('pressInk').onclick=$('toInk').onclick=()=>{setFmt('pdf');goSection('out','inkMode');$('inkMode').focus({preventScroll:true})};
 syncInk();
-setupOffline($('offlineState'));
+setupOffline($('offlineState'), $('appUpdate'), ()=>Boolean($('txt').value.trim() || book));
 try{U.base=U.cap()}catch(e){}
 render();
 }

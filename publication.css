@@ -202,3 +202,19 @@ main.wrap > [role=tabpanel]{scroll-margin-top:calc(78px + env(safe-area-inset-to
 #tabLens .gview{background:var(--gl)}
 :root[data-theme=dark] #tabLens{background:linear-gradient(145deg,#ffffff23,#ffffff12),var(--soft)!important}
 :root[data-theme=dark] #tabLens.live{background:linear-gradient(145deg,#ffffff3d,#ffffff29)!important}
+
+/* Sidebar actions share one piece of glass in Safari and the installed app. */
+.sideFoot>div{
+ display:grid;grid-template-columns:minmax(0,1.66fr) repeat(2,minmax(44px,1fr));
+ gap:0;padding:4px;align-items:stretch;
+}
+.sideFoot>div::before{content:none}
+.sideFoot>div>button{
+ order:0;min-width:0;min-height:46px;gap:6px;padding:0 6px;
+ border-radius:26px;background:transparent;white-space:nowrap;
+}
+.sideFoot>div>button>svg{width:21px;height:21px;stroke-width:1.75}
+#sideImport{gap:7px;font-size:clamp(14px,4vw,17px);font-weight:600}
+#sideSearch,#showSettings{order:0}
+.sideFoot>div>button:focus-visible{outline:2px solid var(--redink);outline-offset:-3px}
+.opaque .sideFoot>div{-webkit-backdrop-filter:none;backdrop-filter:none}

@@ -33,19 +33,22 @@ test('离线安装、断网导航、非本应用缓存保护、资源完整性',
   const ctx={URL,self:{registration:{scope},addEventListener:(k,f)=>events[k]=f,skipWaiting(){},clients:{claim(){}}},
     fetch:async url=>{
       if(offline)throw Error('offline');
-      const file=String(url).slice(scope.length)||'index.html';
+      const file=new URL(url).pathname.slice('/book/'.length)||'index.html';
       const content=fs.readFileSync(file);
       assert.ok(content.length);
-      return new Response(file==='index.html'?content:'asset');
+      return new Response(file==='index.html'?content:'asset',{headers:{'content-type':file==='index.html'?'text/html':'application/javascript'}});
     },
-    caches:{open:async()=>cache,keys:async()=>['other', 'book-typesetter:'+scope+':old'],delete:k=>removed.push(k)}};
+    caches:{open:async()=>cache,keys:async()=>['other', 'book-typesetter:'+scope+':1.3.1','book-typesetter:'+scope+':1.3.2'],delete:k=>removed.push(k)}};
   vm.runInNewContext(fs.readFileSync('sw.js','utf8'),ctx);
   const send=(type,opts)=>new Promise((resolve,reject)=>{
     const take=p=>Promise.resolve(p).then(resolve,reject);
     events[type]({...opts,waitUntil:take,respondWith:take});
   });
   await send('install');await send('activate');
-  assert.deepEqual(removed,['book-typesetter:'+scope+':old']);
+  assert.deepEqual(removed,['book-typesetter:'+scope+':1.3.1']);
+  assert.ok(saved.has(scope+'publication.css?v=1.3.3'));
+  assert.ok(saved.has(scope+'publication.js?v=1.3.3'));
+  assert.ok(!saved.has(scope+'publication.css'));
   offline=true;
   const response=await send('fetch',{request:{method:'GET',mode:'navigate',url:scope+'?from=home'}});
   assert.match(await response.text(),/id="pressPdf"/);
@@ -118,4 +121,13 @@ test('底栏快速切换、取消手势和触摸捕获转移',()=>{
   send('pointerdown',20);send('pointermove',225);send('pointercancel',225);check('file');
   send('pointerdown',20);send('pointermove',25,450);send('pointerup',166);check('file');
   send('pointerdown',20);send('pointermove',85);send('lostpointercapture',85);send('pointerup',155);check('text');
+});
+test('发布版本、离线缓存与两个前端资源版本必须一致',()=>{
+  const html=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('sw.js','utf8');
+  const {version}=JSON.parse(fs.readFileSync('version.json','utf8'));
+  assert.ok(html.includes('<meta name="book-typesetter-version" content="'+version+'">'));
+  assert.ok(html.includes('href="publication.css?v='+version+'"'));
+  assert.ok(html.includes('src="publication.js?v='+version+'"'));
+  assert.ok(worker.includes("const version = '"+version+"';"));
+  assert.doesNotMatch(html,/@media\(display-mode:standalone\)\{\.dock\{bottom/);
 });
