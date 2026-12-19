@@ -60,3 +60,35 @@ test('页面脚本与本地资源均可解析',()=>{
   for(const file of ['publication.js','vec.js','sw.js'])new vm.Script(fs.readFileSync(file,'utf8'));
   assert.doesNotMatch(html,/https:\/\/(?:fonts\.googleapis|cdnjs|cdn\.jsdelivr)/);
 });
+const env={URL,window:{},location:{href:'file:///index.html'},document:{},atob,TextDecoder,TextEncoder,console};
+vm.createContext(env);
+vm.runInContext(fs.readFileSync('press-color.js','utf8'),env);
+const ink=env.window.PressColor;
+test('黑字只使用 K 版，灰度照片保留明暗',async()=>{
+  const gray=await ink.create('mono');
+  assert.deepEqual([...gray.convert(Uint8Array.of(255,255,255,0,0,0,255,0,0))],[255,0,76]);
+  assert.equal(ink.paint({channels:4},[.07,.07,.07],false,String,true),'0 0 0 1 k');
+  assert.equal(ink.paint({channels:4},[1,1,1],true,String),'0 0 0 0 K');
+});
+test('拒绝缺失、损坏、RGB 和不符合 PDF/X-1a 要求的 ICC',async()=>{
+  await assert.rejects(ink.create('x1a'),/ICC/);
+  assert.throws(()=>ink.validate(new Uint8Array(40)),/ICC/);
+  const bytes=Buffer.alloc(132);
+  bytes.writeUInt32BE(132);bytes[8]=4;bytes.write('acsp',36);bytes.write('prtrRGB ',12);
+  assert.throws(()=>ink.validate(bytes),/CMYK/);
+  bytes.write('CMYK',16);
+  assert.throws(()=>ink.validate(bytes,true),/v2/);
+});
+test('脱机加载嵌入的 Little CMS，并按指定测试配置转换颜色',async()=>{
+  vm.runInContext(fs.readFileSync('vendor/lcms-local.js','utf8'),env);
+  const cms=await env.window.localCMS.open();
+  const srgb=cms.cmsCreate_sRGBProfile();
+  assert.ok(srgb);cms.cmsCloseProfile(srgb);
+  if(process.env.TEST_ICC){
+    const file=new Blob([fs.readFileSync(process.env.TEST_ICC)]);
+    const sep=await ink.create('cmyk',file);
+    const out=sep.convert(Uint8Array.of(255,0,0,255,255,255));
+    assert.equal(out.length,8);assert.ok(out[1]>out[0]&&out[2]>out[0]);
+    sep.close();
+  }
+});

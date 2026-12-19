@@ -528,6 +528,7 @@ html{touch-action:manipulation}
 #go{justify-content:center;text-align:center}
 </style>
 <link rel="stylesheet" href="publication.css">
+<script src="press-color.js"></script>
 <script src="publication.js"></script>
 </head>
 <body>
@@ -755,6 +756,7 @@ html{touch-action:manipulation}
       </div>
       <label class="f" for="cvtpl">没有封面图时的文字封面</label><select id="cvtpl"><option value="solid">整面底色 · 书名居中</option><option value="band">色块 · 上深下浅</option><option value="frame">线框 · 米白纸面</option><option value="vert">竖排 · 书名在右</option></select>
       <p class="sub" id="spinfo" style="margin-top:10px"></p>
+      <p class="sub" id="coverMode"></p><button class="linkb" id="toInk">设置 PDF 印刷色彩</button>
       <div class="row"><button class="b pri" id="cvgo">做成印刷文件</button><button class="b" id="cvsave" hidden>下载 PDF</button><button class="b" id="cvjpg" hidden>下载图片</button></div>
       <div class="msg" id="msg4" role="status"></div>
       <canvas id="cvprev" hidden></canvas>
@@ -778,7 +780,24 @@ html{touch-action:manipulation}
       <div class="seg" id="dpiseg" aria-label="清晰度"><button data-v="phone">125</button><button data-v="150">150</button><button data-v="220">220</button><button data-v="300">300</button></div>
       <p class="sub" id="dpihint" style="margin:8px 0 0"></p>
       <select id="dpi" hidden><option value="phone">手机阅读版 · 文件最小</option><option value="150">150 dpi · 电脑阅读</option><option value="220" selected>220 dpi · 通用</option><option value="300">300 dpi · 送印刷</option></select>
-      <div class="sw"><label>矢量字：放大不发虚，印刷厂要的格式<input id="pdfvec" type="checkbox" checked></label><label>印刷用：3 毫米出血和裁切线<input id="pdfprint" type="checkbox"></label><label id="pdftxtrow"><span>文字可以选中、搜索<small id="txtnote">矢量字本来就能</small></span><input id="pdftxt" type="checkbox" checked></label></div>
+      <div class="sw"><label>嵌入矢量文字与线条<input id="pdfvec" type="checkbox" checked></label><label>印刷用：3 毫米出血和裁切线<input id="pdfprint" type="checkbox"></label><label id="pdftxtrow"><span>文字可以选中、搜索<small id="txtnote">矢量字本来就能</small></span><input id="pdftxt" type="checkbox" checked></label></div>
+      <fieldset class="inkbox">
+        <legend>印刷色彩 · 内文与封面 PDF</legend>
+        <label class="f" for="inkMode">输出模式</label>
+        <select id="inkMode">
+          <option value="rgb">RGB · 屏幕与普通打印</option>
+          <option value="mono">单黑 · 灰度图与黑字</option>
+          <option value="cmyk">CMYK · 印厂 ICC 分色</option>
+          <option value="x1a">PDF/X-1a:2001 · 待印厂预检</option>
+        </select>
+        <div id="iccBox" hidden>
+          <label class="f" for="printICC">印厂 CMYK 输出配置（.icc / .icm）</label>
+          <input type="file" id="printICC" accept=".icc,.icm">
+        </div>
+        <p class="sub" id="inkHint" role="status"></p>
+        <div class="sw"><label>严格矢量文字 · 遇到缺字停止生成<input type="checkbox" id="strictType"></label></div>
+        <p class="sub">矢量模式保留文字与线条，照片仍为位图。严格模式关闭时，缺字使用系统字形图片并列出提示。</p>
+      </fieldset>
       <div class="exopt">
         <div class="exrow"><span>页数</span><div class="seg" id="rngseg"><button data-v="all" class="on">整本</button><button data-v="part">样章</button></div></div>
         <div id="rngbox" hidden><div class="rchips" id="rchips"><button data-r="1-10">前 10 页</button><button data-r="1-30">前 30 页</button><button data-r="1-50">前 50 页</button></div>
@@ -808,7 +827,8 @@ html{touch-action:manipulation}
           <div class="sw"><label>整帖补白并同步封面书脊<input id="padJob" type="checkbox"></label></div>
           <p id="pressInfo" class="sub" style="white-space:pre-line" aria-live="polite"></p>
           <p class="sub">按全书内文等帖试算，含已有空白页，排除封面、封底及随封面加入的空白背面。勾选后仅在下方的内文 PDF 末尾补白，并调整封面展开图的书脊。请重新生成封面。混帖、纸厚与最终书脊请与印厂确认。</p>
-          <div class="row"><button id="pressPdf" class="b pri" disabled>生成送印内文 PDF</button>
+          <div class="row"><button id="pressPdf" class="b pri" disabled>生成矢量内文 PDF</button>
+          <button class="b" id="pressInk">设置印刷色彩</button>
           <button id="pressSave" class="b pri">下载送印清单 TXT</button></div><p class="sub">送印内文始终使用全书，含前置页，排除封面和封底，300 dpi、3 毫米出血及裁切线。普通 PDF 仍按原书导出。</p>
           <div id="pressMsg" class="msg" role="status"></div>
         </div>
@@ -816,7 +836,7 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.1.0</p>
+    <p class="ver">版本 1.2.0</p>
   </div>
 </main>
 
@@ -1931,24 +1951,59 @@ function textLayer(p,m,PH){const f=v=>(+v.toFixed(2)).toString(),runs=[];let cur
     else{const tc=((r.x1-r.x0)-n*r.sz)/n;out+=`BT /F1 ${f(r.sz)} Tf 3 Tr ${f(tc)} Tc 1 0 0 1 ${f(r.x0+m)} ${f(PH+m-r.y-r.sz*.35)} Tm <${hex}> Tj ET\n`}}
   return out}
 const deflate=async str=>{const zs=new CompressionStream('deflate'),wr=zs.writable.getWriter();wr.write(new TextEncoder().encode(str));wr.close();return await new Response(zs.readable).blob()};
+function inkLabel(){
+  return $('inkMode').selectedOptions[0].text+($('iccBox').hidden?'':' · '+($('printICC').files[0]?.name||'未选 ICC'));
+}
+function syncInk(){
+  const mode=$('inkMode').value;
+  $('iccBox').hidden=!['cmyk','x1a'].includes(mode);
+  if(mode==='x1a'){$('dpi').value='300';$('pdfprint').checked=true}
+  const required=mode!=='rgb'||$('strictType').checked;
+  if(required)$('pdfvec').checked=true;
+  $('pdfvec').disabled=required;
+  $('inkHint').textContent={
+    rgb:'适合阅读与校样。送印前请向印厂确认色彩要求。',
+    mono:'内文和封面都转为 DeviceGray，深色正文用纯黑。彩图将失去颜色。',
+    cmyk:'需要印厂 ICC v2 或 v4。以 sRGB 为源，使用相对比色和黑点补偿，中性文字保留单黑。',
+    x1a:'需要印厂 ICC v2。自动使用 300 dpi 和出血。交付前请使用印前软件验证 PDF/X 合规性。'
+  }[mode];
+  $('coverMode').textContent='矢量 PDF · '+inkLabel()+'。JPG 是 RGB 预览，PDF 中的文字使用实色，不加投影。';
+  invalidateOutput();CVPDF=CVJPG=null;$('cvsave').hidden=$('cvjpg').hidden=true;
+  sumPdf();
+}
+function noteGlyph(glyphs,ch){
+  if($('strictType').checked)throw PressColor.failure('字库缺少「'+ch+'」，已停止生成。请换字体或关闭严格矢量文字。');
+  glyphs.add(ch);
+}
+function inkError(e){
+  return e.press?e.message:e.message==='changed'?'参数已变化，请重新生成。':'生成失败，请检查本地字库、图片或可用内存。';
+}
 async function makePdf(interior=false){
   if(exportBusy)return;
   if(layoutPending){toast('正在重新排版，请稍后再生成 PDF');return}
   if(!interior&&book&&($('prange').value.trim()||RNGOPEN)&&!pageRange($('prange').value,book)){
     updateRange();msg('msg2','请先检查样章范围，或选择“整本”。');$('prange').focus();return;
   }
+  const mode=$('inkMode').value;
+  if(mode==='x1a'){
+    $('dpi').value='300';$('pdfprint').checked=true;sumPdf();
+  }
+  let color;
   if(!book){msg('msg2','还没有书稿：先在“文件”里导入。');return}exportBusy=true;const revision=outputRevision,fallbackGlyphs=new Set();const gos=[$('go'),$('go2'),$('pressPdf')];gos.forEach(b=>b.disabled=true);
   $('share').hidden=true;
   const bar=$('prog'),fill=bar.firstElementChild;bar.style.display='block';fill.style.width='0';msg('msg2','正在准备…');$('save').hidden=true;pdf=null;
   const snap=book,set=S,rng=interior?null:pageRange($('prange').value,snap),withText=$('pdftxt').checked,printing=$('pdfprint').checked,pr=printing?{m:9*MM,b:3*MM,marks:1}:null,m=pr?pr.m:0;
   try{const phone=$('dpi').value==='phone',k=(phone?125:(+$('dpi').value||220))/72,{PW,PH}=snap,pages=interior?Publication.interior(snap,$('padJob').checked?+$('signatureSize').value:0):
       rng?snap.pages.filter((p,i)=>i<snap.front?$('sampleFront').checked:rng.has(i-snap.front+1)):snap.pages,n=pages.length,f=v=>(+v.toFixed(3)).toString(),MW=PW+2*m,MH=PH+2*m;
-    let vecOk=$('pdfvec').checked&&window.CompressionStream&&window.DecompressionStream;
-    if(vecOk){try{if(!window.VEC)await tag('vec.js');for(const fm of new Set([set.fam,'Noto Sans SC']))await localFont(fm)}catch(e){vecOk=false;toast('矢量字组件没加载成功，这次先按图片方式生成')}}
-    if(vecOk){msg('msg2','正在准备字体…');
-      try{pdf=await VEC.make({onFallback:ch=>fallbackGlyphs.add(ch),pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi:phone?125:(+$('dpi').value||220),vert:snap.vert,alive:()=>book===snap&&revision===outputRevision,
-        onp:(i,t)=>{fill.style.width=(i/t*100).toFixed(1)+'%';msg('msg2',`正在生成第 ${i} / ${t} 页（矢量字）`)}})}
-      catch(e){if(e.message==='changed')throw e;console.error(e);vecOk=false;toast('矢量字没做成，这次先按图片方式生成')}}
+    const vecOk=$('pdfvec').checked||interior||mode!=='rgb'||$('strictType').checked;
+    if(vecOk){
+      if(!window.CompressionStream||!window.DecompressionStream)throw PressColor.failure('此浏览器缺少矢量导出组件，请更新浏览器。');
+      msg('msg2','正在准备字体和色彩…');
+      if(!window.VEC)await load('vec.js');
+      color=await PressColor.create(mode,$('printICC').files[0],load);
+      pdf=await VEC.make({color,onFallback:ch=>noteGlyph(fallbackGlyphs,ch),pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi:phone?125:(+$('dpi').value||220),vert:snap.vert,alive:()=>book===snap&&revision===outputRevision,
+        onp:(i,t)=>{fill.style.width=(i/t*100).toFixed(1)+'%';msg('msg2',`正在生成第 ${i} / ${t} 页（矢量字）`)}});
+    }
     if(!vecOk){
     const parts=[],xref=[];let off=0;
     const put=x=>{parts.push(x);off+=typeof x==='string'?x.length:x.size};
@@ -1996,10 +2051,11 @@ async function makePdf(interior=false){
     pdf=new Blob(parts,{type:'application/pdf'})}
     if(book!==snap||revision!==outputRevision)throw new Error('changed');
     const mb=(pdf.size/1048576).toFixed(1);
-    PDFNAME=(set.title||'图书')+(interior?'-送印内文':rng?'-样章':'')+'.pdf';$('save').hidden=false;$('share').hidden=!canShare();$('save').textContent=`下载 PDF（${mb} MB）`;msg('msg2',`生成完成，共 ${n} 页${interior?'（送印内文）':rng?'（样章）':''}${vecOk?'，矢量字':''}${printing?'，带 3 毫米出血和裁切线':''}${withText&&!vecOk?'，文字可以搜索':''}。点“下载 PDF”保存。`+
+    PDFNAME=(set.title||'图书')+(interior?'-送印内文':rng?'-样章':'')+'-'+mode+'.pdf';$('save').hidden=false;$('share').hidden=!canShare();$('save').textContent=`下载 PDF（${mb} MB）`;msg('msg2',`生成完成，共 ${n} 页${interior?'（送印内文）':rng?'（样章）':''}${vecOk?'，矢量字':''}${printing?'，带 3 毫米出血和裁切线':''}${withText&&!vecOk?'，文字可以搜索':''}。点“下载 PDF”保存。`+
       (vecOk&&fallbackGlyphs.size?' 有 '+fallbackGlyphs.size+' 种字符改用系统字形图片，请核对 '+[...fallbackGlyphs].slice(0,30).join(' ')+'。':'')+
-      (!vecOk&&$('pdfvec').checked?' 本次已降级为图片 PDF，请与印厂确认。':''));$('save').focus()}
-  catch(e){invalidateOutput();console.error(e);msg('msg2',e.message==='changed'?'生成途中改了书稿或版式，请重新点“生成 PDF”。':'生成失败：这台设备内存不够。请把清晰度调低一档再试。')}
+      ' '+inkLabel());$('save').focus()}
+  catch(e){invalidateOutput();msg('msg2',inkError(e))}
+  finally{color?.close?.()}
   fill.style.width=pdf?'100%':'0';exportBusy=false;gos.forEach(b=>b.disabled=false);refreshPress()}
 /* 导出格式：选哪种，右上角就生成哪种 */
 const FMTN={pdf:'PDF',epub:'EPUB',docx:'Word',txt:'TXT',md:'MD'};var FMT='pdf';try{FMT=localStorage.getItem('bt-fmt')||'pdf';if(!FMTN[FMT])FMT='pdf'}catch(e){}
@@ -2099,8 +2155,8 @@ function isbn13(v){
 }
 function eanBits(e){const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'],G=L.map(x=>[...x].reverse().map(c=>c==='1'?'0':'1').join('')),R=L.map(x=>[...x].map(c=>c==='1'?'0':'1').join('')),P=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
   let s='101';const p=P[+e[0]];for(let i=1;i<7;i++)s+=(p[i-1]==='L'?L:G)[+e[i]];s+='01010';for(let i=7;i<13;i++)s+=R[+e[i]];return s+'101'}
-function drawSpread(k){const W=book.PW,H=book.PH,sp=spineMM()*MM,bl=3*MM,M=9*MM,FL=(+$('flap').value||0)*MM,TW1=2*W+sp,TW2=TW1+2*FL,bg=$('cvcolor').value,ink=lum(bg)>150?'#1d1b18':'#fff';
-  const cv=document.createElement('canvas');cv.width=Math.round((TW2+2*M)*k);cv.height=Math.round((H+2*M)*k);const c=cv.getContext('2d');
+function drawSpread(k,ops){const W=book.PW,H=book.PH,sp=spineMM()*MM,bl=3*MM,M=9*MM,FL=(+$('flap').value||0)*MM,TW1=2*W+sp,TW2=TW1+2*FL,bg=$('cvcolor').value,ink=lum(bg)>150?'#1d1b18':'#fff';
+  const cv=document.createElement('canvas');cv.width=Math.round((TW2+2*M)*k);cv.height=Math.round((H+2*M)*k);const raw=cv.getContext('2d'),c=ops?PressColor.record(raw,ops,k,M):raw;
   c.setTransform(k,0,0,k,0,0);c.fillStyle='#fff';c.fillRect(0,0,TW2+2*M,H+2*M);c.translate(M,M);
   c.fillStyle=bg;c.fillRect(-bl,-bl,TW2+2*bl,H+2*bl);
   /* 勒口：后勒口在最左，前勒口在最右；里面写简介 */
@@ -2165,32 +2221,39 @@ function cvPreview(){if(!book)return;const pv=$('cvprev');const W0=(2*book.PW+sp
 /* 在预览里拖动封面上的书名 */
 {let dr=null;$('cvprev').addEventListener('pointerdown',e=>{if(!COVER||!$('cvtitle').checked)return;const pv=$('cvprev'),g=pv._g;if(!g)return;dr={id:e.pointerId};pv.setPointerCapture(e.pointerId);mv(e)});
   const mv=e=>{if(!dr)return;const pv=$('cvprev'),g=pv._g,r=pv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*pv.width/g.k,py=(e.clientY-r.top)/r.height*pv.height/g.k;
-    CVPOS={x:Math.max(.1,Math.min(.9,(px-g.fx)/g.W)),y:Math.max(.05,Math.min(.92,(py-g.M)/g.H))};cvPreview();CVPDF=CVJPG=null;$('cvsave').hidden=$('cvjpg').hidden=true};
+    CVPOS={x:Math.max(.1,Math.min(.9,(px-g.fx)/g.W)),y:Math.max(.05,Math.min(.92,(py-g.M)/g.H))};cvPreview();coverRevision++;CVPDF=CVJPG=null;$('cvsave').hidden=$('cvjpg').hidden=true};
   $('cvprev').addEventListener('pointermove',mv);for(const t of ['pointerup','pointercancel'])$('cvprev').addEventListener(t,()=>{if(dr){dr=null;msg('msg4','位置已改好，再点一次“生成封面展开图”就是新位置。')}})}
-for(const id of ['cvtitle','cvts','cvtc','flap','flapf','flapb','cvbar','cvtpl','cvcolor'])$(id).addEventListener('input',()=>{CVPDF=CVJPG=null;$('cvsave').hidden=$('cvjpg').hidden=true;if(!$('cvprev').hidden)cvPreview()});
-async function makeSpread(){if(!book){msg('msg4','先导入一本书稿。');return}$('cvgo').disabled=true;msg('msg4','正在生成…');CVPDF=CVJPG=null;
-  try{if(!cvTouched&&COVER){const a=avgColor(COVER);if(a)$('cvcolor').value=a}
-    const k=300/72,r=drawSpread(k),f=v=>(+v.toFixed(3)).toString();
-    const jpg=await new Promise((res,rej)=>r.cv.toBlob(b=>b?res(b):rej(new Error('mem')),'image/jpeg',.92));CVJPG=jpg;
-    const parts=[],xref=[];let off=0;const put=x=>{parts.push(x);off+=typeof x==='string'?x.length:x.size};const obj=(id,b)=>{xref[id]=off;put(`${id} 0 obj\n${b}\nendobj\n`)};
-    put('%PDF-1.4\n');put(new Blob([new Uint8Array([37,226,227,207,211,10])]));
-    const cs=`q ${f(r.W)} 0 0 ${f(r.H)} 0 0 cm /Im Do Q`,M=r.M,bl=r.bl;
-    obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-    obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(r.W)} ${f(r.H)}] /TrimBox [${f(M)} ${f(M)} ${f(M+r.TW2)} ${f(r.H-M)}] /BleedBox [${f(M-bl)} ${f(M-bl)} ${f(M+r.TW2+bl)} ${f(r.H-M+bl)}] /Resources << /XObject << /Im 5 0 R >> >> /Contents 4 0 R >>`);
-    obj(4,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
-    xref[5]=off;put(`5 0 obj\n<< /Type /XObject /Subtype /Image /Width ${r.cv.width} /Height ${r.cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.size} >>\nstream\n`);put(jpg);put('\nendstream\nendobj\n');
-    const xo=off;let x='xref\n0 6\n0000000000 65535 f \n';for(let i=1;i<6;i++)x+=String(xref[i]).padStart(10,'0')+' 00000 n \n';put(x+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xo}\n%%EOF\n`);
-    CVPDF=new Blob(parts,{type:'application/pdf'});
-    cvPreview();
-    $('cvsave').hidden=$('cvjpg').hidden=false;
-    msg('msg4',`已生成：书脊 ${spineMM()} 毫米，300 dpi。`+(r.thin?'书脊不到 4 毫米，太窄，没有印字。':'')+(COVER?'':'没有上传封面图，先用书名、作者排了一个文字封面；在上面上传封面图后再生成一次即可。'))}
-  catch(e){msg('msg4','生成失败：这台设备内存不够，请在电脑上再试。')}
-  $('cvgo').disabled=false}
+for(const id of ['cvtitle','cvts','cvtc','flap','flapf','flapb','cvbar','cvtpl','cvcolor','cf-isbn','cf-price'])$(id).addEventListener('input',()=>{coverRevision++;CVPDF=CVJPG=null;$('cvsave').hidden=$('cvjpg').hidden=true;if(!$('cvprev').hidden)cvPreview()});
+let coverRevision=0;
+async function makeSpread(){
+  if(!book||layoutPending){msg('msg4','请等待排版完成。');return}
+  $('cvgo').disabled=true;CVPDF=CVJPG=null;$('cvsave').hidden=$('cvjpg').hidden=true;
+  const mode=$('inkMode').value,stamp=coverRevision,rev=outputRevision,snap=book,ops=[],glyphs=new Set();
+  const alive=()=>book===snap&&rev===outputRevision&&stamp===coverRevision;
+  let color;
+  try{
+    msg('msg4','正在生成矢量封面…');
+    if(!cvTouched&&COVER){const a=avgColor(COVER);if(a)$('cvcolor').value=a}
+    if(!window.VEC)await load('vec.js');
+    color=await PressColor.create(mode,$('printICC').files[0],load);
+    const r=drawSpread(300/72,ops);
+    if(!alive())throw Error('changed');
+    const jpg=await new Promise(resolve=>r.cv.toBlob(resolve,'image/jpeg',.92));
+    r.cv.width=r.cv.height=1;
+    const result=await VEC.make({pages:[{ops}],PW:r.TW2,PH:snap.PH,pr:{m:r.M,b:r.bl,marks:0},
+      set:S,adv,IMGS,STACK,hex16,MM,imgDpi:300,alive,color,onFallback:ch=>noteGlyph(glyphs,ch)});
+    if(!alive())throw Error('changed');
+    CVPDF=result;CVJPG=jpg;$('cvsave').hidden=false;$('cvjpg').hidden=!jpg;
+    msg('msg4','已生成矢量封面 · '+inkLabel()+' · 书脊 '+spineMM()+' 毫米。'+
+      (r.thin?'书脊不足 4 毫米，未印字。':'')+(glyphs.size?'请核对系统字形图片 '+[...glyphs].slice(0,30).join(' '):''));
+  }catch(e){msg('msg4',inkError(e))}
+  finally{color?.close?.();$('cvgo').disabled=false}
+}
 $('cvgo').addEventListener('click',makeSpread);
 {const d=$('cvgo').closest('details');d&&d.addEventListener('toggle',()=>{if(d.open)setTimeout(()=>{try{cvPreview()}catch(e){}},30)})}
 $('cvcolor').addEventListener('input',()=>{cvTouched=true});
 $('paper').addEventListener('change',spInfo);
-$('cvsave').addEventListener('click',()=>{if(CVPDF)saveFile((S.title||'图书')+'-封面展开图.pdf',CVPDF,'msg4','application/pdf')});
+$('cvsave').addEventListener('click',()=>{if(CVPDF)saveFile((S.title||'图书')+'-封面展开图-'+$('inkMode').value+'.pdf',CVPDF,'msg4','application/pdf')});
 $('cvjpg').addEventListener('click',()=>{if(CVJPG)saveFile((S.title||'图书')+'-封面展开图.jpg',CVJPG,'msg4','image/jpeg')});
 
 /* ---------- 电子书 EPUB ---------- */
@@ -2676,7 +2739,7 @@ zhLbl();
 
 /* ---------- 生成 PDF：先选用途 ---------- */
 function openGo(){if(!book){showTab('file');msg('msg','还没有书稿：先在这里导入。');return}const cur=$('prange').value.trim()?'sample':$('pdfprint').checked?'print':$('dpi').value==='phone'?'phone':'220';
-  for(const b of $('gogrid').children)b.classList.toggle('on',b.dataset.v===cur);$('gosample').hidden=cur!=='sample';$('grange').value=$('prange').value;$('gonote').textContent='更细的设置（矢量字等）在“导出”里。';shw('gosheet')}
+  for(const b of $('gogrid').children)b.classList.toggle('on',b.dataset.v===cur);$('gosample').hidden=cur!=='sample';$('grange').value=$('prange').value;$('gonote').textContent=inkLabel()+($('inkMode').value==='x1a'?' · 所有用途自动使用 300 dpi 和出血。':' · 可在“导出”里切换色彩。');shw('gosheet')}
 function goWith(dpi,print,range){RNGOPEN=!!range;$('dpi').value=dpi;$('pdfprint').checked=print;setRange(range||'');
   for(const id of ['dpi','pdfprint'])$(id).dispatchEvent(new Event('change'));hd('gosheet');showTab('out');exSync();scrollTo({top:0});genPdf()}
 $('gogrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;
@@ -2864,7 +2927,7 @@ function refreshPress(){
   for(const id of ['quickProof','quickPrint','quickBackup','pressSave','pressPdf'])$(id).disabled=!book;
   if(exportBusy)$('pressPdf').disabled=true;
   if(!book)$('padJob').checked=false;
-  $('pressInfo').textContent=book?pressPlan().lines.join('\n'):'请先导入书稿。';
+  $('pressInfo').textContent=book?[inkLabel(),...pressPlan().lines].join('\n'):'请先导入书稿。';
 }
 $('press').addEventListener('toggle',refreshPress);
 $('printCopies').addEventListener('input',refreshPress);
@@ -2879,7 +2942,7 @@ $('pressSave').addEventListener('click',()=>{
   if(!book)return;
   preflight();badges();
   const checks=Array.from($('pflist').children,item=>item.textContent);
-  const report=[...pressPlan().lines,'以上为送印内文设置，普通 PDF 不补白。纸厚、拼帖与书脊请交印厂复核。','','印前检查',...checks];
+  const report=[...pressPlan().lines,inkLabel(),$('strictType').checked?'严格矢量文字':'允许系统字形图片','以上为送印内文设置，普通 PDF 不补白。纸厚、拼帖与书脊请交印厂复核。','','印前检查',...checks];
   saveFile('送印清单.txt','\uFEFF'+report.join('\r\n'),'pressMsg');
 });
 /* 印前检查 */
@@ -2898,6 +2961,8 @@ function preflight(){refreshPress();let imp=0;const L=[],add=(lv,t,im)=>{if(lv==
       name+'原图 '+img.naturalWidth+' × '+img.naturalHeight+' px，含出血建议至少 '+minW+' × '+minH+' px。',1);
   }
   let over=0;book.pages.forEach(p=>p.ops.forEach(o=>{if(o.k==='t'&&(o.x<-1||o.x>book.PW+1||o.y< -1||o.y>book.PH))over++}));add(over?'bad':'ok',over?`有 ${over} 处文字超出了纸张，请检查页边距。`:'文字起点未超出纸张，行尾和图片请翻页复核。');
+  if(!$('iccBox').hidden&&!$('printICC').files.length)add('bad','未选择印厂 ICC，暂时不能生成分色 PDF。');
+  if($('inkMode').value==='x1a')add('warn','PDF/X-1a 文件交付前须由印厂预检。');
   const rawISBN=$('cf-isbn').value.trim(),isb=isbn13(rawISBN);
   if(rawISBN&&!isb)add('bad','书号格式、前缀或校验位有误，请核对 ISBN。封底将跳过条形码。');
   else add(isb?'ok':'warn',isb?'书号 '+isb+' 通过校验。':'版权页还没有书号（ISBN），封底不会有条形码。');
@@ -3136,6 +3201,9 @@ $('pressPdf').onclick=()=>{
   makePdf(true);
 };
 
+for(const id of ['inkMode','printICC','strictType'])$(id).addEventListener('change',()=>{syncInk();preflight();badges()});
+$('pressInk').onclick=$('toInk').onclick=()=>{setFmt('pdf');goSection('out','inkMode');$('inkMode').focus({preventScroll:true})};
+syncInk();
 setupOffline($('offlineState'));
 try{U.base=U.cap()}catch(e){}
 render();

@@ -1,10 +1,10 @@
 const scope = self.registration.scope;
 const prefix = 'book-typesetter:' + scope + ':';
-const version = '1.1.0';
+const version = '1.2.0';
 const cacheName = prefix + version;
 const assets = [
   './','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
-  'publication.css','publication.js','vec.js','vendor/jszip.min.js','vendor/opencc.js',
+  'press-color.js','vendor/lcms-local.js','publication.css','publication.js','vec.js','vendor/jszip.min.js','vendor/opencc.js',
   'vendor/i18n-en.js','vendor/mammoth.browser.min.js','vendor/pdf.js','vendor/pdf.worker.js',
   'fonts/noto-serif-sc-400.js','fonts/noto-serif-sc-700.js',
   'fonts/noto-sans-sc-400.js','fonts/noto-sans-sc-700.js',

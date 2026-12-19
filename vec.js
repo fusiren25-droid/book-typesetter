@@ -125,14 +125,21 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
   const putS=s=>put(s);/* 只放 ASCII */
   const obj=(id,body)=>{xref[id]=off;putS(`${id} 0 obj\n${body}\nendobj\n`)};
   const sobj=(id,dict,data)=>{xref[id]=off;putS(`${id} 0 obj\n<< ${dict} /Length ${data.length} >>\nstream\n`);put(data);putS('\nendstream\nendobj\n')};
-  putS('%PDF-1.6\n');put(new Uint8Array([37,226,227,207,211,10]));
+  const color=o.color,x1a=color?.x1a;
+  if(x1a&&!pr)throw PressColor.failure('PDF/X 需要裁切框，请开启印刷用。');
+  putS(x1a?'%PDF-1.3\n':'%PDF-1.6\n');put(new Uint8Array([37,226,227,207,211,10]));
   const RES=4,used={},xobjs={},kids=[];
   const fontRec=async(fs)=>{const key=famOf(fs)+'/'+wtOf(fs);if(!used[key]){const F=await getFont(key);used[key]={F,key,nm:'F'+Object.keys(used).length,id:nid,gids:new Set(),uni:new Map()};nid+=5}return used[key]};
   /* 画布上 textBaseline=middle 时，基线在中线下面多远（按 100px 量一次） */
   const mc=document.createElement('canvas').getContext('2d'),BD={};
   const base=fs=>{const k=fs.replace(/([\d.]+)px/,'100px');if(BD[k]===undefined){mc.font=k;mc.textBaseline='middle';const a=mc.measureText('中').fontBoundingBoxAscent;mc.textBaseline='alphabetic';const b=mc.measureText('中').fontBoundingBoxAscent;BD[k]=(a!==undefined&&b!==undefined&&isFinite(b-a))?(b-a)/100:.35}return BD[k]*parseFloat(fs.match(/([\d.]+)px/)[1])};
   const col=c=>{mc.fillStyle='#000';mc.fillStyle=c||'#111';const s=mc.fillStyle;if(s[0]==='#'){const n=parseInt(s.slice(1),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}const v=s.match(/[\d.]+/g).map(Number);return[v[0]/255,v[1]/255,v[2]/255]};
-  const rgb=c=>col(c).map(x=>f(x)).join(' ');
+  const paints=new Map();
+  function paint(c,stroke=false,solid=false){
+    const key=[c,stroke,solid].join('/');
+    if(!paints.has(key))paints.set(key,PressColor.paint(color,col(c),stroke,f,solid));
+    return paints.get(key);
+  }
   /* 字体里没有的字（极少）：画成一个很清晰的小图贴上去 */
   const fallback=async(fs,ch)=>{const k='G:'+fs.replace(/([\d.]+)px/,'100px')+ch;if(xobjs[k])return xobjs[k];
     const px=parseFloat(fs.match(/([\d.]+)px/)[1]),K=600/72,w=Math.max(1,Math.ceil(adv(fs,ch)*K)),h=Math.ceil(px*1.5*K);
@@ -141,9 +148,25 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
     for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>110)bits[y*rb+(x>>3)]&=~(128>>(x&7));
     const id=nid++,z=await deflateB(bits);sobj(id,`/Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ImageMask true /BitsPerComponent 1 /Filter /FlateDecode`,z);
     return xobjs[k]={nm:'G'+id,id,wpt:w/K,hpt:h/K}};
-  const image=async(key,el,wpt,hpt)=>{if(xobjs[key])return xobjs[key];const iw=el.naturalWidth||el.width,ih=el.naturalHeight||el.height;
+  const image=async(key,el,wpt,hpt)=>{key+=':'+wpt+':'+hpt;if(xobjs[key])return xobjs[key];const iw=el.naturalWidth||el.width,ih=el.naturalHeight||el.height;
     const s=Math.min(1,Math.max(wpt,1)*imgDpi/72/iw,Math.max(hpt,1)*imgDpi/72/ih),W=Math.max(1,Math.round(iw*s)),H=Math.max(1,Math.round(ih*s));
     const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);c.drawImage(el,0,0,W,H);
+    if(color){
+      const pixels=new Uint8Array(W*H*color.channels);
+      const rows=Math.max(1,Math.floor(262144/W));
+      for(let y=0;y<H;y+=rows){
+        if(alive&&!alive())throw Error('changed');
+        const rgba=c.getImageData(0,y,W,Math.min(rows,H-y)).data;
+        const rgb=new Uint8Array(rgba.length/4*3);
+        for(let i=0,j=0;i<rgba.length;i+=4){rgb[j++]=rgba[i];rgb[j++]=rgba[i+1];rgb[j++]=rgba[i+2]}
+        pixels.set(color.convert(rgb),y*W*color.channels);
+        if(y% (rows*4)===0)await new Promise(r=>setTimeout(r,0));
+      }
+      cv.width=cv.height=1;
+      const id=nid++;
+      sobj(id,`/Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /${color.channels===4?'DeviceCMYK':'DeviceGray'} /BitsPerComponent 8 /Filter /FlateDecode`,await deflateB(pixels));
+      return xobjs[key]={nm:'I'+id,id};
+    }
     const b=await new Promise((res,rej)=>cv.toBlob(x=>x?res(x):rej(new Error('mem')),'image/jpeg',.92));const data=new Uint8Array(await b.arrayBuffer());cv.width=cv.height=1;
     const id=nid++;sobj(id,`/Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`,data);return xobjs[key]={nm:'I'+id,id}};
   /* 一串字：fr 是这串字的坐标系（画布坐标，y 向下）：原点 (ox,oy) 在中线上，沿 (ux,uy) 前进，字头朝 (vx,vy) 的反方向；sx 是横向压扁 */
@@ -160,7 +183,7 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
       if(!seg){const [X,Y]=P(us[i],d);seg={tm:`${a} ${b} ${c} ${dd} ${f(X)} ${f(Y)}`,tj:'',last:i,lw:w}}
       else{const gap=us[i]-us[seg.last],adj=-(gap-seg.lw*px/1000)*1000/px;seg.tj+=Math.abs(adj)>.05?f(adj):'';seg.last=i;seg.lw=w}
       seg.tj+=`<${hex}>`}
-    flush();return`${rgb(color)} rg\n`+out};
+    flush();return`${paint(color,false,true)}\n`+out};
   const H={ox:0,oy:0,ux:1,uy:0,sx:1};
   for(let i=0;i<pages.length;i++){if(alive&&!alive())throw new Error('changed');const p=pages[i];let cs='';
     for(const o of p.ops){
@@ -171,14 +194,22 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
         else if(ch.length<2&&o.s.charCodeAt(0)>=0xE000&&o.s.charCodeAt(0)<0xF000){cs+=await mark(o)}
         else if(o.sx){let u=-tot/2;const us=ws.map(w=>{const x=u;u+=w;return x});cs+=await run(o.f,o.c,o.s,us,{ox:o.x,oy:o.y,ux:1,uy:0,sx:o.sx})}
         else{let u=o.a==='c'?-tot/2:o.a==='r'?-tot:0;const us=ws.map(w=>{const x=u;u+=w;return x});cs+=await run(o.f,o.c,o.s,us,{...H,ox:o.x,oy:o.y})}}
+      else if(o.k==='rect'){
+        cs+=`q ${paint(o.c,!!o.stroke)} ${o.stroke?f(o.stroke)+' w ':''}${f(o.x+m)} ${f(PH+m-o.y-o.h)} ${f(o.w)} ${f(o.h)} re ${o.stroke?'S':'f'} Q\n`;
+      }else if(o.k==='rule'){
+        cs+=`q ${paint(o.c,true)} ${f(o.w)} w ${f(o.x+m)} ${f(PH+m-o.y)} m ${f(o.end.x+m)} ${f(PH+m-o.end.y)} l S Q\n`;
+      }else if(o.k==='photo'){
+        const clip=o.clip,im=await image('cover'+nid,o.img,o.w,o.h);
+        cs+=`q ${f(clip.x+m)} ${f(PH+m-clip.y-clip.h)} ${f(clip.w)} ${f(clip.h)} re W n ${f(o.w)} 0 0 ${f(o.h)} ${f(o.x+m)} ${f(PH+m-o.y-o.h)} cm /${im.nm} Do Q\n`;
+      }
       else if(o.k==='img'&&o.id){const im=IMGS[o.id]&&IMGS[o.id].el;
         if(im&&(im.naturalWidth||im.width)){const X=await image('i'+o.id,im,o.w,o.h);cs+=`q ${f(o.w)} 0 0 ${f(o.h)} ${f(o.x+m)} ${f(PH+m-o.y-o.h)} cm /${X.nm} Do Q\n`}
-        else cs+=`0.933 g ${f(o.x+m)} ${f(PH+m-o.y-o.h)} ${f(o.w)} ${f(o.h)} re f\n`}
+        else throw PressColor.failure('发现无法读取的插图，请重新导入图片。')}
       else if(o.k==='img'){const im=o.img,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
         if(iw&&ih){const s=Math.max((PW+2*bl)/iw,(PH+2*bl)/ih),w=iw*s,h=ih*s,x=(PW-w)/2,y=(PH-h)/2;if(!im._vk)im._vk='p'+(nid+Math.random());const X=await image(im._vk,im,w,h);cs+=`q ${f(w)} 0 0 ${f(h)} ${f(x+m)} ${f(PH+m-y-h)} cm /${X.nm} Do Q\n`}}
-      else if(o.k==='lv'||o.k==='dv'){const dot=o.k==='dv';cs+=`${rgb(o.c||(dot?'#777':'#222'))} RG ${f(dot?.7:o.w||.5)} w ${dot?'1 J [0.01 2.6] 0 d':'0 J [] 0 d'} ${f(o.x+m)} ${f(PH+m-o.y1)} m ${f(o.x+m)} ${f(PH+m-o.y2)} l S\n`}
-      else{const dot=o.k==='d';cs+=`${rgb(o.c||'#777')} RG ${f(dot?.7:o.w||.5)} w ${dot?'1 J [0.01 2.6] 0 d':'0 J [] 0 d'} ${f(o.x1+m)} ${f(PH+m-o.y)} m ${f(o.x2+m)} ${f(PH+m-o.y)} l S\n`}}
-    if(pr&&pr.marks){/* 裁切线 */const g=bl+1.5*MM,len=m-g-.5*MM;let s='0 0 0 RG 0.3 w 0 J [] 0 d\n';
+      else if(o.k==='lv'||o.k==='dv'){const dot=o.k==='dv';cs+=`${paint(o.c||(dot?'#777':'#222'),true)} ${f(dot?.7:o.w||.5)} w ${dot?'1 J [0.01 2.6] 0 d':'0 J [] 0 d'} ${f(o.x+m)} ${f(PH+m-o.y1)} m ${f(o.x+m)} ${f(PH+m-o.y2)} l S\n`}
+      else{const dot=o.k==='d';cs+=`${paint(o.c||'#777',true)} ${f(dot?.7:o.w||.5)} w ${dot?'1 J [0.01 2.6] 0 d':'0 J [] 0 d'} ${f(o.x1+m)} ${f(PH+m-o.y)} m ${f(o.x2+m)} ${f(PH+m-o.y)} l S\n`}}
+    if(pr&&pr.marks){/* 裁切线 */const g=bl+1.5*MM,len=m-g-.5*MM;let s=paint('#000',true)+' 0.3 w 0 J [] 0 d\n';
       for(const x of [m,m+PW])for(const y of [m,m+PH]){const sx=x===m?-1:1,sy=y===m?-1:1,Y=v=>f(MH-v);
         s+=`${f(x+sx*g)} ${Y(y)} m ${f(x+sx*(g+len))} ${Y(y)} l ${f(x)} ${Y(y+sy*g)} m ${f(x)} ${Y(y+sy*(g+len))} l\n`}
       cs+=s+'S\n'}
@@ -190,7 +221,7 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
   /* 注释编号的小圆圈 */
   async function mark(o){const code=o.s.charCodeAt(0),sup=code<0xE800,nstr=String(code&0x7FF),px=parseFloat(o.f.match(/([\d.]+)px/)[1]),r=px*(sup?.25:.4);let cx,cy;
     if(o.v){cx=o.x+(sup?px*.28:0);cy=o.y}else{cx=o.x+(sup?px*.31:px*.5);cy=o.y-(sup?px*.3:0)}
-    const K=.5523*r,X=cx+m,Y=PH+m-cy;let s=`${rgb(o.c)} RG ${f(Math.max(.25,px*.05))} w 0 J [] 0 d ${f(X+r)} ${f(Y)} m ${f(X+r)} ${f(Y+K)} ${f(X+K)} ${f(Y+r)} ${f(X)} ${f(Y+r)} c ${f(X-K)} ${f(Y+r)} ${f(X-r)} ${f(Y+K)} ${f(X-r)} ${f(Y)} c ${f(X-r)} ${f(Y-K)} ${f(X-K)} ${f(Y-r)} ${f(X)} ${f(Y-r)} c ${f(X+K)} ${f(Y-r)} ${f(X+r)} ${f(Y-K)} ${f(X+r)} ${f(Y)} c S\n`;
+    const K=.5523*r,X=cx+m,Y=PH+m-cy;let s=`${paint(o.c,true)} ${f(Math.max(.25,px*.05))} w 0 J [] 0 d ${f(X+r)} ${f(Y)} m ${f(X+r)} ${f(Y+K)} ${f(X+K)} ${f(Y+r)} ${f(X)} ${f(Y+r)} c ${f(X-K)} ${f(Y+r)} ${f(X-r)} ${f(Y+K)} ${f(X-r)} ${f(Y)} c ${f(X-r)} ${f(Y-K)} ${f(X-K)} ${f(Y-r)} ${f(X)} ${f(Y-r)} c ${f(X+K)} ${f(Y-r)} ${f(X+r)} ${f(Y-K)} ${f(X+r)} ${f(Y)} c S\n`;
     const fs=`600 ${(r*(nstr.length>1?1.05:1.3)).toFixed(2)}px ${STACK('Noto Sans SC')}`,ws=[...nstr].map(c=>adv(fs,c)),tot=ws.reduce((a,b)=>a+b,0);let u=-tot/2;const us=ws.map(w=>{const x=u;u+=w;return x});
     return s+await run(fs,o.c,nstr,us,{...H,ox:cx,oy:cy+r*.06})}
   /* 字体：只带用到的字形 */
@@ -210,11 +241,23 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
     cm+='endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend';sobj(tu,'/Filter /FlateDecode',await deflateB(cm));
     fdict.push(`/${R.nm} ${id0} 0 R`)}
   obj(RES,`<< /ProcSet [/PDF /Text /ImageB /ImageC] /Font << ${fdict.join(' ')} >> /XObject << ${Object.values(xobjs).map(x=>`/${x.nm} ${x.id} 0 R`).join(' ')} >> >>`);
-  obj(1,`<< /Type /Catalog /Pages 2 0 R${vert?' /ViewerPreferences << /Direction /R2L >>':''} >>`);
+  let intent='',extra='',fileID='';
+  if(color?.profile){
+    const icc=nid++;
+    sobj(icc,'/N 4 /Alternate /DeviceCMYK /Filter /FlateDecode',await deflateB(color.profile));
+    intent=` /OutputIntents [<< /Type /OutputIntent /S /GTS_PDFX /OutputConditionIdentifier (Custom) /Info ${hex16(color.name)} /OutputCondition ${hex16(color.name)} /DestOutputProfile ${icc} 0 R >>]`;
+  }
+  if(x1a){
+    const now=new Date().toISOString().slice(0,19).replace(/[^0-9]/g,'')+'Z';
+    extra=` /GTS_PDFXVersion (PDF/X-1:2001) /GTS_PDFXConformance (PDF/X-1a:2001) /Trapped /False /CreationDate (D:${now}) /ModDate (D:${now})`;
+    const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+    fileID=` /ID [<${id}><${id}>]`;
+  }
+  obj(1,`<< /Type /Catalog /Pages 2 0 R${intent}${vert?' /ViewerPreferences << /Direction /R2L >>':''} >>`);
   obj(2,`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`);
-  obj(3,`<< /Title ${hex16(set.title||'图书')} /Author ${hex16(set.author||'')} /Producer (Book typesetter, vector) >>`);
+  obj(3,`<< /Title ${hex16(set.title||'图书')} /Author ${hex16(set.author||'')} /Producer (Book typesetter, vector)${extra} >>`);
   const size=nid,xo=off;let x=`xref\n0 ${size}\n0000000000 65535 f \n`;for(let i=1;i<size;i++)x+=xref[i]!==undefined?String(xref[i]).padStart(10,'0')+' 00000 n \n':'0000000000 65535 f \n';
-  putS(x+`trailer\n<< /Size ${size} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xo}\n%%EOF\n`);
+  putS(x+`trailer\n<< /Size ${size} /Root 1 0 R /Info 3 0 R${fileID} >>\nstartxref\n${xo}\n%%EOF\n`);
   return new Blob(parts,{type:'application/pdf'})}
 
 window.VEC={make,ok:!!(window.DecompressionStream&&window.CompressionStream),_t:{loadFont,subsetCFF,subsetTTF,getFont}};
