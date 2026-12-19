@@ -46,8 +46,8 @@ test('离线安装、断网导航、非本应用缓存保护、资源完整性',
   });
   await send('install');await send('activate');
   assert.deepEqual(removed,['book-typesetter:'+scope+':1.3.1']);
-  assert.ok(saved.has(scope+'publication.css?v=1.3.3'));
-  assert.ok(saved.has(scope+'publication.js?v=1.3.3'));
+  assert.ok(saved.has(scope+'publication.css?v=1.3.4'));
+  assert.ok(saved.has(scope+'publication.js?v=1.3.4'));
   assert.ok(!saved.has(scope+'publication.css'));
   offline=true;
   const response=await send('fetch',{request:{method:'GET',mode:'navigate',url:scope+'?from=home'}});
@@ -130,4 +130,12 @@ test('发布版本、离线缓存与两个前端资源版本必须一致',()=>{
   assert.ok(html.includes('src="publication.js?v='+version+'"'));
   assert.ok(worker.includes("const version = '"+version+"';"));
   assert.doesNotMatch(html,/@media\(display-mode:standalone\)\{\.dock\{bottom/);
+});
+test('侧栏滚动区与底部工具栏分开，弹层停用编辑器底栏并只磨砂一次',()=>{
+  const html=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('publication.css','utf8');
+  assert.match(html,/<div id="sideScroll">[\s\S]*?<\/div>\s*<footer class="sideFoot">/);
+  assert.match(html,/\$\('sideScroll'\)\.scrollTop=0/);
+  assert.match(css,/background:none;\s*\}\s*#menu \.sideFoot > div/);
+  assert.match(css,/body:has\(> :is\(\.sheet,\.guide,\.lbox,\.viewer\):not\(\[hidden\]\)\) > :is\(\.dock/);
+  assert.match(css,/#menu \.sideFoot > div\{\s*isolation:auto;[\s\S]*?backdrop-filter:none;/);
 });

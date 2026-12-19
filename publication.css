@@ -129,17 +129,6 @@ main textarea,main input:is([type=text],[type=number]),#outlineQuery{background:
 #menu .acc-list{margin-top:16px}
 #menu .acc summary{min-height:50px}
 #m-guide{color:var(--ink);align-self:flex-start;padding:10px 0;text-decoration:none}
-#menu .sideFoot{
- margin-top:auto;position:sticky;bottom:0;z-index:4;
- padding:14px 0 calc(16px + env(safe-area-inset-bottom));
- background:linear-gradient(transparent,var(--bg) 92%)
-}
-.sideFoot>div{
- display:flex;align-items:center;padding:5px;gap:2px;
- background:var(--pane);border-radius:32px;border:1px solid var(--edge);
- box-shadow:inset 0 1px var(--rim),0 5px 18px #0001;
- -webkit-backdrop-filter:blur(24px) saturate(130%);backdrop-filter:blur(24px) saturate(130%)
-}
 .sideFoot>div button{
  justify-content:center;flex:0 0 clamp(46px,13vw,54px);min-height:48px;
  border-radius:25px;transition:background-color .16s
@@ -147,8 +136,6 @@ main textarea,main input:is([type=text],[type=number]),#outlineQuery{background:
 .sideFoot>div button:active{background:var(--soft)}
 .sideFoot svg{width:23px;height:23px}
 #sideImport{flex:1;gap:8px;color:var(--redink);font-weight:600;line-height:1.25}
-.sideFoot>div::before{content:"";order:1;width:1px;height:22px;background:var(--line);margin:0 3px}
-#sideSearch,#showSettings{order:2}
 @media(min-width:900px){
  main.wrap{max-width:1080px;display:grid;grid-template-columns:270px minmax(0,1fr);align-items:start;gap:56px;padding-top:36px}
  main.wrap .hero{position:sticky;top:90px;grid-area:1/1;display:flex;flex-direction:column;align-items:flex-start;padding-top:0}
@@ -218,3 +205,93 @@ main.wrap > [role=tabpanel]{scroll-margin-top:calc(78px + env(safe-area-inset-to
 #sideSearch,#showSettings{order:0}
 .sideFoot>div>button:focus-visible{outline:2px solid var(--redink);outline-offset:-3px}
 .opaque .sideFoot>div{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* One fullscreen sampling layer per surface, no second filter inside it.
+   The footer sits outside the scrolling content; no sticky gradient rectangle. */
+:root{
+ --overlay-wash:#e7e7eb8c;
+ --menu-wash:linear-gradient(115deg,#f7f7f9ed,#e7e8efad 76%,#dce1ed89);
+ --dialog-face:linear-gradient(158deg,#fbfbfefa,#e9ecf5f5);
+ --tray-face:linear-gradient(160deg,#fffdfcf2,#e8edf8df);
+ --overlap-line:#2d354c1e;
+ --surface-ease:cubic-bezier(.21,.76,.26,1);
+}
+:root[data-theme=dark]{
+ --overlay-wash:#171822ae;
+ --menu-wash:linear-gradient(115deg,#272830f5,#1d202bd9 76%,#191d2dc1);
+ --dialog-face:linear-gradient(158deg,#2c2e3cfb,#212333fa);
+ --tray-face:linear-gradient(158deg,#3a3d4ef6,#2c3042f6);
+ --overlap-line:#cbd4fa26;
+}
+body:has(> :is(.sheet,.guide,.lbox):not([hidden])){overflow:hidden}
+body:has(> :is(.sheet,.guide,.lbox,.viewer):not([hidden])) > :is(.dock,.banner,.toast:not(.on)){
+ visibility:hidden;pointer-events:none;
+}
+body:has(> :is(.sheet,.guide,.lbox,.viewer):not([hidden])) .top .glass{
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+body > :is(.sheet,.guide):not([hidden]){
+ background:var(--overlay-wash);
+ -webkit-backdrop-filter:blur(15px) saturate(113%);backdrop-filter:blur(15px) saturate(113%);
+ animation:none;
+}
+body > #menu:not([hidden]){background:var(--menu-wash)}
+#menu > .sheetbox{
+ display:grid;grid-template-rows:minmax(0,1fr) auto;
+ height:100%;max-height:none;width:min(416px,100%);min-height:0;
+ overflow:hidden;padding:0;scroll-padding:0;gap:0;
+ animation:none;
+}
+#sideScroll{
+ min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;
+ padding:calc(16px + env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) 8px max(24px,env(safe-area-inset-left));
+ scroll-padding:16px 0;scrollbar-width:thin;scrollbar-color:var(--overlap-line) transparent;
+ animation:bt-drawer-content .25s var(--surface-ease) both;
+}
+#menu .sideFoot{
+ position:relative;z-index:auto;bottom:auto;margin:0;
+ padding:10px max(24px,env(safe-area-inset-right)) max(13px,calc(9px + env(safe-area-inset-bottom))) max(24px,env(safe-area-inset-left));
+ background:none;
+}
+#menu .sideFoot > div{
+ isolation:auto;background:var(--tray-face);border:1px solid var(--overlap-line);
+ border-radius:999px;box-shadow:inset 0 1px var(--rim),0 4px 10px #10152915;
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+#menu .sideFoot > div > button{background:transparent;transition:background-color .16s ease,color .16s ease}
+#menu .sideFoot > div > button:active{background:var(--soft)}
+@media(hover:hover){#menu .sideFoot > div > button:enabled:hover{background:var(--soft)}}
+#menu .acc-list{border-color:var(--overlap-line)}
+#menu .acc-list .accb{contain:none}
+#menu .acc summary{min-height:48px}
+#m-guide{
+ display:flex;gap:9px;align-items:center;min-height:44px;
+ padding:5px 9px;border-radius:13px;color:var(--mut);
+}
+#m-guide svg{width:20px;height:20px;flex:none}
+#menu #offlineState{margin:3px 0 8px;font-size:13px}
+body > .sheet:not(#menu) .sheetbox.glass,
+body > .guide .gbox.glass{
+ min-height:0;max-height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(24px,env(safe-area-inset-bottom)));
+ overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;
+ border-radius:26px;background:var(--dialog-face);border:1px solid var(--overlap-line);
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+ box-shadow:inset 0 1px var(--rim),0 13px 33px #14182725;
+ animation:bt-sheet-content .26s var(--surface-ease) both;
+}
+body > .guide{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#gosheet .gogrid > button{border-color:var(--overlap-line);box-shadow:none}
+#gosheet .gogrid > button.on{outline:0;border-color:var(--redink);box-shadow:inset 0 0 0 1px var(--redink)}
+#p-out :is(.exopt,.inkbox){border-color:var(--overlap-line);-webkit-backdrop-filter:none;backdrop-filter:none}
+@keyframes bt-drawer-content{from{transform:translateX(-12px);opacity:.82}to{transform:none;opacity:1}}
+@keyframes bt-sheet-content{from{transform:translateY(13px);opacity:.85}to{transform:none;opacity:1}}
+@media(max-width:365px){
+ #sideScroll,#menu .sideFoot{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+}
+@media(prefers-reduced-motion:reduce){
+ #sideScroll,body > .guide .gbox.glass,body > .sheet:not(#menu) .sheetbox.glass{animation:none!important}
+}
+:root.opaque body > :is(.sheet,.guide):not([hidden]){
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+:root.opaque{--menu-wash:var(--card);--dialog-face:var(--card)}
