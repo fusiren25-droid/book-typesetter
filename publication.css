@@ -209,19 +209,19 @@ main.wrap > [role=tabpanel]{scroll-margin-top:calc(78px + env(safe-area-inset-to
 /* One fullscreen sampling layer per surface, no second filter inside it.
    The footer sits outside the scrolling content; no sticky gradient rectangle. */
 :root{
- --overlay-wash:#e7e7eb8c;
- --menu-wash:linear-gradient(115deg,#f7f7f9ed,#e7e8efad 76%,#dce1ed89);
- --dialog-face:linear-gradient(158deg,#fbfbfefa,#e9ecf5f5);
- --tray-face:linear-gradient(160deg,#fffdfcf2,#e8edf8df);
- --overlap-line:#2d354c1e;
+ --overlay-wash:#e8e8e89e;
+ --menu-wash:linear-gradient(90deg,#fafafae3,#f7f7f7c2 53%,#f6f6f6ab);
+ --dialog-face:linear-gradient(165deg,#ffffffdf,#f1f1f1d8);
+ --tray-face:linear-gradient(170deg,#ffffffbc,#f1f1f1b5);
+ --overlap-line:#11111127;
  --surface-ease:cubic-bezier(.21,.76,.26,1);
 }
 :root[data-theme=dark]{
- --overlay-wash:#171822ae;
- --menu-wash:linear-gradient(115deg,#272830f5,#1d202bd9 76%,#191d2dc1);
- --dialog-face:linear-gradient(158deg,#2c2e3cfb,#212333fa);
- --tray-face:linear-gradient(158deg,#3a3d4ef6,#2c3042f6);
- --overlap-line:#cbd4fa26;
+ --overlay-wash:#00000094;
+ --menu-wash:linear-gradient(90deg,#242424bb 0%,#151515a3 28%,#050505ab 64%,#000000a8 100%);
+ --dialog-face:linear-gradient(165deg,#262626e8,#171717e2 86%);
+ --tray-face:linear-gradient(165deg,#303030c9,#242424cd 43%,#212121d9 88%,#292929d1);
+ --overlap-line:#ffffff22;
 }
 body:has(> :is(.sheet,.guide,.lbox):not([hidden])){overflow:hidden}
 body:has(> :is(.sheet,.guide,.lbox,.viewer):not([hidden])) > :is(.dock,.banner,.toast:not(.on)){
@@ -232,10 +232,17 @@ body:has(> :is(.sheet,.guide,.lbox,.viewer):not([hidden])) .top .glass{
 }
 body > :is(.sheet,.guide):not([hidden]){
  background:var(--overlay-wash);
- -webkit-backdrop-filter:blur(15px) saturate(113%);backdrop-filter:blur(15px) saturate(113%);
+ -webkit-backdrop-filter:blur(25px) saturate(82%);backdrop-filter:blur(25px) saturate(82%);
  animation:none;
 }
-body > #menu:not([hidden]){background:var(--menu-wash)}
+body > #menu:not([hidden]){
+ background:var(--menu-wash);
+ -webkit-backdrop-filter:blur(28px) saturate(72%);backdrop-filter:blur(28px) saturate(72%);
+}
+:root[data-theme=dark] #menu .sideAction:enabled,:root[data-theme=dark] #menu #m-guide{color:#f5f5f5}
+:root[data-theme=dark] #menu .sideAction:disabled{color:#aaa;opacity:.7}
+#menu :is(.sideAction,#m-guide,summary){transition:background-color .15s,color .15s}
+#menu :is(.sideAction,#m-guide):active{background:var(--soft)}
 #menu > .sheetbox{
  display:grid;grid-template-rows:minmax(0,1fr) auto;
  height:100%;max-height:none;width:min(416px,100%);min-height:0;
@@ -255,7 +262,7 @@ body > #menu:not([hidden]){background:var(--menu-wash)}
 }
 #menu .sideFoot > div{
  isolation:auto;background:var(--tray-face);border:1px solid var(--overlap-line);
- border-radius:999px;box-shadow:inset 0 1px var(--rim),0 4px 10px #10152915;
+ border-radius:999px;box-shadow:inset 0 1px 1px #ffffff25,inset 0 -1px 1px #ffffff13,0 3px 9px #00000014;
  -webkit-backdrop-filter:none;backdrop-filter:none;
 }
 #menu .sideFoot > div > button{background:transparent;transition:background-color .16s ease,color .16s ease}
@@ -276,7 +283,7 @@ body > .guide .gbox.glass{
  overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;
  border-radius:26px;background:var(--dialog-face);border:1px solid var(--overlap-line);
  -webkit-backdrop-filter:none;backdrop-filter:none;
- box-shadow:inset 0 1px var(--rim),0 13px 33px #14182725;
+ box-shadow:inset 0 1px 1px #ffffff21,inset 0 -1px 1px #ffffff0d,0 12px 28px #00000028;
  animation:bt-sheet-content .26s var(--surface-ease) both;
 }
 body > .guide{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
@@ -295,3 +302,38 @@ body > .guide{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-
  -webkit-backdrop-filter:none;backdrop-filter:none;
 }
 :root.opaque{--menu-wash:var(--card);--dialog-face:var(--card)}
+
+/* Clear, achromatic glass edge. The editor dock still has its sliding lens;
+   blurring happens on the shell, not on the moving tab highlight. */
+:root{
+ --chrome-face:linear-gradient(165deg,#ffffffe6,#f0f0f0b0);
+ --chrome-edge:#15151523;
+ --chrome-reflection:#ffffffcd;
+}
+:root[data-theme=dark]{
+ --chrome-face:linear-gradient(165deg,#323232ae,#202020d9 43%,#1d1d1ddc 82%,#272727cb);
+ --chrome-edge:#ffffff1e;
+ --chrome-reflection:#ffffff28;
+}
+.top .glass,.dock .glass,.dock .fab.glass,.toast.glass,.banner.glass,.vpos.glass{
+ background:var(--chrome-face);border-color:var(--chrome-edge);
+ box-shadow:inset 0 1px 1px var(--chrome-reflection),inset 0 -1px 1px #ffffff10,0 2px 8px #00000013;
+}
+#tabLens,#tabLens.live{
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+ background:linear-gradient(140deg,#ffffff52,#ffffff13 70%),var(--soft)!important;
+ box-shadow:inset 0 1px 1px #ffffff60,inset 0 -1px 1px #00000020!important;
+}
+:root[data-theme=dark] #tabLens,:root[data-theme=dark] #tabLens.live{
+ background:linear-gradient(150deg,#ffffff20,#ffffff0c 75%),var(--soft)!important;
+}
+:root[data-theme=dark] #sideImport{color:#85caff}
+:root.opaque{
+ --chrome-face:var(--card);--tray-face:var(--card);--dialog-face:var(--card);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ :root,:root[data-theme=dark]{--menu-wash:var(--bg);--chrome-face:var(--card);--dialog-face:var(--card)}
+}
+:root.opaque body > #menu:not([hidden]){
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+}

@@ -46,8 +46,8 @@ test('离线安装、断网导航、非本应用缓存保护、资源完整性',
   });
   await send('install');await send('activate');
   assert.deepEqual(removed,['book-typesetter:'+scope+':1.3.1']);
-  assert.ok(saved.has(scope+'publication.css?v=1.3.4'));
-  assert.ok(saved.has(scope+'publication.js?v=1.3.4'));
+  assert.ok(saved.has(scope+'publication.css?v=1.3.5'));
+  assert.ok(saved.has(scope+'publication.js?v=1.3.5'));
   assert.ok(!saved.has(scope+'publication.css'));
   offline=true;
   const response=await send('fetch',{request:{method:'GET',mode:'navigate',url:scope+'?from=home'}});
