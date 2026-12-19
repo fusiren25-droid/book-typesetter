@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>图书自动排版</title>
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f5f0">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101223">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#edf0fb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12152b">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -284,7 +284,7 @@ html{background:var(--bg)}
 @media(max-width:600px){.tabs button{min-height:52px;font-size:11px}.tabs button svg{width:21px;height:21px}.fab{width:62px;height:62px}.bar1{margin:8px 10px 4px}}
 @media(prefers-reduced-motion:reduce){.lens{transition:none}}
 /* ===== 配色：浅色是白配 Claude 橙；深色是墨蓝配同一个 Claude 橙 ===== */
-:root{--bg:light-dark(#f7f5f0,#101223);--card:light-dark(#fff,#18202a);--ink:light-dark(#1f1e1b,#e6edf3);--mut:light-dark(#6f6a62,#8fa0b0);--line:light-dark(#ece8e1,#243140);--field:light-dark(#f8f6f2,#131a23);
+:root{--bg:light-dark(#edf0fb,#12152b);--card:light-dark(#fff,#18202a);--ink:light-dark(#1f1e1b,#e6edf3);--mut:light-dark(#6f6a62,#8fa0b0);--line:light-dark(#ece8e1,#243140);--field:light-dark(#f8f6f2,#131a23);
   --red:light-dark(#D97757,#D97757);--redink:light-dark(#b9563a,#EE9A7E);--soft:light-dark(#fcefe8,#33241f);--on:light-dark(#fff,#fff);
   --b1:light-dark(#f6b393,#6b3626);--b2:light-dark(#f9dcbc,#26386e);--b3:light-dark(#cfdbe5,#3b2f5c);--b4:light-dark(#D97757,#D97757);
   --gl:light-dark(rgba(255,255,255,.55),rgba(26,34,45,.55));--gl2:light-dark(rgba(255,255,255,.24),rgba(20,28,38,.3))}
@@ -534,8 +534,9 @@ html{touch-action:manipulation}
 <body>
 <header class="top">
   <div class="bar1">
-    <div class="tpill tl glass"><button class="b menub" id="menub" aria-label="菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-<button class="b menub" id="srchb" aria-label="搜索功能"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></div>
+    <button class="b menub glass" id="menub" aria-label="打开侧边栏" aria-controls="menu" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <span class="appName">图书排版</span>
+    <button class="b menub glass" id="srchb" aria-label="搜索功能"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0ZM15 15l5 5"/></svg></button>
     <span class="saved" id="saved" aria-live="polite"></span>
     <div class="tpill tr glass"><button class="b" id="undo" aria-label="撤销上一步" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>撤销</button>
 <button class="b pri" id="go">生成 PDF</button></div>
@@ -546,12 +547,12 @@ html{touch-action:manipulation}
 <main class="wrap">
   <section class="card hero">
     <button class="thumb" id="thumb" aria-label="打开预览"><canvas id="tcv"></canvas><span>点开翻书</span></button>
-    <div><div class="pressBrand">图书排版 · 出版工作台</div><h2 id="hTitle" translate="no">还没有书稿</h2><div class="by" id="hBy" translate="no">拖入 Word、PDF 等文件，或在“书稿”里粘贴文字</div><div class="chips" id="chips"><span>正在准备…</span></div><button class="linkb" id="demo" hidden>先看看示例效果</button></div>
+    <div><div class="pressBrand">出版工作台</div><h2 id="hTitle" translate="no">开始排一本书</h2><div class="by" id="hBy" translate="no">拖入 Word、PDF 等文件，或在“书稿”里粘贴文字</div><div class="chips" id="chips"><span>正在准备…</span></div><button class="linkb" id="demo" hidden>打开示例书稿 →</button></div>
     <nav id="workflow" aria-label="出版快捷操作">
-      <button id="quickProof" disabled>校对书稿</button>
-      <button id="quickLayout">调整开本</button>
-      <button id="quickBackup" disabled>备份工程</button>
-      <button id="quickPrint" disabled>准备送印</button>
+      <button id="quickProof" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M3 11h9M3 17h5m4 0 3 3 6-8"/></svg>校对书稿</button>
+      <button id="quickLayout"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 9h16M10 9v11"/></svg>调整开本</button>
+      <button id="quickBackup" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>备份工程</button>
+      <button id="quickPrint" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>准备送印</button>
     </nav>
     <p id="offlineState" role="status">正在检查离线资源…</p>
   </section>
@@ -567,7 +568,7 @@ html{touch-action:manipulation}
       <div class="seg" id="edmode" role="tablist" aria-label="修改方式"><button data-m="all" class="on">全文</button><button data-m="page">按页改</button><button data-m="find">查找替换</button><button data-m="check">检查</button></div>
       <div id="edall">
       <div class="bignote" id="bignote" hidden><b id="bigt"></b><p>为了不卡，全文框先收起来了，书稿都还在。改文字可以用上面的“按页改”“查找替换”，或在翻书时点一段直接改。</p><button class="b" id="bigshow">展开全文（会卡几秒）</button></div>
-      <textarea id="txt" spellcheck="false" aria-label="正文" style="margin-top:12px"></textarea></div>
+      <textarea placeholder="粘贴或输入书稿，使用 # 标记章标题、## 标记小节" id="txt" spellcheck="false" aria-label="正文" style="margin-top:12px"></textarea></div>
       <div id="edpage" hidden>
         <label class="f" for="pgno">跳到第几页（改文字、改插图）</label>
         <div class="pgnav"><button class="b" id="pgprev" aria-label="上一页">‹</button><span class="pgin">第<input id="pgno" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocomplete="off" aria-label="页码">页<small id="pgall"></small></span><button class="b" id="pgnext" aria-label="下一页">›</button></div>
@@ -836,7 +837,7 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.2.3</p>
+    <p class="ver">版本 1.3.0</p>
   </div>
 </main>
 
@@ -889,19 +890,24 @@ html{touch-action:manipulation}
 <div class="lbox" id="lbox" hidden role="dialog" aria-modal="true" aria-label="看大图"><div class="lbsc" id="lbsc"><img id="lbimg" alt=""></div><div class="lbbar glass"><span id="lbt"></span><button class="b" id="lbfit">原大小</button><button class="b" id="lbx">关闭</button></div></div>
 
 
-<div class="sheet drawer" id="menu" hidden role="dialog" aria-modal="true" aria-label="菜单"><div class="sheetbox glass">
-  <div class="shead"><b>菜单</b><span id="mver"></span><button class="x" id="menux" aria-label="关闭">×</button></div>
-  <div class="mlist">
-    <button class="mi" id="m-guide"><b>使用说明</b><span>三十秒看懂怎么用</span></button>
-  </div>
-  <div class="acc-list">
-  <details class="acc" open><summary><b>我的书</b><span>书架 · 备份 · 恢复</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
-    <div class="row" style="margin-top:0"><button class="b pri" id="m-shelf">打开书架</button><button class="b" id="exbak">下载备份</button><button class="b" id="m-restore">从备份恢复</button></div>
-    <p class="sub" style="margin-top:8px">书架里有最近排过的 30 本书。备份文件（.btbook）带着书稿、插图、封面、版式和版权页，在任何设备上导入就能原样恢复。</p>
+<div class="sheet drawer" id="menu" hidden role="dialog" aria-modal="true" aria-label="出版侧边栏"><div class="sheetbox glass">
+  <div class="shead"><b>图书排版</b><span id="mver"></span><button class="x" id="menux" aria-label="关闭侧边栏">×</button></div>
+  <div id="sideLibrary"><button id="sideSearch" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0ZM15 15l5 5"/></svg>搜索功能</button><button id="m-shelf" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M8 4v16M12 7v13M15 5l5 14"/></svg>我的书架</button></div>
+  <section class="sideBook">
+    <h3 id="sideName" translate="no"></h3>
+    <p id="sideMeta"></p>
+    <div class="sideGrid"><button id="exbak" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>备份工程</button><button id="m-restore" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>恢复工程</button></div>
     <div class="msg" id="msg5" role="status"></div>
-  </div></details>
+  </section>
+  <details id="outline"><summary>章节导航 <span id="outlineCount"></span></summary>
+    <input type="search" id="outlineQuery" aria-label="搜索章节" placeholder="按章名查找">
+    <div id="outlineRows" translate="no"></div>
+  </details>
+  <h4>出版工具</h4>
+  <div class="sideGrid" id="sideTools"><button id="sideFind" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h7M4 15h3m11 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm-1 3 4 4"/></svg>查找替换</button><button id="sideProof" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M3 11h9M3 17h5m4 0 3 3 6-8"/></svg>校对书稿</button><button id="sideFont" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 11 4h2l7 16M7 14h10"/></svg>字号间距</button><button id="sideMargin" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5M8 8h8v8H8z"/></svg>页边距</button><button id="sideCover" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h13v16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 4v16M11 9h5"/></svg>封面设计</button><button id="sidePrint" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>准备送印</button></div>
+  <div class="acc-list">
   <details class="acc"><summary><b>设置</b><span>外观、夜间翻书、提醒</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
-    <label class="f">界面语言</label><div class="seg" id="lang" translate="no"><button data-v="zh-Hans">简体</button><button data-v="zh-Hant">繁體</button><button data-v="en">English</button></div>
+    <div class="sw"><label>降低透明度<input type="checkbox" id="opaque"></label></div><label class="f">界面语言</label><div class="seg" id="lang" translate="no"><button data-v="zh-Hans">简体</button><button data-v="zh-Hant">繁體</button><button data-v="en">English</button></div>
     <label class="f">外观</label><div class="seg" id="appear"><button data-v="auto">跟随系统</button><button data-v="light">浅色</button><button data-v="dark">深色</button></div>
     <div class="sw" style="grid-template-columns:minmax(0,1fr)"><label>夜间翻书（预览变暗）<input id="night" type="checkbox"></label><label>改了很多时提醒备份<input id="bkremind" type="checkbox" checked></label></div>
     <div class="row"><button class="b" id="reset">恢复默认版式</button></div>
@@ -911,12 +917,13 @@ html{touch-action:manipulation}
     <p class="sub">全部在你的设备上运行，书稿不会上传。字体：思源宋体、思源黑体、霞鹜文楷（SIL OFL）；简繁词库：OpenCC（Apache-2.0）；PDF 读取：PDF.js；压缩：JSZip。</p>
   </div></details>
   </div>
+<button class="linkb" id="m-guide">使用说明</button>
 </div></div>
 <div class="banner glass" id="bkban" hidden><span>改了不少内容，建议下载一份备份，换设备或清浏览器都不怕。</span><button class="b pri" id="bkdo">下载备份</button><button class="b" id="bkno">以后再说</button></div>
 <div class="guide" id="guide" hidden role="dialog" aria-modal="true" aria-label="使用说明"><div class="gbox glass">
   <div class="gstep" data-i="0"><b>1　导入书稿</b><p>把 Word、PDF、TXT 等文件拖进“文件”里的导入框，书名、作者、目录、版权页会自动识别。</p></div>
   <div class="gstep" data-i="1" hidden><b>2　调整版式</b><p>底栏的“版式”里换风格、字号、页边距；“版权”里改书名、作者、版权页。顶上的“撤销”随时退回一步。</p></div>
-  <div class="gstep" data-i="2" hidden><b>3　翻书看效果</b><p>点右下角的圆按钮翻书；每页下面有“改这页”“加图”，点插图可以改大小，版权页下面有“改版权页”。</p></div>
+  <div class="gstep" data-i="2" hidden><b>3　翻书看效果</b><p>点左上角三横杠可搜索章节，点章名直接翻到对应页。点右下角的圆按钮翻书；每页下面有“改这页”“加图”，点插图可以改大小，版权页下面有“改版权页”。</p></div>
   <div class="gstep" data-i="3" hidden><b>4　生成 PDF</b><p>点右上角“生成 PDF”，好了会变成“下载 PDF”。封面在“版式”里；印前检查、Word、电子书在“导出”里；书架、备份、设置在左上角的菜单里。</p></div>
   <div class="row" style="justify-content:space-between"><span id="gdots"></span><span><button class="b" id="gskip">跳过</button><button class="b pri" id="gnext">下一步</button></span></div>
 </div></div>
@@ -945,7 +952,7 @@ html{touch-action:manipulation}
 
 <script>
 {const mq=matchMedia('(prefers-color-scheme: dark)'),sync=()=>{let ap='auto';try{ap=localStorage.getItem('bt-appear')||'auto'}catch(e){}const d=ap==='auto'?mq.matches:ap==='dark';document.documentElement.dataset.theme=d?'dark':'light';
-  for(const m of document.querySelectorAll('meta[name=theme-color]'))m.content=d?'#101223':'#f7f5f0'};
+  for(const m of document.querySelectorAll('meta[name=theme-color]'))m.content=d?'#12152b':'#edf0fb'};
   window.__appear=sync;sync();try{mq.addEventListener('change',sync)}catch(e){mq.addListener(sync)};addEventListener('pageshow',sync);document.addEventListener('visibilitychange',sync)}
 </script>
 <script>
@@ -1527,11 +1534,11 @@ function fillJump(){
   }
   updateRange();const opts=[['0','从头开始']];{const ti=book.pages.findIndex(p=>p.kind==='toc');if(ti>-1)opts.push([String(ti),'目录'])}for(const e of book.toc)if(e.lv<2)opts.push([String(book.front+e.p-1),(e.lv===1&&book.toc.some(x=>x.lv===0)?'　':'')+e.s]);
   $('jump').innerHTML=opts.map(([v,t],k)=>`<option value="${v}"${k>1||(k===1&&t!=='目录')?' translate="no"':''}>${esc(t)}</option>`).join('')}
-function empty(){dropMini(false);const c=$('tcv'),W=112*(devicePixelRatio||1)*1.2,H=W*S.h/S.w;c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+function empty(){$('thumb').classList.add('emptyBook');$('thumb').setAttribute('aria-label','打开示例书稿');dropMini(false);const c=$('tcv'),W=112*(devicePixelRatio||1)*1.2,H=W*S.h/S.w;c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.fillStyle='#e9e5df';for(let i=0;i<9;i++)x.fillRect(W*.16,H*(.22+i*.065),W*(i%4===3?.42:.68),Math.max(1,H*.012));
-  $('hTitle').textContent='还没有书稿';$('hBy').textContent='拖入 Word、PDF 等文件，或在“书稿”里粘贴文字';$('hTitle').setAttribute('translate','yes');$('hBy').setAttribute('translate','yes');
+  $('hTitle').textContent='开始排一本书';$('hBy').textContent='拖入 Word、PDF 等文件，或在“书稿”里粘贴文字';$('hTitle').setAttribute('translate','yes');$('hBy').setAttribute('translate','yes');
   $('chips').innerHTML=szChip();$('demo').hidden=false;$('thumb').querySelector('span').hidden=true;$('fabn').textContent='—';$('vt').textContent='预览'}
-function hero(){$('demo').hidden=true;dropMini(true);$('thumb').querySelector('span').hidden=false;const k=(112/book.PW)*(devicePixelRatio||1)*1.2,i=S.tp?0:book.front;drawPage($('tcv'),book.pages[Math.min(i,book.pages.length-1)],k);
+function hero(){$('thumb').classList.remove('emptyBook');$('thumb').setAttribute('aria-label','打开预览');$('demo').hidden=true;dropMini(true);$('thumb').querySelector('span').hidden=false;const k=(112/book.PW)*(devicePixelRatio||1)*1.2,i=S.tp?0:book.front;drawPage($('tcv'),book.pages[Math.min(i,book.pages.length-1)],k);
   $('hTitle').setAttribute('translate','no');$('hBy').setAttribute('translate','no');$('hTitle').textContent=S.title||'未命名';$('hBy').textContent=[S.sub,S.author].filter(Boolean).join(' · ')||'　';
   const n=$('txt').value.replace(/\s|^[#>].*$/gm,'').length;
   $('chips').innerHTML=szChip()+[`共 ${book.pages.length} 页`,`约 ${n.toLocaleString('zh-CN')} 字`].map(t=>`<span>${esc(t)}</span>`).join('');
@@ -1571,7 +1578,8 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(preview,200
 let lastFocus=null;
 function openV(){if(!book){showTab('file');msg('msg','先导入一本书稿，再来翻看。');return}lastFocus=document.activeElement;$('viewer').hidden=false;document.body.classList.add('lock');preview();$('vscroll').scrollTop=0;$('closev').focus()}
 function closeV(){$('viewer').hidden=true;document.body.classList.remove('lock');io.disconnect();$('desk').innerHTML='';if(lastFocus)lastFocus.focus()}
-for(const id of ['fab','thumb'])$(id).addEventListener('click',openV);
+$('fab').addEventListener('click',openV);
+$('thumb').addEventListener('click',()=>book?openV():$('demo').click());
 
 $('closev').addEventListener('click',closeV);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen())closeV()});
@@ -2582,7 +2590,7 @@ function accSet(d,open){const b=d.querySelector('.accb'),reduce=matchMedia('(pre
 for(const d of ACC)d.querySelector('summary').addEventListener('click',e=>{e.preventDefault();const opening=!d.open||d._closing;
   if(opening){for(const o of ACC)if(o!==d&&o.parentNode===d.parentNode&&o.open&&!o._closing)accSet(o,false)}
   accSet(d,opening);
-  if(opening)setTimeout(()=>{const r=d.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.55)scrollTo({top:scrollY+r.top-80,behavior:'smooth'})},240)});
+  if(opening)setTimeout(()=>{if(d.closest('#menu')){if(!$('menu').hidden)d.scrollIntoView({block:'nearest'});return}const r=d.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.55)scrollTo({top:scrollY+r.top-80,behavior:'smooth'})},240)});
 function accOpen(id){const d=$(id);for(const o of ACC)if(o!==d&&o.parentNode===d.parentNode&&o.open)accSet(o,false);accSet(d,true)}
 
 /* 滑块旁边的 − / +：点一下调一格，按住连续调 */
@@ -2973,8 +2981,66 @@ $('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&
   mode(D.get.call(ta).length)}
 
 /* ---------- 左上角菜单 ---------- */
-const openMenu=()=>{$('menu').hidden=false;document.body.classList.add('lock');$('mver').textContent=(()=>{const v=document.querySelector('.ver'),t=v&&v.firstChild;return t?trText(t._o||t.nodeValue):''})()};
-const closeMenu=()=>{$('menu').hidden=true;document.body.classList.remove('lock')};
+function drawOutline(){
+  const rows=$('outlineRows'),q=$('outlineQuery').value.trim().toLowerCase();
+  const chapters=book?Publication.chapters(book):[];
+  $('outlineCount').textContent=chapters.length?' · '+chapters.length:'';
+  const matches=chapters.filter(ch=>ch.label.toLowerCase().includes(q));
+  const fragment=document.createDocumentFragment();
+  for(const ch of matches){
+    const button=document.createElement('button'),name=document.createElement('span'),page=document.createElement('small');
+    name.textContent=ch.label;
+    page.textContent='第 '+ch.first+' 页';
+    button.dataset.page=ch.first;button.append(name,page);fragment.append(button);
+  }
+  rows.replaceChildren(fragment);
+  if(!matches.length)rows.textContent=chapters.length?'没有匹配的章节':'在正文标题前加 # 和空格，即可生成章节导航。';
+}
+$('outlineQuery').addEventListener('input',drawOutline);
+$('outlineRows').addEventListener('click',e=>{
+  const button=e.target.closest('button[data-page]');
+  if(!button||!book)return;
+  if(layoutPending){toast('正在重新排版，请稍后再跳转');return}
+  const i=book.front+Number(button.dataset.page)-1;
+  closeMenu();openV();
+  $('desk').querySelector('[data-i="'+i+'"]')?.scrollIntoView({block:'start'});
+  vPos();
+});
+function refreshSide(){
+  $('sideName').textContent=book?S.title||'未命名书稿':'还没有书稿';
+  $('sideMeta').textContent=book?book.pages.length+' 页 · '+S.w+' × '+S.h+' mm'+(S.vert?' · 竖排':' · 横排'):'导入书稿或从本机书架继续';
+  for(const id of ['sideProof','sidePrint','exbak'])$(id).disabled=!book;
+  $('outline').hidden=!book;
+  drawOutline();
+}
+function toggleSurface(){
+  document.documentElement.classList.toggle('opaque',$('opaque').checked);
+}
+try{$('opaque').checked=localStorage.getItem('bt-opaque')==='1'}catch{}
+toggleSurface();
+$('opaque').onchange=()=>{toggleSurface();try{localStorage.setItem('bt-opaque',$('opaque').checked?'1':'0')}catch{}};
+const openMenu=()=>{
+  $('menub').setAttribute('aria-expanded','true');
+  $('outlineQuery').value='';refreshSide();
+  requestAnimationFrame(()=>{if(!$('menu').hidden)$('menux').focus({preventScroll:true})});
+  $('menu').hidden=false;$('menu').firstElementChild.scrollTop=0;document.body.classList.add('lock');$('mver').textContent=(()=>{const v=document.querySelector('.ver'),t=v&&v.firstChild;return t?trText(t._o||t.nodeValue):''})()};
+const closeMenu=()=>{
+  $('menu').hidden=true;document.body.classList.remove('lock');
+  $('menub').setAttribute('aria-expanded','false');$('menub').focus({preventScroll:true});
+};
+$('menu').addEventListener('keydown',e=>{
+  if(e.key!=='Tab')return;
+  const focusable=[...$('menu').querySelectorAll('button:enabled,summary,input:enabled')].filter(el=>el.getClientRects().length);
+  const first=focusable[0],last=focusable.at(-1);
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
+for(const [id,action] of Object.entries({
+  sideSearch:()=>$('srchb').click(),sideProof:()=>$('quickProof').click(),
+  sidePrint:()=>$('quickPrint').click(),sideFont:()=>goSection('text','acc-text'),
+  sideMargin:()=>goSection('text','acc-margin'),sideCover:()=>goSection('text','cvcard'),
+  sideFind:()=>{goSection('file','edmode');edMode('find')}
+}))$(id).onclick=()=>{closeMenu();action()};
 $('menub').addEventListener('click',openMenu);$('menux').addEventListener('click',closeMenu);$('menu').addEventListener('click',e=>{if(e.target===$('menu'))closeMenu()});
 $('m-shelf').addEventListener('click',()=>{closeMenu();openSheet()});
 $('m-restore').addEventListener('click',()=>{closeMenu();showTab('file');$('file').click()});
@@ -3020,6 +3086,8 @@ function pressPlan(){
   return {pad,summary,lines};
 }
 function refreshPress(){
+  if(!$('menu').hidden)refreshSide();
+  $('exbak').disabled=!book;
   for(const id of ['quickProof','quickPrint','quickBackup','pressSave','pressPdf'])$(id).disabled=!book;
   if(exportBusy)$('pressPdf').disabled=true;
   if(!book)$('padJob').checked=false;
@@ -3079,14 +3147,14 @@ $('desk').classList.toggle('night',$('night').checked);
 {let n=0,shown=false;const settle0=U.settle;U.settle=()=>{const before=U.stack.length;settle0();if(U.stack.length>before)n++;
     if(!shown&&n>=25&&$('bkremind').checked&&$('txt').value.length>2000){shown=true;$('bkban').hidden=false}};
   $('bkno').addEventListener('click',()=>{$('bkban').hidden=true});$('bkdo').addEventListener('click',()=>{$('bkban').hidden=true;$('exbak').click()})}
-/* 使用说明：第一次打开时显示一次 */
-function guide(i){const st=[...document.querySelectorAll('.gstep')];if(i>=st.length){$('guide').hidden=true;try{localStorage.setItem('bt-guided','1')}catch(e){}return}
+/* 使用说明从侧边栏打开，首次进入不遮挡工作台 */
+function guide(i){$('m-guide').classList.remove('firstGuide');const st=[...document.querySelectorAll('.gstep')];if(i>=st.length){$('guide').hidden=true;try{localStorage.setItem('bt-guided','1')}catch(e){}return}
   st.forEach((x,j)=>x.hidden=j!==i);$('gdots').innerHTML=st.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');$('gnext').textContent=i===st.length-1?'开始用':'下一步';$('guide').hidden=false;$('guide').dataset.i=i}
 $('gnext').addEventListener('click',()=>guide(+$('guide').dataset.i+1));$('gskip').addEventListener('click',()=>guide(99));
-try{if(!localStorage.getItem('bt-guided')&&!navigator.webdriver)setTimeout(()=>{if(!$('txt').value.trim())guide(0)},800)}catch(e){}
+try{if(!localStorage.getItem('bt-guided'))$('m-guide').classList.add('firstGuide')}catch(e){}
 /* 快捷键（电脑） */
 addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey,k=e.key.toLowerCase(),inField=/^(input|textarea|select)$/i.test((document.activeElement||{}).tagName||'');
-  if(e.key==='Escape'){$('pmenu').hidden=true;for(const id of ['menu','imsheet','guide','szsheet','gosheet','srsheet','parsheet'])if($(id)&&!$(id).hidden){$(id).hidden=true;document.body.classList.remove('lock')}$('bkban').hidden=true;return}
+  if(e.key==='Escape'){if(!$('menu').hidden){closeMenu();return}$('pmenu').hidden=true;for(const id of ['imsheet','guide','szsheet','gosheet','srsheet','parsheet'])if($(id)&&!$(id).hidden){$(id).hidden=true;document.body.classList.remove('lock')}$('bkban').hidden=true;return}
   if(!mod)return;
   if(k==='z'&&!e.shiftKey&&!inField){e.preventDefault();$('undo').click()}
   else if(k==='p'){e.preventDefault();$('go').click()}
@@ -3272,7 +3340,7 @@ $('hlist').addEventListener('click',async e=>{const b=e.target.closest('button')
   const all=await hAll(),r=all.find(x=>x.id===id);if(!r)return;closeSheet();
   CUR=r.id;CPSRC=null;resetJob();$('cpp').value='front';$('txt').value=r.txt;for(const[k,v]of Object.entries(r.f||{}))setVal(k,v);setCover(r.cover||'');setBack(r.back||'');loadImgs(r.imgs||{});
   msg('msg',`已打开《${r.title}》。`);showTab('file');schedule(true)});
-$('demo').addEventListener('click',()=>{CUR=null;resetJob();$('txt').value=SAMPLE;$('title').value='一条街的生意';$('author').value='示例';schedule(true)});
+$('demo').addEventListener('click',()=>{if($('txt').value.trim())return;CUR=null;resetJob();$('txt').value=SAMPLE;$('title').value='一条街的生意';$('author').value='示例';schedule(true)});
 hAll().then(a=>{histCount(a.length);
   /* 上次正在改的书：网页被刷新（比如手机内存不够被系统重新载入）后自动打开，不用去书架找 */
   tx('readonly',st=>st.get(0)).then(m=>{const cur=m&&m.cur;

@@ -64,3 +64,136 @@ main.wrap > [role=tabpanel]{scroll-margin-top:calc(78px + env(safe-area-inset-to
 #tabLens .gview{background:var(--gl)}
 :root[data-theme=dark] #tabLens{background:linear-gradient(145deg,#ffffff23,#adb5ff12),var(--soft)!important}
 :root[data-theme=dark] #tabLens.live{background:linear-gradient(145deg,#ffffff3d,#8b9afa33)!important}
+
+/* 出版工作台 */
+:root {
+ --bg:#edf0fb;--line:#414a8926;--field:#f7f9ffbd;--ink:#202544;--mut:#505977;
+ --red:#4a50a7;--redink:#373f91;--soft:#e5e9ff;
+ --mist:linear-gradient(128deg,#ffffffc7,#ffffff82);
+ --float:linear-gradient(146deg,#fffffff2,#f0f2ffcf);
+ --edge:#ffffffed;--shine:inset 0 1px 1px #ffffff94,0 12px 36px #27346410,0 2px 6px #3a3e8609;
+ --sky:radial-gradient(ellipse at 6% 0%,#b6cafa 0,transparent 53%),radial-gradient(ellipse at 94% 20%,#ffdfca 0,transparent 48%),radial-gradient(ellipse at 34% 105%,#d5cbff 0,transparent 61%),#e8effe;
+}
+:root[data-theme=dark]{
+ --bg:#12152b;--line:#d9e0ff2b;--field:#11163099;--mut:#c3cae3;
+ --mist:linear-gradient(135deg,#303755c9,#191e39ba);
+ --float:linear-gradient(140deg,#2b3352f0,#171c33ed);
+ --edge:#e3e7ff33;--shine:inset 0 1px 1px #ffffff12,0 12px 36px #05062035;
+ --sky:radial-gradient(ellipse at 0 0,#374780 0,transparent 56%),radial-gradient(ellipse at 100% 30%,#583e5d 0,transparent 51%),radial-gradient(ellipse at 40% 100%,#332f62 0,transparent 60%),#0c1022;
+}
+body{isolation:isolate}
+body .art{display:block;background:var(--sky);z-index:-1}
+.art i{display:none}
+body .art::after{opacity:.08}
+main.wrap .card,.top .glass,.dock .glass,.sheet .sheetbox.glass,.gbox.glass,.toast.glass,.vpos.glass,.banner.glass{
+ background:var(--mist);border:1px solid var(--edge);box-shadow:var(--shine);
+ -webkit-backdrop-filter:blur(26px) saturate(145%);backdrop-filter:blur(26px) saturate(145%);
+}
+.top .glass,.sheet .sheetbox.glass,.dock .glass,.gbox.glass,.toast.glass,.vpos.glass,.banner.glass{background:var(--float)}
+.top .bar1{gap:8px;padding:0 max(16px,env(safe-area-inset-left))!important;max-width:760px}
+.top .bar1 .menub{display:grid;place-items:center;border-radius:50%;height:46px;width:46px;min-height:46px;padding:0;color:var(--ink);touch-action:manipulation}
+#menub svg{width:24px;height:24px}
+.appName{font-size:18px;font-weight:650;letter-spacing:.04em;white-space:nowrap}
+#saved{order:1;flex:1;text-align:right;padding-right:4px}
+#srchb{order:2}
+.top .tr{order:3;min-height:46px;padding:3px;flex-shrink:0}
+.top .tr .b{padding-inline:14px}
+#go,main .b.pri{background:linear-gradient(135deg,#6062bf,#414aa3);box-shadow:inset 0 1px #ffffff42,0 4px 12px #35398c20}
+main.wrap .card{border-radius:24px;margin-bottom:18px}
+main.wrap .hero{
+ background:radial-gradient(ellipse at 100% 0,#b8b7ff4a,transparent 66%),linear-gradient(130deg,#202752f0,#444785d9);
+ border-color:#ffffff70;box-shadow:inset 0 1px #ffffff50,0 12px 34px #24286024;
+ gap:20px 24px;padding:24px;
+}
+main .hero::after{box-shadow:none;background:repeating-radial-gradient(ellipse at 105% 125%,transparent 0 11px,#ffffff1c 12px,transparent 13px 18px)}
+.hero .thumb{transform:perspective(700px) rotateY(10deg) rotateZ(-4deg);box-shadow:2px 1px #dbdff3,4px 2px #faf6ed,6px 3px #bec7e4,7px 14px 22px #090b2847;transition:transform .3s}
+.hero .thumb:hover{transform:rotate(0) translateY(-3px)}
+.hero .emptyBook{background:linear-gradient(145deg,#fef8e8,#e9dfca);color:#384172}
+.emptyBook canvas{opacity:0}
+.hero .emptyBook::after{content:"書";position:absolute;inset:10% 10% 10% 14%;display:grid;place-items:center;border:3px double #b59b6c91;font:500 38px/1 "Songti SC",serif;background:repeating-radial-gradient(ellipse at 50% 137%,transparent 0 6px,#bc994e4f 6px 7px,transparent 7px 9px) center bottom/100% 32% no-repeat}
+#workflow{padding-top:16px;gap:8px}
+#workflow button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:#ffffff15;border:1px solid #ffffff27;border-radius:16px;min-height:72px;font-weight:500}
+#workflow svg,.sideAction svg{width:20px;height:20px;flex:none}
+#workflow button:disabled{opacity:.64}
+#offlineState{margin:0;color:#e1e5ff}
+#demo{font-size:14px;min-height:36px;text-decoration:none}
+main .card h3{line-height:1.45;letter-spacing:.025em}
+main .card h3{font-family:inherit;font-weight:650;font-size:19px}
+main .drop:not(.on):not(:hover){border:1.5px dashed #858cc5;border-radius:18px;background:var(--field);color:var(--redink)}
+#drop:not(.mini) svg{width:48px;height:48px;border-radius:15px;background:var(--soft);padding:10px;color:var(--redink)}
+main .seg,.sheet .seg{border-radius:15px;padding:4px;background:var(--field)}
+main .seg button,.sheet .seg button{border-radius:11px;min-height:39px}
+main .seg:not(.lg) button.on,.sheet .seg:not(.lg) button.on{background:var(--card);box-shadow:0 2px 7px #1b24581c;color:var(--redink)}
+main textarea,main input:is([type=text],[type=number]),main select,#outlineQuery{background:var(--field);border:1px solid var(--line);border-radius:13px;color:var(--ink)}
+main textarea:focus,main input:focus,main select:focus,#outlineQuery:focus{outline:2px solid var(--red);outline-offset:2px}
+#txt{line-height:1.9;padding:18px;min-height:240px}
+#cvcard,#edmode,.acc,#inkMode{scroll-margin-top:calc(86px + env(safe-area-inset-top))}
+.sheet{background:#13193655}
+.sheet .sheetbox{overscroll-behavior:contain}
+#menu{padding:0;align-items:stretch;justify-content:flex-start}
+#menu .sheetbox{width:min(364px,90vw);border-radius:0 26px 26px 0;border-width:0 1px 0 0;padding:calc(14px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));box-shadow:12px 0 52px #1016382e}
+#menu .shead{align-items:center;padding:0 0 16px}
+#menu .shead b{font:650 19px/1.5 system-ui}
+#menu .shead span{font-size:12px;color:var(--mut)}
+#menux{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:var(--field);color:var(--ink);font-size:24px}
+#menu h4{margin:20px 0 10px;color:var(--mut);font-size:13px;letter-spacing:.1em}
+.sideGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sideAction,#outlineRows button{border:0;color:var(--ink);font:500 15px/1.45 system-ui;display:flex;align-items:center;gap:10px;background:transparent;text-align:left;border-radius:12px;padding:10px 12px;width:100%;min-height:46px;cursor:pointer}
+.sideAction svg{color:var(--redink)}
+.sideAction:disabled{opacity:.5;cursor:default}
+.sideAction:enabled:hover,#outlineRows button:hover,.sideGrid .sideAction,#sideSearch{background:var(--field)}
+#sideLibrary{display:grid;gap:5px}
+.sideBook{background:var(--mist);border:1px solid var(--edge);border-radius:18px;padding:14px;margin:10px 0}
+#sideName{font-size:17px;overflow-wrap:anywhere;margin:0}
+#sideMeta{font-size:13px;margin:4px 0 12px;color:var(--mut)}
+#outline{padding:6px 0 12px;border-bottom:1px solid var(--line)}
+#outline summary{cursor:pointer;padding:8px 0;font-weight:600}
+#outlineQuery{width:100%;font:inherit;padding:10px 12px;margin:4px 0 8px}
+#outlineRows{max-height:32vh;overflow:auto;color:var(--mut);font-size:14px}
+#outlineRows button{justify-content:space-between;overflow-wrap:anywhere}
+#outlineRows small{white-space:nowrap;color:var(--mut)}
+#menu .acc-list{margin-top:16px}
+#menu .sideGrid .sideAction{font-size:14px;padding:9px;gap:7px}
+#menu .sideAction:enabled:active{background:var(--soft)}
+@media(min-width:1000px){
+ main.wrap,.top .bar1{max-width:1180px}
+ main.wrap{display:grid;grid-template-columns:minmax(310px, .94fr) minmax(0,1.74fr);gap:24px;align-items:start;padding-top:16px}
+ main.wrap .hero{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px;padding:32px 24px}
+ .hero .thumb{width:128px}
+ .hero .pressBrand{justify-content:center}
+ .hero #hTitle{font-size:26px}
+ .hero #chips{justify-content:center}
+ #workflow{width:100%;grid-template-columns:repeat(2,1fr)}
+ #workflow button{flex-direction:row;min-height:54px}
+ main.wrap>[role=tabpanel]{grid-column:2;grid-row:1}
+ main.wrap>[id^="p-"][hidden]{width:calc((100% - 56px)*.64925);right:16px;left:auto}
+}
+@media(min-width:1000px) and (min-height:860px){main.wrap .hero{position:sticky;top:90px;max-height:calc(100dvh - 215px);overflow-y:auto}}
+@media(max-width:600px){
+ .top .bar1{gap:6px}
+ main.wrap .hero{gap:16px;padding:18px}
+ #workflow{gap:5px;padding-top:12px}
+ #workflow button{min-height:62px;font-size:13px;border-radius:13px;gap:5px}
+ #offlineState{font-size:12px}
+ .hero .pressBrand{font-size:11px}
+ .hero #hBy{font-size:13px}
+ .hero #hTitle{font-size:22px}
+ .top .tr .b{padding-inline:11px}
+ .appName{font-size:16px}
+ #saved{min-width:0}
+}
+@media(max-width:410px){.appName{display:none}}
+@media(max-width:360px){.top .bar1{padding:0 8px!important}.top .tr .b{padding-inline:9px}.top .tr{gap:1px}.top .bar1 .menub{width:42px;height:42px;min-height:42px}}
+@media(prefers-reduced-motion:reduce){.hero .thumb{transition:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ :root{--mist:var(--card);--float:var(--card)}
+}
+:root.opaque{--mist:var(--card);--float:var(--card);--field:var(--bg)}
+.opaque .art{display:none}
+.opaque main.wrap .hero{background:#313967}
+.opaque .glass,.opaque main.wrap .card{-webkit-backdrop-filter:none;backdrop-filter:none}
+#menu .firstGuide::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#db9149;margin:0 6px 2px}
+#menu .sideAction,#workflow button{overflow-wrap:anywhere}
+#menu .sideGrid svg{width:18px;height:18px}
+#menu .sheetbox:focus-within{scroll-padding-block:16px}
+@media(max-width:540px){html[lang=en] .appName{display:none}}
