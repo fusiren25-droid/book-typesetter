@@ -8,12 +8,18 @@ self.onmessage=async({data})=>{
       progress('正在检查本机 WebGPU…');
       const adapter=await navigator.gpu?.requestAdapter();
       if(!adapter)throw Error();
+      const limits=adapter.limits;
+      if(limits&&(limits.maxBufferSize<268435456||limits.maxStorageBufferBindingSize<134217728||
+          limits.maxComputeWorkgroupStorageSize<32768||limits.maxStorageBuffersPerShaderStage<10)){
+        postMessage({failed:'limits'});return;
+      }
       const type=adapter.features.has('shader-f16')?'f16':'f32';
       stage='library';
       progress('正在启动本机运行库…');
-      const {CreateMLCEngine}=await import('./vendor/webllm-0.2.80.js');
+      const {CreateMLCEngine,prebuiltAppConfig}=await import('./vendor/webllm-0.2.80.js');
       stage='weights';
       engine=await CreateMLCEngine('Qwen3-0.6B-q4'+type+'_1-MLC',{
+        appConfig:{...prebuiltAppConfig,useIndexedDBCache:!self.caches},
         initProgressCallback:r=>progress('加载 Qwen3 · '+Math.round(100*r.progress)+'% '+r.text)
       },{context_window_size:2048});
     }
@@ -23,7 +29,10 @@ self.onmessage=async({data})=>{
     postMessage({answer:result.choices[0].message.content});
   }catch(e){
     const detail=String(e?.message||'');
-    if(/out of memory|allocation|device lost|buffer size|memory limit/i.test(detail))stage='memory';
+    if(/exceeds limit|requestdevice|requestadapter/i.test(detail))stage='limits';
+    else if(/shader|pipeline|wgsl/i.test(detail))stage='shader';
+    else if(/webassembly|wasm/i.test(detail))stage='wasm';
+    else if(/out of memory|allocation|device lost|buffer size|memory limit/i.test(detail))stage='memory';
     else if(/quota|storage/i.test(detail))stage='storage';
     else if(/fetch|network|download|HTTP [45]/i.test(detail)&&stage==='weights')stage='network';
     postMessage({failed:stage});

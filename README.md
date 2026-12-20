@@ -241,3 +241,11 @@ DeepSeek 模式预填官方 chat/completions 路径和 deepseek-flash。兼容 A
 默认把密钥存入 sessionStorage，同一标签刷新、切换模型时可复用。关闭标签后可能需要补填。仅在可信个人设备勾选「记住密钥」，这会把密钥明文放入 localStorage，同源脚本和可以访问该浏览器的人能读取。可在设置删除。配置仅在当前浏览器与站点内有效，不随书稿导出，不跨设备或浏览器同步。旧版没有持久保存的密钥无法恢复。
 
 本机模型使用随附的 @mlc-ai/web-llm 0.2.80 运行库（Apache-2.0，见 vendor/webllm-LICENSE.txt，发行文件已规范化行尾）。首次下载权重需要网络，推理需要支持 Worker WebGPU 及足够显存。不可用时尝试本地规则并显示原因，不自动调用云端。明确的繁体转换请求使用内置 OpenCC，经确认后转换正文和书名等字段，可撤销。转换后须人工校对专名、标点并做印前检查。
+
+## 1.7.1 问答、千问 CPU 与接口向导
+
+点「保存并启用」成功后会关闭接口框和侧栏，并提示已启用的名称。请在保存前点「测试连接」验证接口。自定义 API 支持 Chat Completions 和 Responses，表单中的完整地址示例、JSON 导入示例随格式切换。
+
+普通问题单独请求文字回答，排版指令仍需核对方案再应用。选择 Qwen3 本机 GPU 后如遇硬件限制或加载失败，可点「改用 CPU 重试」，也可从模型菜单直接选择 CPU 兼容模式。离线帮助会标明来源，不会自动调用付费 API。
+
+CPU 版使用 @wllama/wllama 2.4.0 单线程 WebAssembly 运行库（MIT，见 vendor/wllama-LICENSE.txt）。首次推理或缓存失效时需下载约 397 MB 的 unsloth/Qwen3-0.6B-GGUF Q4_K_M 权重，权重不在离线包内。需要支持 WebAssembly、Worker、本地存储的现代浏览器和足够内存。建议使用 HTTPS，CPU 推理可能较慢。明确的排版设置优先用本机规则识别。

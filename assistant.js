@@ -59,10 +59,34 @@ window.PressAssistant=(()=>{
     if(traditional&&p.vert==='竖排'&&!p.cols)p.cols='单栏';
     return traditional&&!Object.keys(p).length?{}:validate(p);
   }
+  function isQuestion(text){
+    return /[?？]$|^(你好|您好|嗨|哈囉|哈喽|你是|你能|你会|你會|请问|請問|为什么|為什麼|怎么|怎麼|如何|什么|什麼|介绍|介紹|解释|解釋|帮我分析|推荐|推薦|hello\b|hi\b|who\b|what\b|how\b)|(?:吗|嗎|呢|么|麼)[！!。]?$|是什么|是什麼|有什[么麼]|区别|區別/i.test(text.trim());
+  }
+  function offlineAnswer(text){
+    if(/你是|你叫|你好|您好|嗨|你能|你会|你會|什么模型|什麼模型|hello\b|hi\b|who are you/i.test(text))
+      return '我是这个排版器里的图书排版助手。可以帮你调整开本、字号和行距，转换繁体竖排，或打开印前检查。你可以试试「正文小四，行距 1.8」。';
+    if(/印前|出版/.test(text))return '建议先确定开本、装订和出血，再检查字体、图片分辨率、页码及目录。输入「打开印前体检」可以检查当前书稿。';
+    if(/竖排|豎排|繁体|繁體/.test(text))return '导入书稿后，发送「转为繁体竖排」，核对方案后再应用。转换后请校对专名、标点和数字。';
+    if(/行距|字号|字號/.test(text))return '普通中文正文可先试五号（10.5 pt）和 1.6 至 1.8 倍行距，再按开本和读者年龄调整。';
+    return '';
+  }
+  function conversation(text,model){
+    return [{role:'system',content:'你是图书排版助手，当前模型为 '+model+'。用用户的语言简短回答问题。不要输出 JSON，不要声称已查看或修改书稿。'},{role:'user',content:text}];
+  }
+  function answerOnly(raw){
+    const s=String(raw).replace(/^\s*<think>[\s\S]*?<\/think>/,'').trim().replace(/^```(?:json)?\s*|\s*```$/gi,'');
+    if(!s||s.startsWith('<think>'))return '';
+    if(s[0]!=='{')return s;
+    try{const obj=JSON.parse(s);return typeof obj.reply==='string'?obj.reply.trim():''}catch{return ''}
+  }
+  const cpuUrl='https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf';
+  function cpuPrompt(msg){
+    return msg.map(m=>'<|im_start|>'+m.role+'\n'+m.content.replace(/<\|/g,'＜|')+(m.role==='user'?' /no_think':'')+'<|im_end|>\n').join('')+'<|im_start|>assistant\n<think>\n\n</think>\n\n';
+  }
   function messages(text,cur){
     const schema={...choices,...Object.fromEntries(Object.entries(ranges).map(([k,[a,b]])=>[k,labels[k]+a+'~'+b])),tool:Object.keys(tools)};
     for(const k in flags)schema[k]=labels[k]+' boolean';
-    return [{role:'system',content:'你是图书排版指令解析器。只输出一个 JSON 对象，只写明确要求修改的字段。不能处理时返回 {}。例如“宋体小四、行距1.8、不要页眉”返回 {"font":"宋体","fs":12,"lh":1.8,"hdr":false}。允许字段 '+JSON.stringify(schema)+'。当前参数 '+JSON.stringify(cur)},{role:'user',content:text}];
+    return [{role:'system',content:'你是图书排版指令解析器。只输出一个 JSON 对象，只写明确要求修改的字段。如果用户在聊天或咨询，请只返回 {"reply":"简短的文字答复"}，不要同时返回排版字段。例如“宋体小四、行距1.8、不要页眉”返回 {"font":"宋体","fs":12,"lh":1.8,"hdr":false}。允许字段 '+JSON.stringify(schema)+'。当前参数 '+JSON.stringify(cur)},{role:'user',content:text}];
   }
   function decode(s){
     const clean=String(s).replace(/^\s*<think>[\s\S]*?<\/think>/,'').trim().replace(/^```(?:json)?\s*|\s*```$/gi,'');
@@ -113,11 +137,11 @@ window.PressAssistant=(()=>{
     }
     return {read,write};
   }
-  async function request(p,msg,ctl){
+  async function request(p,msg,ctl,chat=false){
     const {url,model,protocol,auth,isDeep}=connection(p);
     const timer=setTimeout(()=>ctl.abort(),45000);
     try{
-      const body=requestBody({model,protocol},msg,isDeep);
+      const body=requestBody({model,protocol},msg,isDeep,chat);
       if(p.service==='qwen')body.enable_thinking=false;
       const r=await fetch(url.href,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:ctl.signal,
         headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify(body)});
@@ -148,10 +172,10 @@ window.PressAssistant=(()=>{
       typeof d.endpoint!=='string'||typeof d.model!=='string'||d.endpoint.length>300)throw Error('配置仅接受 endpoint、model 和可选 protocol，不接受任何密钥。');
     return apiConfig(d.endpoint,d.model,d.protocol??'chat');
   }
-  function requestBody(cfg,msg,isDeep){
+  function requestBody(cfg,msg,isDeep,chat=false){
     if(cfg.protocol==='responses')return {model:cfg.model,instructions:msg[0].content,input:msg[1].content,max_output_tokens:640,store:false};
     return {model:cfg.model,messages:msg,max_tokens:320,temperature:0,
-      ...(isDeep?{thinking:{type:'disabled'},response_format:{type:'json_object'}}:{})};
+      ...(isDeep?{thinking:{type:'disabled'}}:{}),...(isDeep&&!chat?{response_format:{type:'json_object'}}:{})};
   }
   function answerText(d,protocol){
     if(protocol==='chat')return d?.choices?.[0]?.message?.content;
@@ -173,18 +197,26 @@ window.PressAssistant=(()=>{
       $('aiSaved').replaceChildren(...profiles.map(p=>new Option(p.name,p.id)));
       $('aiSaved').hidden=!profiles.length;
       list.replaceChildren(new Option('新接口',''),...profiles.map(p=>new Option(p.name,p.id)));
-      mode.value=(find(id)||id==='local')?id:'rules';
+      mode.value=(find(id)||id==='local'||id==='cpu')?id:'rules';
       displayMode();
     }
     function displayMode(){
       const p=find(mode.value);
       $('aiMode').textContent=mode.selectedOptions[0].text;
       $('aiSettingsMode').textContent=profiles.length?'已保存 '+profiles.length+' 个':'未添加';
-      $('aiPrivacy').textContent=p?p.model+' · 仅发送指令和版式参数，可能收费':mode.value==='local'?'本机 Qwen3 · 首次下载需联网和 WebGPU':'本机规则识别 · 无需联网';
+      $('aiPrivacy').textContent=p?p.model+' · 仅发送指令和版式参数，可能收费':mode.value==='cpu'?'本机 CPU · 首次下载约 397 MB':mode.value==='local'?'本机 Qwen3 · 首次下载需联网和 WebGPU':'本机规则识别 · 无需联网';
     }
     function stopTest(){
       revision++;testing?.abort();testing=null;$('aiTest').disabled=false;
     }
+    function explainEndpoint(){
+      const responses=protocol.value==='responses';
+      const example='https://api.example.com/v1/'+(responses?'responses':'chat/completions');
+      endpoint.placeholder=example;
+      $('aiPathHint').textContent=endpoint.readOnly?endpoint.value:example;
+      $('aiSample').textContent=JSON.stringify({endpoint:example,model:'model-id',protocol:protocol.value},null,2);
+    }
+    protocol.onchange=explainEndpoint;
     function edit(p,kind=p?.service||'deep'){
       stopTest();dirty=false;feedback();
       list.value=p?.id||'';service.value=kind;
@@ -194,6 +226,11 @@ window.PressAssistant=(()=>{
       name.value=p?.name||'';model.value=p?.model??defaultModel;
       protocol.value=p?.protocol||(kind==='openai'?'responses':'chat');
       $('aiProtocolRow').hidden=kind!=='custom';
+      $('aiImportHelp').hidden=!!url;
+      $('aiProviderHelp').textContent=kind==='qwen'?'在阿里云百炼北京地域创建 API Key。使用其他地域时请选择自定义 API，并填写对应地域的地址。':url?'在 DeepSeek 开放平台的 API Keys 页面创建密钥。这里已为你填好模型名和接口地址。':kind==='openai'?'填写你管理的 Responses 网关地址和网关令牌。OpenAI 项目密钥只放在服务器。':'复制服务商的模型 ID，选择接口格式，填写完整请求地址。下方示例会随格式切换。';
+      model.placeholder='服务商控制台中的模型 ID';
+      key.placeholder=url?'粘贴个人 API Key':'仅在接口要求鉴权时填写';
+      explainEndpoint();
       $('aiKeyLabel').textContent=url?'API 密钥':'访问令牌（可选）';
       $('aiImportConfig').hidden=!!url;$('aiDelete').hidden=!p;
       $('aiHint').textContent=(url?'':'仅用可信接口，OpenAI 项目密钥只放在网关服务器。')+'默认密钥只在当前标签页保留，刷新不丢失。勾选后会明文存入此浏览器，请勿在共用设备上使用。';
@@ -232,7 +269,7 @@ window.PressAssistant=(()=>{
         const d=importApi(await file.text());
         if(stamp!==revision)return;
         if(service.value==='openai'&&d.protocol!=='responses')throw Error('网关模式仅接受 Responses，请选择自定义 API。');
-        endpoint.value=d.url.href;model.value=d.model;protocol.value=d.protocol;key.value='';changed();
+        endpoint.value=d.url.href;model.value=d.model;protocol.value=d.protocol;key.value='';explainEndpoint();changed();
         feedback('已导入地址和模型，填写令牌后请保存。');
       }catch(e){if(stamp===revision)feedback(e.message,true)}
     };
@@ -242,9 +279,10 @@ window.PressAssistant=(()=>{
         const p=draft();
         if(!db)throw Error('浏览器存储不可用，未保存。');
         profiles=db.write(p);
-        renderProfiles(p.id);configure();selectProfile(p);
-        feedback('✓ 已保存并启用「'+p.name+'」 · 共 '+profiles.length+' 个接口。可点测试连接验证。');
-        app.toast('已启用 '+p.name);
+        renderProfiles(p.id);configure();dirty=false;
+        stopTest();key.value='';settings.close();
+        app.closeMenu();
+        app.toast('✓ 已保存并启用「'+p.name+'」');
       }catch(e){feedback(failure(e),true)}
     };
     $('aiDelete').onclick=()=>{
@@ -269,7 +307,7 @@ window.PressAssistant=(()=>{
     settingsButton.onclick=()=>{selectProfile(find(mode.value)||profiles[0]);settings.showModal();settings.scrollTop=0};
     $('aiClose').onclick=()=>{if(discard())settings.close()};
     settings.oncancel=e=>{if(!discard())e.preventDefault()};
-    settings.addEventListener('close',()=>{stopTest();key.value='';settingsButton.focus({preventScroll:true})});
+    settings.addEventListener('close',()=>{stopTest();key.value='';if(!$('menu').hidden)settingsButton.focus({preventScroll:true})});
     try{db=profileStore(window.localStorage,window.sessionStorage);profiles=db.read()}catch{db=null}
     window.addEventListener('storage',e=>{
       if(!db||(e.key!==null&&e.key!=='press-apis-v1'))return;
@@ -290,13 +328,14 @@ window.PressAssistant=(()=>{
       input.style.height=Math.min(128,Math.max(40,input.scrollHeight))+'px';
     }
     function clear(){
+      $('aiCPU').hidden=true;
       token++;controller?.abort();controller=null;
       if(run.disabled&&worker)worker.cancel?.();
       $('aiQuestion').hidden=true;$('aiQuestion').textContent='';
       proposal=null;apply.hidden=cancel.hidden=true;run.disabled=false;$('aiPlan').replaceChildren();status.textContent='';
     }
     function configure(){
-      clear();worker?.terminate();worker=null;
+      $('aiUndo').hidden=true;clear();worker?.terminate();worker=null;unloadCPU();
       displayMode();
       try{localStorage.setItem('press-mode',mode.value)}catch{}
     }
@@ -342,19 +381,60 @@ window.PressAssistant=(()=>{
       status.textContent='请核对识别结果。只会执行下列操作，版式调整作用于全书。';
       apply.textContent=traditional?'确认转换并应用':changes.length?'应用方案':'打开工具';apply.hidden=cancel.hidden=false;
     }
-    async function cloud(msg){
+    let cpuEngine,cpuPending;
+    function unloadCPU(){
+      const engine=cpuEngine;
+      cpuEngine=null;
+      if(engine)engine.exit().catch(()=>{});
+    }
+    async function cpu(msg,chat){
+      if(cpuPending)throw Error('上一次 CPU 任务正在结束，请稍后重试。');
+      const ctl=controller=new AbortController(),signal=ctl.signal;
+      let instance=cpuEngine;
+      cpuPending=true;
+      try{
+        if(!instance){
+          if(!confirm('使用本机 CPU 运行千问 3？首次加载或缓存失效时需从 Hugging Face 下载约 397 MB，建议连接 Wi-Fi。'))return;
+          status.textContent='正在启动 CPU 兼容模式…';
+          const {Wllama}=await import('./vendor/wllama-2.4.0.js');
+          if(signal.aborted)return;
+          instance=new Wllama({'single-thread/wllama.wasm':'./vendor/wllama-2.4.0.wasm'},{suppressNativeLog:true});
+          await instance.loadModelFromUrl(cpuUrl,{n_threads:1,n_ctx:1536,n_batch:64,signal,
+            progressCallback:({loaded,total})=>{
+              if(!signal.aborted)status.textContent=loaded>=total&&total>0?'正在载入本机模型…':'正在下载千问 · '+Math.floor(loaded/1e6)+' / 397 MB';
+            }});
+          if(signal.aborted){await instance.exit();return}
+          cpuEngine=instance;
+        }
+        status.textContent='Qwen3 正在本机 CPU 上处理，可能需要几分钟…';
+        return await instance.createCompletion(cpuPrompt(msg),{
+          nPredict:192,sampling:{temp:0},abortSignal:signal,
+          onNewToken:(_token,_piece,text)=>{
+            if(chat&&!signal.aborted&&text&&!text.trimStart().startsWith('<'))status.textContent=text;
+          }
+        });
+      }catch(e){
+        if(instance===cpuEngine)cpuEngine=null;
+        if(instance)await instance.exit().catch(()=>{});
+        if(signal.aborted)return;
+        if(/quota|storage|OPFS/i.test(e.message))throw Error('CPU 模型缓存不可用，请检查设备剩余空间和浏览器存储权限。');
+        if(/network|download|fetch|HTTP/i.test(e.message))throw Error('CPU 模型下载失败，请检查到 Hugging Face 的连接。');
+        throw Error('无法运行 CPU 模型，请检查浏览器是否支持 WebAssembly 和可用内存。');
+      }finally{cpuPending=false}
+    }
+    async function cloud(msg,chat){
       const profile=find(mode.value);
       if(!profile)throw Error('请选择已保存的接口。');
       if(profile.needsKey&&!profile.key)throw Error('接口已保存，当前标签页没有密钥。请到 ☰ → 设置 → AI 接口设置补填。');
       const {url}=connection(profile);
-      if(!confirm('发送当前指令和数字版式参数到 '+url.origin+'？可能产生 API 费用。'))return;
+      if(!confirm((chat?'仅发送此问题到 ':'发送当前指令和数字版式参数到 ')+url.origin+'？可能产生 API 费用。'))return;
       controller=new AbortController();
-      return request(profile,msg,controller);
+      return request(profile,msg,controller,chat);
     }
     function local(msg){
       if(!navigator.gpu||!window.Worker)throw Error('本浏览器未开放 WebGPU。');
-      const reason={gpu:'当前设备不能在后台使用 WebGPU。',library:'无法加载本机运行库，请刷新网站。',weights:'模型资源加载失败，请检查网络和可用显存。',network:'模型下载失败，请检查到 Hugging Face 和 GitHub 的连接。',storage:'本机缓存空间不足。',memory:'GPU 内存不足，请关闭其他标签页。',infer:'本机推理失败，请缩短指令。',timeout:'模型加载超时。'};
-      try{worker??=new Worker('qwen-worker.js?v=1.7.0',{type:'module'})}
+      const reason={limits:'设备的 WebGPU 计算上限低于模型要求，可改用 CPU。',wasm:'浏览器无法加载 WebAssembly 模块，可尝试 CPU 兼容模式。',shader:'设备无法编译模型着色器，可改用 CPU。',gpu:'当前设备不能在后台使用 WebGPU。',library:'无法加载本机运行库，请刷新网站。',weights:'模型资源加载失败，请检查网络和可用显存。',network:'模型下载失败，请检查到 Hugging Face 和 GitHub 的连接。',storage:'本机缓存空间不足。',memory:'GPU 内存不足，请关闭其他标签页。',infer:'本机推理失败，请缩短指令。',timeout:'模型加载超时。'};
+      try{worker??=new Worker('qwen-worker.js?v=1.7.1',{type:'module'})}
       catch{throw Error('无法启动本机模型，请在 HTTPS 网页中打开。')}
       return new Promise((resolve,reject)=>{
         const job=worker;
@@ -377,30 +457,53 @@ window.PressAssistant=(()=>{
     }
     run.onclick=async()=>{
       clear();const text=input.value.trim(),id=token;
-      if(!text){input.focus();status.textContent='请先输入排版指令';return}
+      if(!text){input.focus();status.textContent='请先输入问题或排版要求';return}
+      $('aiUndo').hidden=true;
       $('aiQuestion').textContent=text;$('aiQuestion').hidden=false;
       run.disabled=true;cancel.hidden=false;status.textContent='正在解析…';
       try{
         const nums=cur(),start=app.current();
         let plan,note='';
-        const localMode=mode.value==='local';
+        const localMode=mode.value==='local'||mode.value==='cpu';
+        const chat=isQuestion(text);
+        const fallback=chat?offlineAnswer(text):'';
         const traditional=/(?:转|轉|改|换|換|用|排).{0,5}繁[体體]/.test(text)&&!/(?:不|别|勿|無需|无需|仅|只|不要|保持|取消|第.{0,5}[章頁页])/.test(text);
-        if(traditional){
+        if(chat&&mode.value==='rules'){
+          status.textContent=fallback||'当前使用离线指令。可以切换至千问或已保存的 API 继续提问。';
+          cancel.hidden=true;return;
+        }
+        if(mode.value==='cpu'&&!chat&&!traditional){
+          // Avoid running a long prompt for deterministic settings on slow phones.
+          try{plan=parse(text,nums)}catch{}
+        }
+        if(plan)note='已用本机规则识别。请核对是否涵盖全部要求。';
+        else if(traditional&&!chat){
           if(!$('txt').value.trim())throw Error('请先导入书稿，再转换繁体。');
           plan=parse(text+' ',nums,true);
           note='由本机简繁词库处理，不发送书稿。';
         }else if(mode.value==='rules')plan=parse(text,nums);
         else{
-          const msg=messages(text,nums);
+          const msg=chat?conversation(text,find(mode.value)?.model||'Qwen3-0.6B'):messages(text,nums);
           try{
-            const answer=await(localMode?local(msg):cloud(msg));
+            const answer=await(mode.value==='cpu'?cpu(msg,chat):localMode?local(msg):cloud(msg,chat));
             if(token!==id)return;
             if(answer===undefined){clear();return}
+            const reply=answerOnly(answer);
+            if(chat||reply){
+              if(!reply&&!fallback)throw Error('模型没有返回文字答复，请换个说法。');
+              status.textContent=reply||'模型没有返回文字答复。离线帮助 · '+fallback;
+              cancel.hidden=true;return;
+            }
             plan=decode(answer);
           }catch(e){
             if(token!==id)return;
             if(!localMode)throw e;
             note='Qwen3 · '+e.message;
+            $('aiCPU').hidden=mode.value!=='local';
+            if(chat){
+              status.textContent=(fallback?'离线帮助 · '+fallback+'\n\n':'')+note;
+              cancel.hidden=true;return;
+            }
             try{plan=parse(text,nums)}catch{throw Error(note+' 离线指令也未识别，请简化要求或选用已配置的 API。')}
             note+=' 已改用离线指令生成本次方案。';
           }
@@ -410,7 +513,9 @@ window.PressAssistant=(()=>{
         if(note)status.textContent=note+' '+status.textContent;
       }catch(e){
         if(id!==token)return;
-        clear();status.textContent=failure(e);
+        const retry=!$('aiCPU').hidden;
+        clear();$('aiCPU').hidden=!retry;status.textContent=failure(e);
+        $('aiQuestion').textContent=text;$('aiQuestion').hidden=false;
       }finally{if(id===token)run.disabled=false}
     };
     apply.onclick=async()=>{
@@ -457,6 +562,7 @@ window.PressAssistant=(()=>{
       if(app.U.base!==undoBase||!app.U.same(app.U.cap(),undoBase))return status.textContent='已有其他修改，请按顺序使用顶部撤销。';
       $('undo').click();app.markPreset();status.textContent='已撤销助手设置。';
     };
+    $('aiCPU').onclick=()=>{mode.value='cpu';configure();run.click()};
     input.oninput=clear;
     cancel.onclick=clear;mode.onchange=configure;
 
@@ -473,7 +579,7 @@ window.PressAssistant=(()=>{
       input.addEventListener('blur',()=>document.body.classList.remove('aiKeyboard'));
     }
     configure();
-    window.addEventListener('pagehide',()=>{stopTest();clear();key.value='';worker?.terminate();worker=null});
+    window.addEventListener('pagehide',()=>{stopTest();clear();unloadCPU();key.value='';worker?.terminate();worker=null});
   }
-  return {init,profileStore,connection,parse,validate,decode,messages,apiConfig,importApi,requestBody,answerText};
+  return {init,isQuestion,offlineAnswer,conversation,answerOnly,cpuPrompt,profileStore,connection,parse,validate,decode,messages,apiConfig,importApi,requestBody,answerText};
 })();

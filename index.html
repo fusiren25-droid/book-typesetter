@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>图书自动排版</title>
-<meta name="book-typesetter-version" content="1.7.0">
+<meta name="book-typesetter-version" content="1.7.1">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -526,11 +526,11 @@ html{touch-action:manipulation}
 
 #go{justify-content:center;text-align:center}
 </style>
-<link rel="stylesheet" href="publication.css?v=1.7.0">
-<script src="press-color.js?v=1.7.0"></script>
-<script src="assistant.js?v=1.7.0"></script>
-<script src="studio.js?v=1.7.0"></script>
-<script src="publication.js?v=1.7.0"></script>
+<link rel="stylesheet" href="publication.css?v=1.7.1">
+<script src="press-color.js?v=1.7.1"></script>
+<script src="assistant.js?v=1.7.1"></script>
+<script src="studio.js?v=1.7.1"></script>
+<script src="publication.js?v=1.7.1"></script>
 </head>
 <body>
 <header class="top">
@@ -557,7 +557,7 @@ html{touch-action:manipulation}
         <span id="aiMode">离线指令</span>
         <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
         <select id="aiEngine" aria-label="切换助手模型">
-          <optgroup label="本地处理"><option value="rules">离线指令</option><option value="local">Qwen3 · 本机</option></optgroup>
+          <optgroup label="本地处理"><option value="rules">离线指令</option><option value="local">Qwen3 · 本机 GPU</option><option value="cpu">Qwen3 · CPU 兼容</option></optgroup>
           <optgroup id="aiSaved" label="我的 API" hidden translate="no"></optgroup>
         </select>
       </label>
@@ -579,11 +579,11 @@ html{touch-action:manipulation}
       <div id="aiResult">
         <p class="sub" id="aiStatus" role="status"></p>
         <div id="aiPlan"></div>
-        <div class="strow" id="aiActions"><button id="aiApply" class="b pri" hidden>应用方案</button><button class="b" id="aiCancel" hidden>取消</button><button class="b" id="aiUndo" hidden>撤销本次</button></div>
+        <div class="strow" id="aiActions"><button id="aiCPU" class="b" hidden>改用 CPU 重试</button><button id="aiApply" class="b pri" hidden>应用方案</button><button class="b" id="aiCancel" hidden>取消</button><button class="b" id="aiUndo" hidden>撤销本次</button></div>
       </div>
       <div class="aiComposer">
         <p id="aiPrivacy"></p>
-        <div id="aiInput"><textarea id="aiText" rows="1" maxlength="360" aria-label="排版指令" placeholder="输入排版要求…" autocomplete="off"></textarea><button type="button" id="aiRun" title="生成方案" aria-label="生成方案"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div>
+        <div id="aiInput"><textarea id="aiText" rows="1" maxlength="360" aria-label="排版指令" placeholder="提问或输入排版要求…" autocomplete="off"></textarea><button type="button" id="aiRun" title="生成方案" aria-label="生成方案"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div>
       </div>
 
     </div>
@@ -953,7 +953,7 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.7.0</p>
+    <p class="ver">版本 1.7.1</p>
   </div>
 </main>
 
@@ -1013,13 +1013,25 @@ html{touch-action:manipulation}
   <p id="aiSetupStatus" role="status" aria-live="polite"></p>
   <form id="aiEditor" autocomplete="off">
     <label>服务<select id="aiService"><option value="deep">DeepSeek Flash</option><option value="deepPro">DeepSeek Pro</option><option value="qwen">千问 · 阿里云百炼（北京）</option><option value="custom">自定义 API</option><option value="openai">OpenAI 私有网关</option></select></label>
-    <label>名称<input id="aiName" maxlength="40" placeholder="默认使用模型名" autocomplete="off"></label>
+    <p class="apiGuide" id="aiProviderHelp"></p>
+    <details id="aiGuide"><summary>如何填写和验证？</summary>
+      <ol>
+        <li>名称用于在模型菜单中区分接口，可自取。模型名要复制服务商提供的模型 ID，注意大小写。</li>
+        <li>使用官方服务时保留预填地址。自定义接口需要完整 HTTPS 路径，选择与服务商文档一致的格式。</li>
+        <li>只粘贴密钥或网关令牌本身，不加 Bearer 前缀。不要将密钥填入地址、名称或模型名。</li>
+        <li>先点「测试连接」发送一条不含书稿的消息，可能收费。验证成功后点「保存并启用」退出设置。直接保存不会验证连接。</li>
+      </ol>
+      <p>401 通常是密钥错误，404 请检查路径和模型名。若浏览器提示连接失败，请确认接口允许此网站跨域访问。</p>
+    </details>
+    <label>名称（可选）<input id="aiName" maxlength="40" placeholder="默认使用模型名" autocomplete="off"></label>
     <label>模型名<input id="aiModel" maxlength="100" spellcheck="false" autocapitalize="none"></label>
     <label id="aiProtocolRow" hidden>接口格式<select id="aiProtocol"><option value="chat">Chat Completions</option><option value="responses">Responses</option></select></label>
-    <label>HTTPS 接口地址<input id="aiEndpoint" type="url" maxlength="300" spellcheck="false" inputmode="url" autocapitalize="none"></label>
+    <label>HTTPS 接口地址<input aria-describedby="aiPathHint" id="aiEndpoint" type="url" maxlength="300" spellcheck="false" inputmode="url" autocapitalize="none"></label>
+    <p id="aiPathHint" class="apiGuide" translate="no"></p>
     <label><span id="aiKeyLabel">API 密钥</span><input id="aiKey" type="password" maxlength="512" autocomplete="off"></label>
     <label class="apiRemember"><input type="checkbox" id="aiRemember">在这台设备上记住密钥</label>
     <p class="sub" id="aiHint"></p>
+    <details id="aiImportHelp"><summary>导入 JSON 配置示例</summary><p>仅支持以下三个字段。请替换示例地址和模型名，导入后另填密钥。</p><pre translate="no" id="aiSample"></pre></details>
     <div class="apiRow"><button type="button" class="b" id="aiImportConfig">导入配置</button><button type="button" class="b" id="aiDelete">删除接口</button></div>
     <input id="aiConfigFile" type="file" accept=".json,application/json" hidden>
     <div class="apiFoot"><p id="aiFeedback" role="status"></p><div class="apiRow"><button type="button" class="b" id="aiTest">测试连接</button><button type="submit" class="b pri" id="aiSave">保存并启用</button></div></div>
@@ -2347,7 +2359,7 @@ async function makePdf(interior=false,fold=false){
     if(vecOk){
       if(!window.CompressionStream||!window.DecompressionStream)throw PressColor.failure('此浏览器缺少矢量导出组件，请更新浏览器。');
       msg('msg2','正在准备字体和色彩…');
-      if(!window.VEC)await load('vec.js?v=1.7.0');
+      if(!window.VEC)await load('vec.js?v=1.7.1');
       color=await PressColor.create(mode,$('printICC').files[0],load);
       pdf=await VEC.make({vectors:Studio.vectors(),color,onFallback:ch=>noteGlyph(fallbackGlyphs,ch),pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi:fold?300:phone?125:(+$('dpi').value||220),vert:snap.vert,alive:()=>book===snap&&revision===outputRevision,
         onp:(i,t)=>{fill.style.width=(i/t*100).toFixed(1)+'%';msg('msg2',`正在生成第 ${i} / ${t} 页（矢量字）`)}});
@@ -2582,7 +2594,7 @@ async function makeSpread(){
   try{
     msg('msg4','正在生成矢量封面…');
     if(!cvTouched&&COVER){const a=avgColor(COVER);if(a)$('cvcolor').value=a}
-    if(!window.VEC)await load('vec.js?v=1.7.0');
+    if(!window.VEC)await load('vec.js?v=1.7.1');
     color=await PressColor.create(mode,$('printICC').files[0],load);
     const r=drawSpread(300/72,ops);
     if(!alive())throw Error('changed');
@@ -3367,7 +3379,7 @@ const I18N_MO=new MutationObserver(ms=>{if(UIL.cur==='zh-Hans'&&!UIL.restoring)r
 I18N_MO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_AT});
 const DOCT=document.title;
 async function setLang(l,quiet){if(l==='zh-Hant'&&!UIL.cc){try{await load(LIB.occ);UIL.cc=window.OpenCC.Converter({from:'cn',to:'tw'})}catch(e){if(!quiet)toast('繁體词库没加载成功，请稍后再试');l='zh-Hans'}}
-  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.7.0';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.7.1';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     const E=window.I18N_EN;UIL.en={d:E.d,s:E.s,rx:E.r.map(([a,b])=>[new RegExp(a),b])}}catch(e){if(!quiet)toast('English 词表没加载成功，请稍后再试');l='zh-Hans'}}
   UIL.cur=l;UIL.cache.clear();try{localStorage.setItem('bt-lang',l)}catch(e){}
   document.documentElement.lang=l==='en'?'en':l==='zh-Hant'?'zh-TW':'zh-CN';i18nTree(document.body);document.title=trText(DOCT);
@@ -3934,7 +3946,7 @@ $('pressPdf').onclick=()=>{
 for(const id of ['inkMode','printICC','strictType'])$(id).addEventListener('change',()=>{syncInk();preflight();badges()});
 $('pressInk').onclick=$('toInk').onclick=()=>{setFmt('pdf');goSection('out','inkMode');$('inkMode').focus({preventScroll:true})};
 syncInk();
-PressAssistant.init({$,toast,loadConverter:async()=>{await load(LIB.occ);return window.OpenCC.Converter({from:'cn',to:'tw'})},setVal,syncSize,syncOut,markPreset,schedule,sums,goSection,openV,U,SIZES,
+PressAssistant.init({$,toast,closeMenu,loadConverter:async()=>{await load(LIB.occ);return window.OpenCC.Converter({from:'cn',to:'tw'})},setVal,syncSize,syncOut,markPreset,schedule,sums,goSection,openV,U,SIZES,
   current:()=>({book,IMGS,run,exportBusy})});
 Studio.init({$,load,localFont,makeBackup,closeMenu,goSection,edMode,showTab,openV,drawPage,adv,NS,NE,MM,toast,schedule,histSoon,saveFile,spineMM,drawSpread,isbn13,eanBits,parse,readS,
   get current(){return {book,S,IMGS,pdf,CVPDF,layoutPending,PDFNAME}}});

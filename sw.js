@@ -1,12 +1,12 @@
 const scope = self.registration.scope;
 const prefix = 'book-typesetter:' + scope + ':';
-const version = '1.7.0';
+const version = '1.7.1';
 const cacheName = prefix + version;
 const pages = new Set(['./','index.html'].map(path=>new URL(path,scope).href));
 const revisioned = new Set(['qwen-worker.js','assistant.js','studio.js','press-color.js','vec.js','publication.css','publication.js','vendor/i18n-en.js'].map(path=>new URL(path,scope).pathname));
 const assets = [
   './','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
-  'qwen-worker.js?v='+version,'vendor/webllm-0.2.80.js',
+  'qwen-worker.js?v='+version,'vendor/webllm-0.2.80.js','vendor/wllama-2.4.0.js','vendor/wllama-2.4.0.wasm',
   'assistant.js?v='+version,'studio.js?v='+version,'press-color.js?v='+version,'vendor/lcms-local.js',
   'vendor/paper-core.min.js','vendor/opentype.min.js','vendor/diff.min.js','publication.css?v='+version,'publication.js?v='+version,
   'vec.js?v='+version,'vendor/jszip.min.js','vendor/opencc.js','vendor/i18n-en.js?v='+version,

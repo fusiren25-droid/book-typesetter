@@ -92,3 +92,36 @@ test('截图中的繁体竖版指令和五等分导航',()=>{
  assert.ok(html.indexOf('id="aiOpenSettings"')>html.indexOf('id="sideSettings"'));
  assert.match(fs.readFileSync('publication.css','utf8'),/\.dock \.tabs\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 });
+test('问答与版式方案隔离，DeepSeek 普通问答无需 JSON 格式',()=>{
+  for(const text of ['你是谁？','你是誰','你能做什么','如何设置页码？','怎么转成繁体竖排'])assert.equal(api.isQuestion(text),true);
+  assert.equal(api.isQuestion('正文小四，行距1.8'),false);
+  const m=api.conversation('你是谁？','deepseek-flash');
+  const chat=api.requestBody({protocol:'chat',model:'deepseek-flash'},m,true,true);
+  assert.equal(chat.response_format,undefined);
+  assert.equal(chat.messages[1].content,'你是谁？');
+  assert.equal(api.requestBody({protocol:'chat',model:'deepseek-flash'},m,true).response_format.type,'json_object');
+  assert.equal(api.answerOnly('<think>思考</think>我是助手。'),'我是助手。');
+  assert.equal(api.answerOnly('{"reply":"你好"}'),'你好');
+  assert.equal(api.answerOnly('{"fs":12}'),'');
+  assert.equal(api.answerOnly('{}'),'');
+  assert.match(api.offlineAnswer('你是誰？'),/图书排版助手/);
+  assert.match(api.cpuPrompt(m),/你是谁？ \/no_think/);
+});
+test('WebGPU 硬件不满足模型限制时在下载前停止',async()=>{
+ const src=fs.readFileSync('qwen-worker.js','utf8'),states=[],self={};
+ const adapter={limits:{maxStorageBuffersPerShaderStage:8},features:new Set()};
+ vm.runInNewContext(src,{self,navigator:{gpu:{requestAdapter:async()=>adapter}},postMessage:d=>states.push(d)});
+ await self.onmessage({data:[]});
+ assert.equal(states.at(-1).failed,'limits');
+});
+test('CPU 模式的本地运行库可编译，离线清单含匹配的版本',async()=>{
+ const sw=fs.readFileSync('sw.js','utf8');
+ const version=JSON.parse(fs.readFileSync('version.json','utf8')).version;
+ assert.ok(fs.readFileSync('assistant.js','utf8').includes('qwen-worker.js?v='+version));
+ for(const ext of ['js','wasm']){
+   const file='vendor/wllama-2.4.0.'+ext;
+   assert.ok(sw.includes(file));
+   assert.ok(fs.existsSync(file));
+   if(ext==='wasm')await WebAssembly.compile(fs.readFileSync(file));
+ }
+});

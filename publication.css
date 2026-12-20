@@ -684,3 +684,14 @@ main .card h3{letter-spacing:.01em}
 #aiEditor #aiSave{flex:1.4}
 #aiOptions button{min-height:42px}
 @media(max-height:490px){#aiEditor .apiFoot{position:static}}
+
+#aiOptions .apiGuide,#aiOptions details{font-size:14px;line-height:1.55;margin:2px 0 14px;overflow-wrap:anywhere}
+#aiOptions details{border-radius:14px;background:var(--aiTint);padding:0 12px}
+#aiOptions details[open]{padding-bottom:10px}
+#aiOptions summary{cursor:pointer;color:var(--aiAccent);font-weight:600;padding:11px 0}
+#aiOptions ol{padding-left:1.5em;margin:0}
+#aiOptions li+li{margin-top:7px}
+#aiOptions pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+#aiOptions #aiPathHint{font-size:13px;color:var(--mut);user-select:text}
+#aiStatus{line-height:1.7}
+#aiActions{flex-wrap:wrap}
