@@ -38,14 +38,14 @@ test('离线安装、断网导航、非本应用缓存保护、资源完整性',
       assert.ok(content.length);
       return new Response(file==='index.html'?content:'asset',{headers:{'content-type':file==='index.html'?'text/html':'application/javascript'}});
     },
-    caches:{open:async()=>cache,keys:async()=>['other', 'book-typesetter:'+scope+':1.3.1','book-typesetter:'+scope+':1.3.2'],delete:k=>removed.push(k)}};
+    caches:{open:async()=>cache,keys:async()=>['other', 'book-typesetter:'+scope+':1.3.1','book-typesetter:'+scope+':1.3.2','book-typesetter:'+scope+':1.10.0'],delete:k=>removed.push(k)}};
   vm.runInNewContext(fs.readFileSync('sw.js','utf8'),ctx);
   const send=(type,opts)=>new Promise((resolve,reject)=>{
     const take=p=>Promise.resolve(p).then(resolve,reject);
     events[type]({...opts,waitUntil:take,respondWith:take});
   });
   await send('install');await send('activate');
-  assert.deepEqual(removed,['book-typesetter:'+scope+':1.3.1']);
+  assert.deepEqual(removed,['book-typesetter:'+scope+':1.10.0','book-typesetter:'+scope+':1.3.2','book-typesetter:'+scope+':1.3.1']);
   assert.ok(saved.has(scope+'publication.css?v='+require('../version.json').version));
   assert.ok(saved.has(scope+'publication.js?v='+require('../version.json').version));
   assert.ok(saved.has(scope+'vec.js?v='+require('../version.json').version));
@@ -101,48 +101,29 @@ test('脱机加载嵌入的 Little CMS，并按指定测试配置转换颜色',a
 test('底栏快速切换、取消手势和触摸捕获转移',()=>{
   const html=fs.readFileSync('index.html','utf8');
   const source=html.slice(html.indexOf('const tabBar='),html.indexOf('/* 三步引导'));
-  let reads=0;const handlers={},panels={bookHero:{}},location={hash:''};
-  const buttons=['file','copy','ai','text','out'].map((t,i)=>{
+  const handlers={},panels={},location={hash:''};
+  const buttons=['file','copy','text','out'].map((t,i)=>{
     panels['p-'+t]={setAttribute(){},scrollIntoView(){}};
-    return {dataset:{t},classList:{add(){},toggle(){},remove(){}},focus(){},getAttribute(k){return this[k]},
+    return {dataset:{t},classList:{toggle(){},remove(){}},getAttribute(k){return this[k]},
       setAttribute(k,v){this[k]=String(v)},addEventListener(k,fn){this[k]=fn},
-      getBoundingClientRect(){reads++;return {left:70*i,right:70*(i+1)}}};
+      getBoundingClientRect:()=>({left:70*i,right:70*(i+1)})};
   });
   const bar={querySelectorAll:()=>buttons,addEventListener(k,fn){handlers[k]=fn},
     getBoundingClientRect:()=>({top:400,bottom:455}),setPointerCapture(){}};
-  const root={scrollTop:0,scrollHeight:1700},style=new Map(),scrolls=[];
-  vm.runInNewContext(source,{document:{querySelector:()=>bar,scrollingElement:root,documentElement:{style:{
-    setProperty:(key,value)=>style.set(key,value),removeProperty:key=>style.delete(key)
-  }}},window:{addEventListener(){}},location,history:{replaceState(a,b,h){location.hash=h}},$:id=>panels[id],
-    scrollTo(opts){scrolls.push(opts.top);root.scrollTop=opts.top},requestAnimationFrame(){}});
+  vm.runInNewContext(source,{document:{querySelector:()=>bar},window:{addEventListener(){}},
+    location,history:{replaceState(a,b,h){location.hash=h}},$:id=>panels[id],
+    scrollTo(){},requestAnimationFrame(){}});
   function check(t){
     assert.equal(location.hash,'#'+t);
     assert.deepEqual(buttons.filter(b=>b['aria-selected']==='true').map(b=>b.dataset.t),[t]);
-    assert.deepEqual(Object.keys(panels).filter(k=>k.startsWith('p-')&&!panels[k].hidden),['p-'+t]);
+    assert.deepEqual(Object.keys(panels).filter(k=>!panels[k].hidden),['p-'+t]);
   }
   for(let i=0;i<10;i++)for(const button of buttons){button.click();check(button.dataset.t)}
   buttons[0].click();
-  for(const name of ['file','copy','text','out']){
-    const other=buttons.find(b=>b.dataset.t===name);
-    other.click();root.scrollTop=420;scrolls.length=0;
-    buttons[2].click();check('ai');
-    assert.equal(root.scrollTop,420);
-    assert.equal(style.get('--ai-scroll-space'),'1700px');
-    assert.deepEqual(scrolls,[]);
-    root.scrollTop=0; // Simulate Safari moving the page during keyboard use.
-    other.click();check(name);
-    assert.equal(root.scrollTop,420);
-    assert.deepEqual(scrolls,[420]);
-    assert.equal(style.has('--ai-scroll-space'),false);
-  }
-  buttons[0].click();
   const send=(k,x,y=420)=>handlers[k]({target:{closest:()=>buttons[0]},pointerId:1,isPrimary:true,button:0,clientX:x,clientY:y});
-  send('pointerdown',20);send('pointermove',225);reads=0;for(let i=0;i<120;i++)send('pointermove',20+i*2);assert.equal(reads,0);send('pointercancel',225);check('file');
+  send('pointerdown',20);send('pointermove',225);send('pointercancel',225);check('file');
   send('pointerdown',20);send('pointermove',25,450);send('pointerup',166);check('file');
-  send('pointerdown',20);send('pointermove',85);send('lostpointercapture',85);send('pointerup',155);check('ai');
-  assert.equal(panels.bookHero.hidden,true);
-  buttons[2].keydown({key:'ArrowRight',preventDefault(){}});check('text');
-  assert.equal(panels.bookHero.hidden,false);
+  send('pointerdown',20);send('pointermove',85);send('lostpointercapture',85);send('pointerup',155);check('text');
 });
 test('发布版本、离线缓存与两个前端资源版本必须一致',()=>{
   const html=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('sw.js','utf8');
@@ -201,16 +182,16 @@ test('页序图排除封面衬页，保留前置页，匹配章首、插图和�
 });
 test('分段玻璃只在水平拖动后松手选中，取消、越界和纵向滑动不更改选项',()=>{
   const html=fs.readFileSync('index.html','utf8');
-  const src=html.slice(html.indexOf('function glassTrack('),html.indexOf('function followGlass('))+html.slice(html.indexOf('function segLens('),html.indexOf("document.querySelectorAll('.seg').forEach(segLens)"));
+  const src=html.slice(html.indexOf('function segLens('),html.indexOf("document.querySelectorAll('.seg').forEach(segLens)"));
   for(const RM of [false,true]){
     let selected=0,clicks=0;
     const handlers={},buttons=[0,1,2].map(i=>({
       tagName:'BUTTON',offsetWidth:100,offsetHeight:40,offsetLeft:i*100,offsetTop:4,
-      closest(){return this},click(){selected=i;clicks++},classList:{add(){},toggle(){},remove(){}}
+      closest(){return this},click(){selected=i;clicks++},classList:{toggle(){},remove(){}}
     }));
     const seg={children:buttons,querySelector:()=>buttons[selected],classList:{add(){}},
       getBoundingClientRect:()=>({left:0,right:300,top:0,bottom:48}),clientLeft:0,
-      setPointerCapture(){},prepend(lens){lens.parentElement=this;lens.offsetWidth=100;lens.offsetLeft=0},addEventListener(k,fn){handlers[k]=fn}};
+      setPointerCapture(){},prepend(){},addEventListener(k,fn){handlers[k]=fn}};
     const init=vm.runInNewContext(src+';segLens',{RM,window:{addEventListener(){}},
       document:{createElement:()=>({style:{},setAttribute(){}})},MutationObserver:class{observe(){}},
       liquidSpring:()=>({to(){},grab(){}}),followGlass(){},releaseGlass(){}});
@@ -281,22 +262,16 @@ test('离线缓存纳入交付工具与本地依赖',()=>{
     assert.ok(fs.existsSync(path)&&worker.includes(path));
   }
 });
-
-const assistantEnv={window:{}};
-vm.runInNewContext(fs.readFileSync('assistant.js','utf8'),assistantEnv);
-const assistant=assistantEnv.window.PressAssistant;
-test('离线助手组合指令和相对字号',()=>{
-  const cur={fs:10.5,lh:1.8};
-  assert.deepEqual({...assistant.parse('文学风，大32开，宋体小四，双栏，关闭页眉',cur)},
-    {theme:'文学',size:'大32开',font:'宋体',fs:12,cols:'双栏',hdr:false});
-  assert.deepEqual({...assistant.parse('字再大一点，行距1.9，页边距2厘米',cur)},
-    {fs:11,lh:1.9,mt:20,mb:20,mi:20,mo:20});
-  assert.equal(assistant.parse('检查印刷问题',cur).tool,'体检');
-  assert.throws(()=>assistant.parse('只改第三章的字号',cur));
-  assert.throws(()=>assistant.parse('不要改行距',cur));
+test('印量排序去重、加放、盈亏边界及输入校验',()=>{
+ const fields={pages:9,w:200,h:250,gsm:80,waste:5,price:5000,print:.5,bind:.3,other:.2,fixed:895,receipt:2};
+ const rows=P.quoteRuns('１０００，500、1000',fields);
+ assert.deepEqual(rows.map(r=>r.n),[500,1000]);
+ assert.equal(rows[1].total,2000);assert.equal(rows[1].threshold,1000);
+ assert.ok(rows[0].threshold>500);
+ assert.equal(P.quoteRuns('500',{...fields,receipt:null})[0].threshold,null);
+ for(const q of ['','0','-2','1.3','1,2,3,4,5,6,7'])assert.throws(()=>P.quoteRuns(q,fields));
+ assert.throws(()=>P.quoteRuns('100',{...fields,price:NaN}));
 });
-test('模型方案白名单拒绝任意字段、越界值、错误类型和冲突',()=>{
-  for(const s of ['{"txt":"新内容"}','{"__proto__":{}}','{"fs":35}','{"lh":1.111}','{"hdr":"false"}','{"vert":"竖排","cols":"双栏"}','{"tool":"删除"}','{}','not json'])assert.throws(()=>assistant.decode(s));
-  assert.equal(assistant.decode('{"fs":12}').fs,12);
-  assert.ok(fs.readFileSync('sw.js','utf8').includes("'assistant.js?v='+version"));
+test('表格导出保留中文、双引号和换行，防止以公式方式打开书名',()=>{
+ assert.equal(P.csv([['标题','"云",山\n水'],['=1+1',2]]),'\uFEFF"标题","""云"",山\n水"\r\n"\'=1+1","2"');
 });

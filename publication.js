@@ -87,7 +87,29 @@ const Publication = (() => {
         short:i>=book.front&&p.kind==='body'&&!images&&chars<80};
     });
   }
-  return {saddlePairs, stock, pageTable, bounds, range, signatures, interior, chapters};
+  function quoteRuns(input,{pages,w,h,gsm,waste,price,print,bind,fixed,other,receipt}){
+    const counts=[...new Set(input.normalize('NFKC').trim().split(/[,、;；\s]+/).map(n=>/^\d+$/.test(n)?Number(n):NaN))];
+    if(!counts.length||counts.length>6||counts.some(n=>!Number.isInteger(n)||n<1||n>1e7))throw Error('请填写 1 至 6 档印量，每档为 1 到 1000 万的整数。');
+    if(!Number.isInteger(pages)||pages<1||!(w>0&&h>0))throw Error('请先完成排版。');
+    if([price,print,bind,fixed,other].some(n=>!Number.isFinite(n)||n<0))throw Error('请在「用纸与成本」填写纸价，费用不能为负。');
+    if(receipt!==null&&(!Number.isFinite(receipt)||receipt<=0))throw Error('净回款请填正数，或留空。');
+    return counts.sort((a,b)=>a-b).map(n=>{
+      const paper=stock(pages,w,h,n,gsm,waste,price);
+      if(!paper)throw Error('请核对纸重、加放比例与纸价。');
+      const cents=Math.round((paper.cost+(print+bind+other)*n+fixed)*100);
+      const income=receipt===null?null:Math.round(receipt*100);
+      if(!Number.isSafeInteger(cents)||income!==null&&(!Number.isSafeInteger(income)||income<1))throw Error('金额超出范围，请检查费用。');
+      return {n,kg:paper.kg,total:cents/100,unit:cents/100/n,threshold:income===null?null:Math.ceil(cents/income)};
+    });
+  }
+  function csv(rows){
+    return '\uFEFF'+rows.map(row=>row.map(value=>{
+      let s=String(value??'');
+      if(/^\s*[=+@-]/.test(s))s="'"+s;
+      return '"'+s.replace(/"/g,'""')+'"';
+    }).join(',')).join('\r\n');
+  }
+  return {quoteRuns, csv, saddlePairs, stock, pageTable, bounds, range, signatures, interior, chapters};
 })();
 if (typeof module !== 'undefined') module.exports = Publication;
 
