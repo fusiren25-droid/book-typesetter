@@ -297,9 +297,9 @@ body > .guide{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-
  --chrome-reflection:#ffffffcd;
 }
 :root[data-theme=dark]{
- --chrome-face:linear-gradient(165deg,#404044a6,#29292caa 43%,#1d1d20b8 82%,#37373baf);
+ --chrome-face:#303033c2;
  --chrome-edge:#ffffff1e;
- --chrome-reflection:#ffffff28;
+ --chrome-reflection:#ffffff10;
 }
 .top .glass,.dock .glass,.dock .fab.glass,.toast.glass,.banner.glass,.vpos.glass{
  background:var(--chrome-face);border-color:var(--chrome-edge);
@@ -316,13 +316,13 @@ body > .guide{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-
  --lens-shadow:0 3px 9px #2f466526,0 1px 2px #243b5421;
 }
 :root[data-theme=dark],.vbar{
- --rail:linear-gradient(158deg,#ffffff19,#ffffff08 56%,#ffffff10),#11111559;
- --rim-lit:#ffffff49;
+ --rail:#79798038;
+ --rim-lit:#ffffff0e;
  --rim-shade:#00000047;
- --reflection:#ffffff50;
- --lens-face:linear-gradient(165deg,#ffffff39,#ffffff13 55%,#ffffff21);
- --lens-text:#37373a;
- --lens-shadow:0 3px 9px #0003,0 1px 2px #0002;
+ --reflection:#ffffff19;
+ --lens-face:#0006;
+ --lens-text:#242427;
+ --lens-shadow:0 0 transparent;
 }
 :root[data-theme=light]:not(.opaque) body{
  background-color:#f3f6fa;
@@ -364,6 +364,27 @@ main .seg.lg>button.hov,main .seg.lg>button.on,#menu .seg.lg>button.on{color:var
  box-shadow:inset 0 1px 2px var(--rim-lit),0 5px 14px var(--rim-shade),var(--lens-shadow)!important;
 }
 #tabLens .gview,.seg.lg>.slens .gview{background:var(--lens-text);box-shadow:inset 0 -2px 5px var(--rim-shade)}
+/* Dark selection rests flat. Only the moving perimeter catches light. */
+:is(:root[data-theme=dark],.vbar) :is(#tabLens,.seg.lg>.slens){
+ box-shadow:none!important;
+}
+:is(:root[data-theme=dark],.vbar) :is(#tabLens,.slens)::after{
+ opacity:var(--lift,0);box-shadow:none;
+ background:none;
+}
+@supports (mask-composite:exclude) or (-webkit-mask-composite:xor){
+ :is(:root[data-theme=dark],.vbar) :is(#tabLens,.slens)::after{
+  padding:1px;
+  background:radial-gradient(ellipse 47% 78% at var(--glint,50%) 100%,#cedfff55,transparent),
+    radial-gradient(ellipse 39% 75% at calc(100% - var(--glint,50%)) 0%,#ffffff2b,transparent);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+ }
+}
+:is(:root[data-theme=dark],.vbar) :is(#tabLens,.slens) .gview{
+ box-shadow:inset 0 -2px 4px #0003,inset 0 1px 3px #ffffff09;
+}
 :root.opaque :is(.seg.lg,#edmode.lg){background:var(--field);-webkit-backdrop-filter:none;backdrop-filter:none}
 :root.opaque :is(#tabLens,.slens){background:var(--lens-text)!important}
 @media(prefers-reduced-motion:reduce){
@@ -472,3 +493,10 @@ main .seg.lg>button.hov,main .seg.lg>button.on,#menu .seg.lg>button.on{color:var
  :is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div,.seg.lg)::after{transition:none}
 }
 :root.opaque :is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div,.seg.lg)::after{display:none}
+
+/* No second hotspot behind the moving dark selection. */
+:is(:root[data-theme=dark],.vbar) :is(.dock .tabs,.seg.lg)::after{display:none}
+:root[data-theme=dark] :is(.top .glass,.dock .fab,#menu .sideFoot>div)::after{
+ opacity:0;box-shadow:none;
+}
+:root[data-theme=dark] :is(.top .glass,.dock .fab,#menu .sideFoot>div):active::after{opacity:1}

@@ -209,3 +209,17 @@ test('分段玻璃只在水平拖动后松手选中，取消、越界和纵向�
     assert.equal(clicks,1);assert.equal(selected,1);
   }
 });
+
+test('liquid rim follows spring lift and disappears at rest or with reduced motion',()=>{
+  const html=fs.readFileSync('index.html','utf8');
+  const src=html.slice(html.indexOf('function liquidSpring('),html.indexOf('function followGlass('));
+  for(const RM of [false,true]){
+    const vars={};
+    const make=vm.runInNewContext(src+';liquidSpring',{RM,Spring:(_,opts)=>opts,glassView(){}});
+    const {onDraw}=make({style:{setProperty:(key,v)=>vars[key]=v}});
+    for(const pop of [0,.5,1,.5,0]){
+      onDraw({pop,vx:0});
+      assert.equal(Number(vars['--lift']),RM?0:pop);
+    }
+  }
+});
