@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>图书自动排版</title>
-<meta name="book-typesetter-version" content="1.3.6">
+<meta name="book-typesetter-version" content="1.3.7">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -526,9 +526,9 @@ html{touch-action:manipulation}
 
 #go{justify-content:center;text-align:center}
 </style>
-<link rel="stylesheet" href="publication.css?v=1.3.6">
+<link rel="stylesheet" href="publication.css?v=1.3.7">
 <script src="press-color.js"></script>
-<script src="publication.js?v=1.3.6"></script>
+<script src="publication.js?v=1.3.7"></script>
 </head>
 <body>
 <header class="top">
@@ -837,7 +837,7 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.3.6</p>
+    <p class="ver">版本 1.3.7</p>
   </div>
 </main>
 
@@ -2038,10 +2038,14 @@ $('reset').addEventListener('click',()=>{for(const id of CTRL)if(!['title','auth
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
 const errText=c=>c==='declined'?'已取消下载':c==='rate_limited'?'稍等片刻再点一次':c==='host_unavailable'?'这个 App 里不能保存文件，请在浏览器或电脑上打开本页':'下载失败，请重试';
 async function saveFile(name,data,out,type){
-  if(DL){try{await DL.save({filename:name,data});msg(out,'已保存')}catch(e){msg(out,errText(e&&e.code))}return}
-  try{const blob=data instanceof Blob?data:new Blob([data],{type:type||'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);msg(out,'已开始下载')}
-  catch(e){msg(out,'下载失败，请换个浏览器再试')}}
+  if(DL){try{await DL.save({filename:name,data});msg(out,'已保存');return 'saved'}
+    catch(e){msg(out,errText(e&&e.code));return 'failed'}}
+  let url,a;
+  try{const blob=data instanceof Blob?data:new Blob([data],{type:type||'text/plain;charset=utf-8'});
+    url=URL.createObjectURL(blob);a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();
+    msg(out,'已开始下载');return 'started'}
+  catch(e){msg(out,'下载失败，请换个浏览器再试');return 'failed'}
+  finally{if(a)a.remove();if(url)setTimeout(()=>URL.revokeObjectURL(url),60000)}}
 /* 自己写 PDF：每页一张 JPEG 直接装进 PDF，不经过第三方组件，几百页也不会撑爆内存 */
 const hex16=t=>'<FEFF'+[...Array(t.length)].map((_,i)=>t.charCodeAt(i).toString(16).padStart(4,'0')).join('').toUpperCase()+'>';
 /* 看不见的文字层：用阅读器自带的中文字体（不嵌入），只为了能搜索、复制 */
@@ -2416,7 +2420,7 @@ nav ol{list-style:none;padding-left:0}nav ol ol{padding-left:1.5em}nav li{margin
     Z.file('META-INF/container.xml','<?xml version="1.0" encoding="utf-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
     Z.file('OEBPS/content.opf',opf);
     const blob=await Z.generateAsync({type:'blob',mimeType:'application/epub+zip',compression:'DEFLATE'});
-    await saveFile((S0.title||'图书')+'.epub',blob,'msg3','application/epub+zip');msg('msg3',`电子书已生成：${n} 章${COVERSRC?'，带封面':''}${vert?'，竖排':''}。`)}
+    const result=await saveFile((S0.title||'图书')+'.epub',blob,'msg3','application/epub+zip');if(result==='failed')return;msg('msg3',`电子书${result==='saved'?'已保存':'已开始下载'}：${n} 章${COVERSRC?'，带封面':''}${vert?'，竖排':''}。`)}
   catch(e){console.error(e);msg('msg3','电子书生成失败，请重试。')}}
 
 
@@ -2811,9 +2815,14 @@ function restoreBackup(d){CUR=null;resetJob();CPSRC=null;$('txt').value=d.txt||'
   if(Array.isArray(d.mystyles)&&d.mystyles.length){const a=myGet();for(const x of d.mystyles)if(!a.some(y=>y.name===x.name))a.push(x);mySet(a);myList()}
   try{syncSize();syncOut();markPreset()}catch(e){}schedule(true);
   msg('msg',`已从备份恢复《${d.f&&d.f.title||'未命名'}》：书稿、图片、封面、版式和版权页都回来了${d.saved?'（备份于 '+new Date(d.saved).toLocaleString('zh-CN',{hour12:false})+'）':''}。`);showTab('file')}
+let resetBackupReminder=()=>{};
 $('exbak').addEventListener('click',async()=>{if(!$('txt').value.trim()){msg('msg5','还没有书稿可以备份。');return}
-  const blob=new Blob([JSON.stringify(makeBackup())],{type:'application/json'});await saveFile((S.title||'图书')+'.btbook',blob,'msg5','application/json');
-  msg('msg5',`已备份（${(blob.size/1048576).toFixed(1)} MB）。在另一台设备上打开网站，把这个文件拖进“导入文件”就能接着改。`)});
+  const blob=new Blob([JSON.stringify(makeBackup())],{type:'application/json'});
+  const result=await saveFile((S.title||'图书')+'.btbook',blob,'msg5','application/json');
+  if(result==='failed')return;
+  const size=(blob.size/1048576).toFixed(1);
+  if(result==='saved'){resetBackupReminder();msg('msg5',`已备份（${size} MB）。在另一台设备上通过“导入文件”打开这个备份。`)}
+  else msg('msg5',`已开始下载备份（${size} MB）。换设备前，请先确认下载中有 .btbook 文件。`)});
 
 /* ---------- 插图：预览里点一下图片可以改大小、单独一页；书稿里可以插入新图片 ---------- */
 let IMSEL=null;
@@ -2884,7 +2893,7 @@ let acT=0;function autoChk(){refreshPress();if(AUTOCP&&book){AUTOCP=false;if($('
 function flashSaved(){const sv=$('saved');sv.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-4px"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 9.3 4.4 4.4 0 0 0 7 18z"/><path d="m9.5 13 2 2 3.5-3.5"/></svg><span> 已保存</span>';
   sv.classList.add('on');clearTimeout(sv._t);sv._t=setTimeout(()=>sv.classList.remove('on'),2200)}
 {let ed=0,warned=false;const s1=U.settle;U.settle=()=>{const b=U.stack.length;s1();if(U.stack.length>b)ed++};
-  $('exbak').addEventListener('click',()=>{ed=0});
+  resetBackupReminder=()=>{ed=0;warned=false};
   addEventListener('beforeunload',e=>{if(!warned&&ed>=20&&$('bkremind').checked&&$('txt').value.length>2000){warned=true;e.preventDefault();e.returnValue=''}})}
 
 /* ---------- 找功能 ---------- */
@@ -2994,7 +3003,7 @@ const I18N_MO=new MutationObserver(ms=>{if(UIL.cur==='zh-Hans'&&!UIL.restoring)r
 I18N_MO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_AT});
 const DOCT=document.title;
 async function setLang(l,quiet){if(l==='zh-Hant'&&!UIL.cc){try{await load(LIB.occ);UIL.cc=window.OpenCC.Converter({from:'cn',to:'tw'})}catch(e){if(!quiet)toast('繁體词库没加载成功，请稍后再试');l='zh-Hans'}}
-  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.3.6';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.3.7';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     const E=window.I18N_EN;UIL.en={d:E.d,s:E.s,rx:E.r.map(([a,b])=>[new RegExp(a),b])}}catch(e){if(!quiet)toast('English 词表没加载成功，请稍后再试');l='zh-Hans'}}
   UIL.cur=l;UIL.cache.clear();try{localStorage.setItem('bt-lang',l)}catch(e){}
   document.documentElement.lang=l==='en'?'en':l==='zh-Hant'?'zh-TW':'zh-CN';i18nTree(document.body);document.title=trText(DOCT);
@@ -3259,8 +3268,8 @@ async function makeDocx(){if(!book){msg('msg3','先导入一本书稿。');retur
     Z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
     Z.file('[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="gif" ContentType="image/gif"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/></Types>`);
     const blob=await Z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'});
-    await saveFile((S0.title||'图书')+'.docx',blob,'msg3','application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-    {const ex=[media.length?`${media.length} 张插图`:'',fnList.length?`${fnList.length} 条脚注`:''].filter(Boolean).join('、');msg('msg3',`Word 已生成${ex?'，带 '+ex:''}。用 Word 或 WPS 打开就能接着改。`)}}
+    const result=await saveFile((S0.title||'图书')+'.docx',blob,'msg3','application/vnd.openxmlformats-officedocument.wordprocessingml.document');if(result==='failed')return;
+    {const ex=[media.length?`${media.length} 张插图`:'',fnList.length?`${fnList.length} 条脚注`:''].filter(Boolean).join('、');msg('msg3',`Word ${result==='saved'?'已保存':'已开始下载'}${ex?'，带 '+ex:''}。用 Word 或 WPS 打开就能接着改。`)}}
   catch(e){console.error(e);msg('msg3','Word 生成失败，请重试。')}}
 setFmt(FMT);
 
