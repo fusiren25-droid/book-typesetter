@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>图书自动排版</title>
-<meta name="book-typesetter-version" content="1.11.0">
+<meta name="book-typesetter-version" content="1.11.2">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -56,6 +56,11 @@ label.f{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
 input[type=text],input[type=number],input[type=search],select,textarea{font-size:16px!important;width:100%;font-size:16px;line-height:1.5;font-family:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;-webkit-appearance:none;appearance:none}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
 textarea{height:340px;resize:vertical;line-height:1.75}
+/* Touch browsers otherwise paint a square native overlay over rounded controls.
+   Keep our pressed/selected styling and the keyboard focus outline below. */
+:where(button,a[href],summary,label[for],label.sw,[role="button"],[role="tab"],input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],select){
+  -webkit-tap-highlight-color:transparent;
+}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 .rng{margin:16px 0 2px}
@@ -526,10 +531,10 @@ html{touch-action:manipulation}
 
 #go{justify-content:center;text-align:center}
 </style>
-<link rel="stylesheet" href="publication.css?v=1.11.0">
-<script src="press-color.js?v=1.11.0"></script>
-<script src="studio.js?v=1.11.0"></script>
-<script src="publication.js?v=1.11.0"></script>
+<link rel="stylesheet" href="publication.css?v=1.11.2">
+<script src="press-color.js?v=1.11.2"></script>
+<script src="studio.js?v=1.11.2"></script>
+<script src="publication.js?v=1.11.2"></script>
 </head>
 <body>
 <header class="top">
@@ -935,7 +940,7 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.11.0</p>
+    <p class="ver">版本 1.11.2</p>
   </div>
 </main>
 
@@ -2289,7 +2294,7 @@ async function makePdf(interior=false,fold=false){
     if(vecOk){
       if(!window.CompressionStream||!window.DecompressionStream)throw PressColor.failure('此浏览器缺少矢量导出组件，请更新浏览器。');
       msg('msg2','正在准备字体和色彩…');
-      if(!window.VEC)await load('vec.js?v=1.11.0');
+      if(!window.VEC)await load('vec.js?v=1.11.2');
       color=await PressColor.create(mode,$('printICC').files[0],load);
       pdf=await VEC.make({vectors:Studio.vectors(),color,onFallback:ch=>noteGlyph(fallbackGlyphs,ch),pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi:fold?300:phone?125:(+$('dpi').value||220),vert:snap.vert,alive:()=>book===snap&&revision===outputRevision,
         onp:(i,t)=>{fill.style.width=(i/t*100).toFixed(1)+'%';msg('msg2',`正在生成第 ${i} / ${t} 页（矢量字）`)}});
@@ -2524,7 +2529,7 @@ async function makeSpread(){
   try{
     msg('msg4','正在生成矢量封面…');
     if(!cvTouched&&COVER){const a=avgColor(COVER);if(a)$('cvcolor').value=a}
-    if(!window.VEC)await load('vec.js?v=1.11.0');
+    if(!window.VEC)await load('vec.js?v=1.11.2');
     color=await PressColor.create(mode,$('printICC').files[0],load);
     const r=drawSpread(300/72,ops);
     if(!alive())throw Error('changed');
@@ -2884,24 +2889,45 @@ function sums(){const g=id=>$(id).value,on=id=>$(id).checked;try{exSync()}catch(
   const w=+g('pw')||148,h=+g('ph')||210,box=$('mpv').children,bw=64,bh=Math.round(64*h/w);
   for(let k=0;k<2;k++){const d=box[k],i=d.firstChild,inn=+g('mi')/w*bw,outM=+g('mo')/w*bw;d.style.height=bh+'px';
     Object.assign(i.style,{top:(+g('mt')/h*bh)+'px',bottom:(+g('mb')/h*bh)+'px',left:(k?inn:outM)+'px',right:(k?outM:inn)+'px'})}}
-const ACC=[...document.querySelectorAll('details.acc')],EASE='cubic-bezier(.22,.8,.26,1)';
-function accSet(d,open){const b=d.querySelector('.accb'),reduce=RM||!b.animate;
-  if(d._a){d._a.cancel();d._a=null}
-  if(open===d.open&&!d._closing)return;
-  if(open){d._closing=false;d.open=true;
+const ACC=[...document.querySelectorAll('details.acc')];
+// 只裁切正文。网格按内容实时计算高度，切换方向时沿用当前帧。
+function accSet(d,open){
+  if(open===(d.open&&!d._closing))return;
+  const grid=d.querySelector(':scope > .foldGrid');
+  d._closing=!open;
+  if(open){
+    d.open=true;
     if(d.id==='saddle')drawFold();
     if(d.id==='folio')drawMap();
     if(d.id==='estimate')drawStock();
-    if(reduce)return;const h=b.scrollHeight;
-    d._a=b.animate([{height:'0px',paddingBottom:'0px',opacity:0},{height:h+'px',paddingBottom:'18px',opacity:1}],{duration:280,easing:EASE});d._a.onfinish=()=>{d._a=null}}
-  else{if(reduce){d.open=false;return}const h=b.offsetHeight;d._closing=true;
-    /* 停在收起的样子，等动画结束再真正关上，避免最后一帧又弹出来 */
-    const a=d._a=b.animate([{height:h+'px',paddingBottom:'18px',opacity:1},{height:'0px',paddingBottom:'0px',opacity:0}],{duration:220,easing:EASE,fill:'forwards'});
-    a.onfinish=()=>{d.open=false;d._closing=false;a.cancel();d._a=null}}}
-for(const d of ACC)d.querySelector('summary').addEventListener('click',e=>{e.preventDefault();const opening=!d.open||d._closing;
-  if(opening){for(const o of ACC)if(o!==d&&o.parentNode===d.parentNode&&o.open&&!o._closing)accSet(o,false)}
-  accSet(d,opening);
-  if(opening)setTimeout(()=>{if(d.closest('#menu')){if(!$('menu').hidden)d.scrollIntoView({block:'nearest'});return}const r=d.getBoundingClientRect();if(r.top<70||r.top>innerHeight*.55)scrollTo({top:scrollY+r.top-80,behavior:'smooth'})},240)});
+  }
+  if(d._a){d._a.reverse();return}
+  if(RM||!grid?.animate){d.open=open;d._closing=false;return}
+  const rows=open?['0fr','1fr']:['1fr','0fr'];
+  const animation=d._a=grid.animate({gridTemplateRows:rows},
+    {duration:220,easing:'cubic-bezier(.4,0,.6,1)',fill:'both'});
+  animation.onfinish=()=>{
+    if(d._a!==animation||animation.playState!=='finished')return;
+    d.open=!d._closing;
+    d._closing=false;
+    d._a=null;
+    animation.cancel();
+  };
+}
+// 手动展开不收起上方栏目，不移动滚动位置。搜索与快捷入口仍可主动定位。
+for(const d of document.querySelectorAll('details')){
+  const summary=d.querySelector(':scope > summary');
+  if(!summary)continue;
+  const grid=document.createElement('div'),clip=document.createElement('div');
+  grid.className='foldGrid';
+  while(summary.nextSibling)clip.append(summary.nextSibling);
+  grid.append(clip);
+  d.append(grid);
+  summary.addEventListener('click',e=>{
+    e.preventDefault();
+    accSet(d,!d.open||!!d._closing);
+  });
+}
 function accOpen(id){const d=$(id);for(const o of ACC)if(o!==d&&o.parentNode===d.parentNode&&o.open)accSet(o,false);accSet(d,true)}
 
 /* 滑块旁边的 − / +：点一下调一格，按住连续调 */
@@ -3296,7 +3322,7 @@ const I18N_MO=new MutationObserver(ms=>{if(UIL.cur==='zh-Hans'&&!UIL.restoring)r
 I18N_MO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_AT});
 const DOCT=document.title;
 async function setLang(l,quiet){if(l==='zh-Hant'&&!UIL.cc){try{await load(LIB.occ);UIL.cc=window.OpenCC.Converter({from:'cn',to:'tw'})}catch(e){if(!quiet)toast('繁體词库没加载成功，请稍后再试');l='zh-Hans'}}
-  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.11.0';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.11.2';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     const E=window.I18N_EN;UIL.en={d:E.d,s:E.s,rx:E.r.map(([a,b])=>[new RegExp(a),b])}}catch(e){if(!quiet)toast('English 词表没加载成功，请稍后再试');l='zh-Hans'}}
   UIL.cur=l;UIL.cache.clear();try{localStorage.setItem('bt-lang',l)}catch(e){}
   document.documentElement.lang=l==='en'?'en':l==='zh-Hant'?'zh-TW':'zh-CN';i18nTree(document.body);document.title=trText(DOCT);

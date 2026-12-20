@@ -487,7 +487,7 @@ main .seg.lg>button.hov,main .seg.lg>button.on,#menu .seg.lg>button.on{color:var
  :is(#pageMap button,.top button,#menu .sideAction,#menu .sideFoot button,main .b,#drop,.dock .fab):active:not(:disabled){
    scale:.957;transition-duration:.09s;
  }
- details[open]>.accb{animation:bt-sheet-content .23s var(--surface-ease)}
+
 }
 @media(prefers-reduced-motion:reduce){
  :is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div,.seg.lg)::after{transition:none}
@@ -503,7 +503,10 @@ main .seg.lg>button.hov,main .seg.lg>button.on,#menu .seg.lg>button.on{color:var
 
 /* Publishing tools share the editor surfaces. Only the active tool expands. */
 main.wrap .studio{padding-block:3px}
-.studio .quietFold[open]{padding-bottom:14px}
+.foldGrid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;overflow-anchor:none}
+.foldGrid>div{min-height:0;overflow:hidden}
+.studio .quietFold>.foldGrid>div::after{content:"";display:block;height:14px}
+#sideScroll{overflow-anchor:none;scrollbar-gutter:stable}
 .studio .quietFold>summary{font-size:17px;min-height:50px}
 .studio textarea{min-height:78px;max-height:220px;resize:vertical;line-height:1.55}
 .strow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}

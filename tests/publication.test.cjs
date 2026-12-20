@@ -275,3 +275,25 @@ test('印量排序去重、加放、盈亏边界及输入校验',()=>{
 test('表格导出保留中文、双引号和换行，防止以公式方式打开书名',()=>{
  assert.equal(P.csv([['标题','"云",山\n水'],['=1+1',2]]),'\uFEFF"标题","""云"",山\n水"\r\n"\'=1+1","2"');
 });
+
+test('折叠栏中途反向沿用同一动画，减少动态效果时立即切换',()=>{
+  const html=fs.readFileSync('index.html','utf8');
+  const code=html.slice(html.indexOf('function accSet('),html.indexOf('for(const d of document.querySelectorAll(\'details\')){',html.indexOf('function accSet(')));
+  assert.doesNotMatch(code,/scrollIntoView|scrollTo\(|paddingBottom/);
+  const ctx={RM:false};
+  vm.runInNewContext(code,ctx);
+  let reversed=0,started=0;
+  const a={reverse(){reversed++},cancel(){},playState:'finished'};
+  const d={open:false,querySelector:()=>({animate(){started++;return a}})};
+  ctx.accSet(d,true);
+  ctx.accSet(d,false);
+  assert.equal(started,1);
+  assert.equal(reversed,1);
+  a.onfinish();
+  assert.equal(d.open,false);
+  assert.equal(d._a,null);
+  ctx.RM=true;
+  ctx.accSet(d,true);
+  assert.equal(d.open,true);
+  assert.equal(started,1);
+});
