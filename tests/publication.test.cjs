@@ -110,15 +110,31 @@ test('底栏快速切换、取消手势和触摸捕获转移',()=>{
   });
   const bar={querySelectorAll:()=>buttons,addEventListener(k,fn){handlers[k]=fn},
     getBoundingClientRect:()=>({top:400,bottom:455}),setPointerCapture(){}};
-  vm.runInNewContext(source,{document:{querySelector:()=>bar},window:{addEventListener(){}},
-    location,history:{replaceState(a,b,h){location.hash=h}},$:id=>panels[id],
-    scrollTo(){},requestAnimationFrame(){}});
+  const root={scrollTop:0,scrollHeight:1700},style=new Map(),scrolls=[];
+  vm.runInNewContext(source,{document:{querySelector:()=>bar,scrollingElement:root,documentElement:{style:{
+    setProperty:(key,value)=>style.set(key,value),removeProperty:key=>style.delete(key)
+  }}},window:{addEventListener(){}},location,history:{replaceState(a,b,h){location.hash=h}},$:id=>panels[id],
+    scrollTo(opts){scrolls.push(opts.top);root.scrollTop=opts.top},requestAnimationFrame(){}});
   function check(t){
     assert.equal(location.hash,'#'+t);
     assert.deepEqual(buttons.filter(b=>b['aria-selected']==='true').map(b=>b.dataset.t),[t]);
     assert.deepEqual(Object.keys(panels).filter(k=>k.startsWith('p-')&&!panels[k].hidden),['p-'+t]);
   }
   for(let i=0;i<10;i++)for(const button of buttons){button.click();check(button.dataset.t)}
+  buttons[0].click();
+  for(const name of ['file','copy','text','out']){
+    const other=buttons.find(b=>b.dataset.t===name);
+    other.click();root.scrollTop=420;scrolls.length=0;
+    buttons[2].click();check('ai');
+    assert.equal(root.scrollTop,420);
+    assert.equal(style.get('--ai-scroll-space'),'1700px');
+    assert.deepEqual(scrolls,[]);
+    root.scrollTop=0; // Simulate Safari moving the page during keyboard use.
+    other.click();check(name);
+    assert.equal(root.scrollTop,420);
+    assert.deepEqual(scrolls,[420]);
+    assert.equal(style.has('--ai-scroll-space'),false);
+  }
   buttons[0].click();
   const send=(k,x,y=420)=>handlers[k]({target:{closest:()=>buttons[0]},pointerId:1,isPrimary:true,button:0,clientX:x,clientY:y});
   send('pointerdown',20);send('pointermove',225);reads=0;for(let i=0;i<120;i++)send('pointermove',20+i*2);assert.equal(reads,0);send('pointercancel',225);check('file');

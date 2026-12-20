@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const fs=require('node:fs');
-const c={window:{},URL};
+const c={window:{},URL,TextDecoder};
 vm.runInNewContext(fs.readFileSync('assistant.js','utf8'),c);
 const api=c.window.PressAssistant;
 test('API 配置导入支持两种协议，拒绝秘密和外部 OpenAI URL',()=>{
@@ -143,7 +143,163 @@ test('千问只有一个本机选项，输入框和工具栏独立于消息列�
  assert.equal((select.match(/千问 3/g)||[]).length,1);
  assert.doesNotMatch(select,/CPU|GPU/);
  assert.ok(html.indexOf('id="aiTranscript"')<html.indexOf('id="aiHistory"'));
- assert.ok(html.indexOf('id="aiInput"')<html.indexOf('id="aiEngine"'));
+ assert.ok(html.indexOf('class="aiToolbar"')<html.indexOf('id="aiEngine"'));
+ assert.ok(html.indexOf('id="aiEngine"')<html.indexOf('id="aiTranscript"'));
+ assert.ok(html.indexOf('id="aiTranscript"')<html.indexOf('id="aiInput"'));
  const css=fs.readFileSync('publication.css','utf8');
- assert.match(css,/body\.aiKeyboard \.dock,[^{]+\{display:none!important/);
+ assert.match(css,/body\.aiKeyboard:has.*\.dock,/);
+});
+test('本地权重命中不联网；空缓存、损坏、拒绝存储均不视为命中',async()=>{
+ const file=new Blob(['GGUFtest']),bad=new Blob(['FAKEtest']);
+ const valid={url:'test.gguf',size:file.size,validate:()=> 'valid',open:async()=>[file]};
+ const empty={read:async()=>null};
+ assert.deepEqual(Array.from(await api.findCPUWeight({getModels:async()=>[valid]},empty,valid.url,file.size)),[file]);
+ for(const cache of [[],[{...valid,size:999}],[{...valid,url:'other.gguf'}],[{...valid,validate:()=> 'invalid'}],[{...valid,open:async()=>[bad]}]]){
+   assert.equal(await api.findCPUWeight({getModels:async()=>cache},empty,valid.url,file.size),null);
+ }
+ assert.equal(await api.findCPUWeight({getModels:async()=>{throw Error('blocked')}},empty,valid.url,file.size),null);
+ assert.deepEqual(Array.from(await api.findCPUWeight(undefined,{read:async()=>file},valid.url,file.size)),[file]);
+});
+test('验证通过的手动权重持久保存，可在新会话读取；失败不假报保存',async()=>{
+ const file=new Blob(['GGUFtest']);
+ let entry, pending, aborted=0;
+ const handle={getFile:async()=>entry,createWritable:async()=>({
+   write:async f=>{pending=f},close:async()=>{entry=pending},abort:async()=>{aborted++}
+ })};
+ const store={getDirectory:async()=>({getDirectoryHandle:async name=>{
+   assert.equal(name,'press-local-models');
+   return {getFileHandle:async name=>{assert.equal(name,'test.gguf');return handle}};
+ }})};
+ assert.equal(await api.weightStorage(store,'test.gguf').write(file),true);
+ assert.equal(await api.weightStorage(store,'test.gguf').read(file.size),file);
+ assert.equal(await api.weightStorage(store,'test.gguf').read(999),null);
+ handle.createWritable=async()=>({write:async()=>{throw Error('quota')},abort:async()=>{aborted++}});
+ assert.equal(await api.weightStorage(store,'test.gguf').write(file),false);
+ assert.equal(aborted,1);
+ assert.equal(await api.weightStorage(undefined,'test.gguf').read(file.size),null);
+});
+test('iOS 只在真实键盘占用空间后改布局，收起过渡结束即恢复统一坐标',()=>{
+ const mobile={layout:844,height:844,baseline:844,offset:0,scale:1,compact:true,visible:true,focused:true,wasOpen:false};
+ const calc=delta=>JSON.parse(JSON.stringify(api.keyboardGeometry({...mobile,...delta})));
+ assert.deepEqual(calc({}),{keyboard:false,top:0,bottom:0});
+ assert.deepEqual(calc({height:490,offset:42}),{keyboard:true,top:42,bottom:312});
+ assert.deepEqual(calc({height:490,offset:42,focused:false,wasOpen:true}),{keyboard:true,top:42,bottom:312});
+ assert.deepEqual(calc({focused:false,wasOpen:true}),{keyboard:false,top:0,bottom:0});
+ assert.deepEqual(calc({height:450,visible:false}),{keyboard:false,top:0,bottom:0});
+ assert.deepEqual(calc({height:450,scale:2}),{keyboard:false,top:0,bottom:0});
+ assert.deepEqual(calc({layout:490,height:490}),{keyboard:true,top:0,bottom:0});
+});
+test('流式问答跨数据块保留 UTF-8，忽略 thinking 字段，不等待整条才回调',async()=>{
+ const raw=': keep-alive\r\ndata: {"choices":[{"delta":{"reasoning_content":"隐藏"}}]}\r\n\r\ndata: {"choices":[{"delta":{"content":"你好"}}]}\r\n\r\ndata: {"choices":[{"delta":{"content":"，世界"}}]}\n\ndata: [DONE]\n\n';
+ const bytes=new TextEncoder().encode(raw);
+ const stream=new ReadableStream({start(c){for(const b of bytes)c.enqueue(Uint8Array.of(b));c.close()}});
+ const result=[];
+ assert.equal(await api.readChatStream(stream,v=>result.push(v)),'你好，世界');
+ assert.deepEqual(result,['你好','你好，世界']);
+ const incomplete=new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('data: {"choices":[{"delta":{"content":"未完"}}]}\n\n'));c.close()}});
+ await assert.rejects(api.readChatStream(incomplete,()=>{}),/未完整/);
+});
+test('Gemini 快速档只接受可信自有网关',()=>{
+ const profile={service:'gemini',endpoint:'https://relay.example/v1/chat/completions',key:'relay-access-token',model:'gemini-3.5-flash-lite',protocol:'chat'};
+ assert.equal(api.connection(profile).model,profile.model);
+ assert.throws(()=>api.connection({...profile,key:'AIzaTestKey'}),/私有网关/);
+ assert.throws(()=>api.connection({...profile,endpoint:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'}),/私有网关/);
+});
+test('浏览器首次自动下载、重开只读缓存、离线命中不发网络请求',async()=>{
+ const url='https://files.example/model.gguf',file=new Blob(['GGUFexample']);
+ let saved=null,downloads=0;
+ const manager={
+   getModels:async()=>saved?[saved]:[],
+   downloadModel:async name=>{
+     assert.equal(name,url);downloads++;
+     saved={url,size:file.size,validate:()=> 'valid',open:async()=>[file]};
+     return saved;
+   }
+ };
+ const imported={read:async()=>null},options={signal:new AbortController().signal},states=[];
+ const args={manager,imported,url,size:file.size,options,onState:s=>states.push(s)};
+ assert.deepEqual(Array.from(await api.acquireCPUWeight(args)),[file]);
+ assert.deepEqual(states,['checking','download']);
+ states.length=0;
+ manager.downloadModel=async()=>assert.fail('cached model attempted download');
+ assert.deepEqual(Array.from(await api.acquireCPUWeight({...args})),[file]);
+ assert.deepEqual(states,['checking','cached']);
+ assert.equal(downloads,1);
+});
+test('两个页面共用下载锁；取消不启动网络，损坏文件不能用于推理',async()=>{
+ const file=new Blob(['GGUFweights']),url='https://files.example/model.gguf';
+ let cached=null,downloads=0,queued=Promise.resolve();
+ const manager={getModels:async()=>cached?[cached]:[],downloadModel:async()=>{
+   downloads++;
+   return cached={url,size:file.size,validate:()=> 'valid',open:async()=>[file]};
+ }};
+ const locks={request(name,{mode},fn){assert.ok(name.endsWith(url));assert.equal(mode,'exclusive');const job=queued.then(fn);queued=job.catch(()=>{});return job}};
+ const options={signal:new AbortController().signal};
+ const args={manager,locks,imported:{read:async()=>null},url,size:file.size,options};
+ await Promise.all([api.acquireCPUWeight(args),api.acquireCPUWeight(args)]);
+ assert.equal(downloads,1);
+ const cancelled=new AbortController();cancelled.abort();
+ await assert.rejects(api.acquireCPUWeight({...args,options:{signal:cancelled.signal}}));
+ await assert.rejects(api.acquireCPUWeight({...args,manager:{getModels:async()=>[],downloadModel:async()=>({open:async()=>[new Blob(['invalid'])]})}}),/invalid model file/);
+});
+test('截图中的语病请求和确认由书稿审校接管，使用说明仍是普通提问',()=>{
+ assert.equal(api.isProofRequest('自己检查一下我的这本书有没有语病'),true);
+ assert.equal(api.isProofRequest('請審校一下這本書'),true);
+ assert.equal(api.isProofRequest('你自己调用就行了',true),true);
+ assert.equal(api.isProofRequest('你自己调用就行了',false),false);
+ assert.equal(api.isProofRequest('怎麼使用審校？'),false);
+ assert.equal(api.isProofRequest('正文小四，行距1.9'),false);
+});
+test('语病复核有明确片段边界，识别真实引文、拒绝捏造和含糊定位',()=>{
+ const manuscript='很久以前。'.repeat(155)+'原因是山洪造成的。他们又回到了岸边。'+'然后，他们回家了。'.repeat(90);
+ const first=api.proofSlice(manuscript,0);
+ const next=api.proofSlice(manuscript,first.end);
+ assert.equal(first.end,next.start);
+ assert.ok(first.text.length<=1000);
+ assert.equal(first.text+next.text,manuscript.slice(0,next.end));
+ assert.notEqual(api.proofStamp(manuscript),api.proofStamp(manuscript.replace('山洪','水灾')));
+ const chunk={text:'原因是山洪造成的。后文继续。',start:90};
+ const issue={quote:'原因是山洪造成的',reason:'句式杂糅',rewrite:'原因是山洪'};
+ assert.equal(api.proofFindings(JSON.stringify({issues:[issue]}),chunk)[0].offset,90);
+ assert.throws(()=>api.proofFindings(JSON.stringify({issues:[{...issue,quote:'捏造的原文'}]}),chunk),/无法在本段定位/);
+ assert.throws(()=>api.proofFindings(JSON.stringify({issues:[issue]}),{...chunk,text:chunk.text.repeat(2)}),/无法在本段定位/);
+ assert.throws(()=>api.proofFindings('裸文本',chunk),/未记为完成/);
+});
+test('每本书的会话只存最近八轮，不保存审校段落或额外字段',()=>{
+ const raw=Array.from({length:12},(_,i)=>({question:'提问'+i,display:'回答',source:'local',proof:true,excerpt:'私密书稿'}));
+ const rows=api.keepConversation(raw);
+ assert.equal(rows.length,8);
+ assert.equal(rows[0].question,'提问4');
+ assert.equal(rows[7].question,'提问11');
+ assert.equal(rows[0].proof,true);
+ assert.equal(Object.hasOwn(rows[0],'excerpt'),false);
+});
+test('空间不足时不重复拉取大文件，但明知命中缓存则仍可尝试载入',async()=>{
+ const file=new Blob(['GGUFtest']),url='https://files.example/model.gguf';
+ const storage={estimate:async()=>({quota:100,usage:99})};
+ const manager={getModels:async()=>[],downloadModel:async()=>assert.fail('storage is too low')};
+ const args={manager,imported:{read:async()=>null},url,size:file.size,options:{},storage};
+ await assert.rejects(api.acquireCPUWeight(args),/No space available/);
+ assert.deepEqual(Array.from(await api.acquireCPUWeight({...args,imported:{read:async()=>file}})),[file]);
+});
+
+test('书稿请求覆盖语病、标点、分段和开放式创作',()=>{
+ for(const t of ['检查一下这个书有没有语病','看一下标点符号有没有问题的','看一眼我的书的分段有没有问题','為這本書寫一段簡介','帮我统一术语'])assert.equal(api.needsBook(t),true);
+ assert.equal(api.needsBook('你是谁？'),false);
+});
+test('长稿按段切开，保留换行、字符和编辑位置',()=>{
+ const raw='风吹过\n'+('日月🌙星辰\n').repeat(25)+'终章';
+ const chunks=api.bookParts(raw,13);
+ assert.equal(chunks.map(c=>c.text).join(''),raw);
+ for(const c of chunks){assert.ok(raw.startsWith(c.text,c.start));assert.doesNotMatch(c.text,/[\uD800-\uDBFF]$/)}
+ const changes=api.verifiedEdits(chunks.at(-1),[{before:'终章',after:'尾声'}]);
+ assert.equal(api.rewrite(raw,changes),raw.replace('终章','尾声'));
+ assert.throws(()=>api.rewrite(raw+'x', [{at:0,before:'错',after:'a'}]));
+});
+test('模型提出的改稿拒绝含糊或重叠引文，保留字面内容',()=>{
+ const part={text:'春天来了。春天很美。',start:0};
+ for(const a of [['春天'],['冬天'],['春天来了','来了。']])assert.throws(()=>api.verifiedEdits(part,a.map(before=>({before,after:''}))));
+ const d=api.modelData('{"reply":"试读","edits":[{"before":"春天来了。","after":"$&\\n<书>"}]}');
+ assert.equal(api.rewrite(part.text,api.verifiedEdits(part,d.edits)),'$&\n<书>春天很美。');
+ assert.throws(()=>api.modelData('{"edits":['));
 });
