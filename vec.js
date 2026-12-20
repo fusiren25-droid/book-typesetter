@@ -186,7 +186,13 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
     flush();return`${paint(color,false,true)}\n`+out};
   const H={ox:0,oy:0,ux:1,uy:0,sx:1};
   for(let i=0;i<pages.length;i++){if(alive&&!alive())throw new Error('changed');const p=pages[i];let cs='';
-    for(const o of p.ops){
+    // Clip each half at trim size, preserving vector text, rules and images.
+    const panels=p.spread||[p];
+    for(let side=0;side<panels.length;side++){
+      const panel=panels[side];
+      if(!panel)continue;
+      if(p.spread)cs+='q 1 0 0 1 '+f(side*PW)+' 0 cm 0 0 '+f(PW)+' '+f(PH)+' re W n\n';
+    for(const o of panel.ops){
       if(o.k==='t'){if(!o.s)continue;const ch=[...o.s],ws=ch.map(x=>adv(o.f,x)),tot=ws.reduce((a,b)=>a+b,0);
         if(o.r){/* 竖排里横躺的字：顺时针转 90 度 */let u=-tot/2;const us=ws.map(w=>{const x=u;u+=w;return x});cs+=await run(o.f,o.c,o.s,us,{ox:o.x,oy:o.y,ux:0,uy:1,sx:1})}
         else if(o.ts){const us=[];let p0=0;for(let j=0;j<o.ts.length;j++){let x=o.ts[j];for(let q=0;q<o.tl[j];){const c=o.s.codePointAt(p0+q),z=String.fromCodePoint(c);us.push(x);x+=adv(o.f,z);q+=z.length}p0+=o.tl[j]}
@@ -209,13 +215,15 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
         if(iw&&ih){const s=Math.max((PW+2*bl)/iw,(PH+2*bl)/ih),w=iw*s,h=ih*s,x=(PW-w)/2,y=(PH-h)/2;if(!im._vk)im._vk='p'+(nid+Math.random());const X=await image(im._vk,im,w,h);cs+=`q ${f(w)} 0 0 ${f(h)} ${f(x+m)} ${f(PH+m-y-h)} cm /${X.nm} Do Q\n`}}
       else if(o.k==='lv'||o.k==='dv'){const dot=o.k==='dv';cs+=`${paint(o.c||(dot?'#777':'#222'),true)} ${f(dot?.7:o.w||.5)} w ${dot?'1 J [0.01 2.6] 0 d':'0 J [] 0 d'} ${f(o.x+m)} ${f(PH+m-o.y1)} m ${f(o.x+m)} ${f(PH+m-o.y2)} l S\n`}
       else{const dot=o.k==='d';cs+=`${paint(o.c||'#777',true)} ${f(dot?.7:o.w||.5)} w ${dot?'1 J [0.01 2.6] 0 d':'0 J [] 0 d'} ${f(o.x1+m)} ${f(PH+m-o.y)} m ${f(o.x2+m)} ${f(PH+m-o.y)} l S\n`}}
+      if(p.spread)cs+='Q\n';
+    }
     if(pr&&pr.marks){/* 裁切线 */const g=bl+1.5*MM,len=m-g-.5*MM;let s=paint('#000',true)+' 0.3 w 0 J [] 0 d\n';
       for(const x of [m,m+PW])for(const y of [m,m+PH]){const sx=x===m?-1:1,sy=y===m?-1:1,Y=v=>f(MH-v);
         s+=`${f(x+sx*g)} ${Y(y)} m ${f(x+sx*(g+len))} ${Y(y)} l ${f(x)} ${Y(y+sy*g)} m ${f(x)} ${Y(y+sy*(g+len))} l\n`}
       cs+=s+'S\n'}
     const z=await deflateB(cs),cid=nid++,pid=nid++;sobj(cid,'/Filter /FlateDecode',z);
     const boxes=pr?` /TrimBox [${f(m)} ${f(m)} ${f(m+PW)} ${f(m+PH)}] /BleedBox [${f(m-bl)} ${f(m-bl)} ${f(m+PW+bl)} ${f(m+PH+bl)}]`:'';
-    obj(pid,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(MW)} ${f(MH)}]${boxes} /Resources ${RES} 0 R /Contents ${cid} 0 R >>`);kids.push(pid+' 0 R');
+    obj(pid,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(MW*panels.length)} ${f(MH)}]${boxes} /Resources ${RES} 0 R /Contents ${cid} 0 R >>`);kids.push(pid+' 0 R');
     if(onp)onp(i+1,pages.length);if(i%3===2)await new Promise(r=>setTimeout(r,0));
     if(parts.length>400){const bl2=new Blob(parts);parts.length=0;parts.push(bl2)}}
   /* 注释编号的小圆圈 */

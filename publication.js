@@ -46,7 +46,48 @@ const Publication = (() => {
       label:e.s, first:e.p, end:Math.max(e.p, (entries[i+1]?.p ?? (last+1))-1)
     }));
   }
-  return {bounds, range, signatures, interior, chapters};
+  // Pairs are zero-based positions in the interior. Null denotes added padding.
+  function saddlePairs(length, right=false) {
+    if (!Number.isSafeInteger(length) || length<0 || length>1000000) throw RangeError('页数无效');
+    const padded=Math.ceil(length/4)*4, pairs=[];
+    for(let i=0;i<padded/2;i++){
+      const pair=[padded-1-i,i].map(n=>n<length?n:null);
+      if(Boolean(i%2)!==right)pair.reverse();
+      pairs.push(pair);
+    }
+    return pairs;
+  }
+
+  function stock(pages,w,h,copies,gsm,extra,price){
+    if(!Number.isInteger(copies)||copies<1||copies>1e7||!Number.isInteger(gsm)||gsm<1||gsm>1000||
+       !Number.isFinite(extra)||extra<0||extra>100||
+       (price!==null&&(!Number.isFinite(price)||price<0||price>1e6)))return null;
+    const net=Math.ceil(pages/2)*copies;
+    const leaves=net+Math.ceil(net*extra/100);
+    const kg=leaves*w*h*gsm/1e9;
+    return {leaves,kg,cost:price===null?null:kg*price/1000};
+  }
+
+  function pageTable(book){
+    const {start,end}=bounds(book);
+    const heads=new Map();
+    for(const entry of book.toc)if(entry.lv<2){
+      const i=book.front+entry.p-1;
+      heads.set(i,[heads.get(i),entry.s].filter(Boolean).join(' / '));
+    }
+    return book.pages.slice(start,end).map((p,n)=>{
+      let images=0,chars=0;
+      for(const op of p.ops){
+        if(op.k==='img'||op.k==='photo')images++;
+        if(op.k==='t'&&op.s)chars+=Array.from(op.s.replace(/\s/g,'')).length;
+      }
+      const i=n+start;
+      return {i,no:n+1,body:i<book.front?'':i-book.front+1,images,chars,
+        title:heads.get(i)||p.chap||'',chapter:heads.has(i),image:images>0,blank:p.kind==='blank',
+        short:i>=book.front&&p.kind==='body'&&!images&&chars<80};
+    });
+  }
+  return {saddlePairs, stock, pageTable, bounds, range, signatures, interior, chapters};
 })();
 if (typeof module !== 'undefined') module.exports = Publication;
 

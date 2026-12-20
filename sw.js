@@ -1,13 +1,13 @@
 const scope = self.registration.scope;
 const prefix = 'book-typesetter:' + scope + ':';
-const version = '1.3.7';
+const version = '1.3.8';
 const cacheName = prefix + version;
 const pages = new Set(['./','index.html'].map(path=>new URL(path,scope).href));
-const revisioned = new Set(['publication.css','publication.js','vendor/i18n-en.js'].map(path=>new URL(path,scope).pathname));
+const revisioned = new Set(['vec.js','publication.css','publication.js','vendor/i18n-en.js'].map(path=>new URL(path,scope).pathname));
 const assets = [
   './','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
   'press-color.js','vendor/lcms-local.js','publication.css?v='+version,'publication.js?v='+version,
-  'vec.js','vendor/jszip.min.js','vendor/opencc.js','vendor/i18n-en.js?v='+version,
+  'vec.js?v='+version,'vendor/jszip.min.js','vendor/opencc.js','vendor/i18n-en.js?v='+version,
   'vendor/mammoth.browser.min.js','vendor/pdf.js','vendor/pdf.worker.js',
   'fonts/noto-serif-sc-400.js','fonts/noto-serif-sc-700.js',
   'fonts/noto-sans-sc-400.js','fonts/noto-sans-sc-700.js',

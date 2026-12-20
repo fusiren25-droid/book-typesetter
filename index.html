@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>图书自动排版</title>
-<meta name="book-typesetter-version" content="1.3.7">
+<meta name="book-typesetter-version" content="1.3.8">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -526,9 +526,9 @@ html{touch-action:manipulation}
 
 #go{justify-content:center;text-align:center}
 </style>
-<link rel="stylesheet" href="publication.css?v=1.3.7">
+<link rel="stylesheet" href="publication.css?v=1.3.8">
 <script src="press-color.js"></script>
-<script src="publication.js?v=1.3.7"></script>
+<script src="publication.js?v=1.3.8"></script>
 </head>
 <body>
 <header class="top">
@@ -834,10 +834,44 @@ html{touch-action:manipulation}
           <div id="pressMsg" class="msg" role="status"></div>
         </div>
       </details>
+      <details class="acc" id="folio"><summary><b>全书页序</b><span>查空白、插图与章首</span><i class="chev" aria-hidden="true"></i></summary>
+        <div class="accb">
+          <label class="f" for="pageFilter">按内文顺序筛选，点页码翻看</label>
+          <select id="pageFilter"><option value="all">全部内文（含前置页）</option><option value="chapter">章首页</option><option value="image">插图页</option><option value="blank">空白页</option><option value="short">文字较少的正文页（不足 80 字）</option></select>
+          <p class="sub" id="pageCount" role="status"></p>
+          <div id="pageMap" translate="no"></div>
+          <div class="row"><button class="b" id="mapPrev">上一组</button><button class="b" id="mapNext">下一组</button><button class="b" id="mapSave">导出页表 TSV</button></div>
+          <p class="sub">页表含内文序号、正文页序、章名、图数与排版文字数（含页眉页码）。不含封面、封底和送印时追加的空白。</p>
+        </div>
+      </details>
+      <details class="acc" id="saddle"><summary><b>骑马订拼版</b><span>双面试印 · 矢量 PDF</span><i class="chev" aria-hidden="true"></i></summary>
+        <div class="accb">
+          <label class="f" for="bindingEdge">装订方向</label>
+          <select id="bindingEdge"><option value="left">左装订</option><option value="right">右装订</option></select>
+          <p class="sub" id="foldInfo"></p>
+          <div id="foldSpread"><canvas></canvas><canvas></canvas></div>
+          <p id="foldLabel" role="status"></p>
+          <input type="range" aria-label="查看拼版正反面" id="foldSlider" min="1" max="1" value="1">
+          <p class="sub">仅内文，末尾补至 4 的倍数。双面按实际大小打印，横向纸通常选短边翻转，先试一张。整本套帖，不含封面、出血、裁切线或爬移补偿。厚书请与印厂确认。</p>
+          <button class="b pri" id="foldPdf">生成拼版 PDF</button>
+        </div>
+      </details>
+      <details class="acc" id="estimate"><summary><b>用纸与成本</b><span>加放、重量与单册纸价</span><i class="chev" aria-hidden="true"></i></summary>
+        <div class="accb">
+          <div class="two">
+            <div><label class="f" for="runCopies">印量（册）</label><input id="runCopies" type="number" min="1" max="10000000" placeholder="与送印清单同步"></div>
+            <div><label class="f" for="stockWeight">纸重（克/㎡）</label><input id="stockWeight" type="number" min="1" max="1000" value="80"></div>
+            <div><label class="f" for="waste">加放（%）</label><input id="waste" type="number" min="0" max="100" step="any" value="5"></div>
+            <div><label class="f" for="tonPrice">纸价（元/吨）</label><input id="tonPrice" type="number" min="0" max="1000000" step="any" placeholder="选填"></div>
+          </div>
+          <p class="sub" id="stockInfo" role="status"></p>
+          <p class="sub">按送印内文成品尺寸计算，含所选整帖补白。可独立调整试算纸重，不改变书脊。未计封面、开纸裁损、印刷及装订费。</p>
+        </div>
+      </details>
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.3.7</p>
+    <p class="ver">版本 1.3.8</p>
   </div>
 </main>
 
@@ -1507,6 +1541,9 @@ function cropMarks(c,k,m,bl,W,H){c.setTransform(k,0,0,k,0,0);c.strokeStyle='#000
 /* ---------- 名片与预览 ---------- */
 let outputRevision=0,exportBusy=false,layoutPending=false;
 function resetJob(){
+  $('foldSlider').value='1';$('pageFilter').value='all';
+  $('tonPrice').value='';$('waste').value='5';
+  $('stockWeight').value=parseInt($('paper').selectedOptions[0].text,10);
   $('padJob').checked=false;$('sampleFront').checked=true;$('printCopies').value='';
   RNGOPEN=false;setRange('');
 }
@@ -2090,7 +2127,7 @@ function noteGlyph(glyphs,ch){
 function inkError(e){
   return e.press?e.message:e.message==='changed'?'参数已变化，请重新生成。':'生成失败，请检查本地字库、图片或可用内存。';
 }
-async function makePdf(interior=false){
+async function makePdf(interior=false,fold=false){
   if(exportBusy)return;
   if(layoutPending){toast('正在重新排版，请稍后再生成 PDF');return}
   if(!interior&&book&&($('prange').value.trim()||RNGOPEN)&&!pageRange($('prange').value,book)){
@@ -2101,19 +2138,19 @@ async function makePdf(interior=false){
     $('dpi').value='300';$('pdfprint').checked=true;sumPdf();
   }
   let color;
-  if(!book){msg('msg2','还没有书稿：先在“文件”里导入。');return}exportBusy=true;const revision=outputRevision,fallbackGlyphs=new Set();const gos=[$('go'),$('go2'),$('pressPdf')];gos.forEach(b=>b.disabled=true);
+  if(!book){msg('msg2','还没有书稿：先在“文件”里导入。');return}exportBusy=true;const revision=outputRevision,fallbackGlyphs=new Set();const gos=[$('go'),$('go2'),$('pressPdf'),$('foldPdf')];gos.forEach(b=>b.disabled=true);
   $('share').hidden=true;
   const bar=$('prog'),fill=bar.firstElementChild;bar.style.display='block';fill.style.width='0';msg('msg2','正在准备…');$('save').hidden=true;pdf=null;
-  const snap=book,set=S,rng=interior?null:pageRange($('prange').value,snap),withText=$('pdftxt').checked,printing=$('pdfprint').checked,pr=printing?{m:9*MM,b:3*MM,marks:1}:null,m=pr?pr.m:0;
-  try{const phone=$('dpi').value==='phone',k=(phone?125:(+$('dpi').value||220))/72,{PW,PH}=snap,pages=interior?Publication.interior(snap,$('padJob').checked?+$('signatureSize').value:0):
+  const snap=book,set=S,rng=interior?null:pageRange($('prange').value,snap),withText=$('pdftxt').checked,printing=!fold&&$('pdfprint').checked,pr=printing?{m:9*MM,b:3*MM,marks:1}:null,m=pr?pr.m:0;
+  try{const phone=!fold&&$('dpi').value==='phone',k=(phone?125:(+$('dpi').value||220))/72,{PW,PH}=snap,pages=fold?foldPairs(snap).map(pair=>({spread:pair.map(n=>n===null?null:snap.pages[Publication.bounds(snap).start+n])})):interior?Publication.interior(snap,$('padJob').checked?+$('signatureSize').value:0):
       rng?snap.pages.filter((p,i)=>i<snap.front?$('sampleFront').checked:rng.has(i-snap.front+1)):snap.pages,n=pages.length,f=v=>(+v.toFixed(3)).toString(),MW=PW+2*m,MH=PH+2*m;
     const vecOk=$('pdfvec').checked||interior||mode!=='rgb'||$('strictType').checked;
     if(vecOk){
       if(!window.CompressionStream||!window.DecompressionStream)throw PressColor.failure('此浏览器缺少矢量导出组件，请更新浏览器。');
       msg('msg2','正在准备字体和色彩…');
-      if(!window.VEC)await load('vec.js');
+      if(!window.VEC)await load('vec.js?v=1.3.8');
       color=await PressColor.create(mode,$('printICC').files[0],load);
-      pdf=await VEC.make({color,onFallback:ch=>noteGlyph(fallbackGlyphs,ch),pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi:phone?125:(+$('dpi').value||220),vert:snap.vert,alive:()=>book===snap&&revision===outputRevision,
+      pdf=await VEC.make({color,onFallback:ch=>noteGlyph(fallbackGlyphs,ch),pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi:fold?300:phone?125:(+$('dpi').value||220),vert:snap.vert,alive:()=>book===snap&&revision===outputRevision,
         onp:(i,t)=>{fill.style.width=(i/t*100).toFixed(1)+'%';msg('msg2',`正在生成第 ${i} / ${t} 页（矢量字）`)}});
     }
     if(!vecOk){
@@ -2163,7 +2200,7 @@ async function makePdf(interior=false){
     pdf=new Blob(parts,{type:'application/pdf'})}
     if(book!==snap||revision!==outputRevision)throw new Error('changed');
     const mb=(pdf.size/1048576).toFixed(1);
-    PDFNAME=(set.title||'图书')+(interior?'-送印内文':rng?'-样章':'')+'-'+mode+'.pdf';$('save').hidden=false;$('share').hidden=!canShare();$('save').textContent=`下载 PDF（${mb} MB）`;msg('msg2',`生成完成，共 ${n} 页${interior?'（送印内文）':rng?'（样章）':''}${vecOk?'，矢量字':''}${printing?'，带 3 毫米出血和裁切线':''}${withText&&!vecOk?'，文字可以搜索':''}。点“下载 PDF”保存。`+
+    PDFNAME=(set.title||'图书')+(fold?'-骑马订拼版':interior?'-送印内文':rng?'-样章':'')+'-'+mode+'.pdf';$('save').hidden=false;$('share').hidden=!canShare();$('save').textContent=`下载 PDF（${mb} MB）`;msg('msg2',`生成完成，共 ${n} 页${fold?'（骑马订拼版）':interior?'（送印内文）':rng?'（样章）':''}${vecOk?'，矢量字':''}${printing?'，带 3 毫米出血和裁切线':''}${withText&&!vecOk?'，文字可以搜索':''}。点“下载 PDF”保存。`+
       (vecOk&&fallbackGlyphs.size?' 有 '+fallbackGlyphs.size+' 种字符改用系统字形图片，请核对 '+[...fallbackGlyphs].slice(0,30).join(' ')+'。':'')+
       ' '+inkLabel());$('save').focus()}
   catch(e){invalidateOutput();msg('msg2',inkError(e))}
@@ -2346,7 +2383,7 @@ async function makeSpread(){
   try{
     msg('msg4','正在生成矢量封面…');
     if(!cvTouched&&COVER){const a=avgColor(COVER);if(a)$('cvcolor').value=a}
-    if(!window.VEC)await load('vec.js');
+    if(!window.VEC)await load('vec.js?v=1.3.8');
     color=await PressColor.create(mode,$('printICC').files[0],load);
     const r=drawSpread(300/72,ops);
     if(!alive())throw Error('changed');
@@ -2603,7 +2640,11 @@ const ACC=[...document.querySelectorAll('details.acc')],EASE='cubic-bezier(.22,.
 function accSet(d,open){const b=d.querySelector('.accb'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(d._a){d._a.cancel();d._a=null}
   if(open===d.open&&!d._closing)return;
-  if(open){d._closing=false;d.open=true;if(reduce)return;const h=b.scrollHeight;
+  if(open){d._closing=false;d.open=true;
+    if(d.id==='saddle')drawFold();
+    if(d.id==='folio')drawMap();
+    if(d.id==='estimate')drawStock();
+    if(reduce)return;const h=b.scrollHeight;
     d._a=b.animate([{height:'0px',paddingBottom:'0px',opacity:0},{height:h+'px',paddingBottom:'18px',opacity:1}],{duration:280,easing:EASE});d._a.onfinish=()=>{d._a=null}}
   else{if(reduce){d.open=false;return}const h=b.offsetHeight;d._closing=true;
     /* 停在收起的样子，等动画结束再真正关上，避免最后一帧又弹出来 */
@@ -3003,7 +3044,7 @@ const I18N_MO=new MutationObserver(ms=>{if(UIL.cur==='zh-Hans'&&!UIL.restoring)r
 I18N_MO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_AT});
 const DOCT=document.title;
 async function setLang(l,quiet){if(l==='zh-Hant'&&!UIL.cc){try{await load(LIB.occ);UIL.cc=window.OpenCC.Converter({from:'cn',to:'tw'})}catch(e){if(!quiet)toast('繁體词库没加载成功，请稍后再试');l='zh-Hans'}}
-  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.3.7';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.3.8';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     const E=window.I18N_EN;UIL.en={d:E.d,s:E.s,rx:E.r.map(([a,b])=>[new RegExp(a),b])}}catch(e){if(!quiet)toast('English 词表没加载成功，请稍后再试');l='zh-Hans'}}
   UIL.cur=l;UIL.cache.clear();try{localStorage.setItem('bt-lang',l)}catch(e){}
   document.documentElement.lang=l==='en'?'en':l==='zh-Hant'?'zh-TW':'zh-CN';i18nTree(document.body);document.title=trText(DOCT);
@@ -3068,6 +3109,48 @@ const closeMenu=()=>{
   $('menu').hidden=true;document.body.classList.remove('lock');
   $('menub').setAttribute('aria-expanded','false');$('menub').focus({preventScroll:true});
 };
+// Follow the pointer on the glass shell without catching clicks or tab drags.
+{
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const shell='.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div';
+  function glow(e){
+    if(motion.matches)return;
+    const el=e.target.closest?.(shell);
+    if(!el)return;
+    const box=el.getBoundingClientRect();
+    el.style.setProperty('--shine-x',Math.round(e.clientX-box.left)+'px');
+    el.style.setProperty('--shine-y',Math.round(e.clientY-box.top)+'px');
+  }
+  document.addEventListener('pointerdown',glow,{passive:true});
+  document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')glow(e)},{passive:true});
+  const pane=$('menu').firstElementChild;
+  let swipe;
+  pane.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.pointerType!=='touch'||e.target.closest('input,select,label,textarea,.seg'))return;
+    swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
+  });
+  pane.addEventListener('pointermove',e=>{
+    if(swipe?.id!==e.pointerId)return;
+    const dx=swipe.x-e.clientX,dy=Math.abs(swipe.y-e.clientY);
+    if(!swipe.active){
+      if(dy>10||dx< -8){swipe=null;return}
+      if(dx<14||dx<dy*2)return;
+      swipe.active=true;
+      pane.setPointerCapture(e.pointerId);
+    }
+    if(!motion.matches)pane.style.transform='translateX('+(-Math.max(0,dx)*.55)+'px)';
+  });
+  function finish(e){
+    if(swipe?.id!==e.pointerId)return;
+    const drag=swipe;swipe=null;
+    if(!drag.active)return;
+    const from=pane.style.transform;
+    pane.style.transform='';
+    if(e.type==='pointerup'&&drag.x-e.clientX>Math.min(88,pane.clientWidth*.25))closeMenu();
+    else if(from&&!motion.matches)pane.animate?.([{transform:from},{transform:'none'}],{duration:220,easing:'ease-out'});
+  }
+  for(const name of ['pointercancel','lostpointercapture','pointerup'])pane.addEventListener(name,finish);
+}
 $('menu').addEventListener('keydown',e=>{
   if(e.key!=='Tab')return;
   const focusable=[...$('menu').querySelectorAll('button:enabled,summary,input:enabled')].filter(el=>el.getClientRects().length);
@@ -3133,7 +3216,111 @@ function pressPlan(){
   }
   return {pad,summary,lines};
 }
+// Only build the page table and render thumbnails when their panels are open.
+let mapBook=null, mapRows=[], mapOffset=0;
+function drawMap(){
+  if(!$('folio').open){
+    if(mapBook!==book){mapBook=null;mapRows=[]}
+    return;
+  }
+  if(mapBook!==book){
+    mapBook=book;mapRows=book?Publication.pageTable(book):[];mapOffset=0;
+  }
+  const key=$('pageFilter').value,rows=mapRows.filter(r=>key==='all'||r[key]);
+  const end=Math.min(mapOffset+40,rows.length);
+  $('mapPrev').disabled=!mapOffset;
+  $('mapNext').disabled=end===rows.length;
+  $('mapSave').disabled=!rows.length;
+  $('pageCount').textContent=!book?'请先导入书稿。':rows.length?
+    '共 '+rows.length+' 页 · 显示 '+(mapOffset+1)+'–'+end:'没有匹配的页面。';
+  $('pageMap').replaceChildren(...rows.slice(mapOffset,end).map(r=>{
+    const b=document.createElement('button');
+    b.dataset.i=r.i;
+    const tag=r.blank?'空白':r.chapter?'章首':r.image?'图 '+r.images:r.short?'少字':r.body?'正文':'前置';
+    b.textContent=r.no;
+    b.title=r.title;
+    const sub=document.createElement('small');
+    sub.textContent=tag;b.append(sub);
+    b.classList.toggle('marked',r.chapter||r.image);
+    return b;
+  }));
+}
+$('folio').addEventListener('toggle',drawMap);
+$('pageFilter').onchange=()=>{mapOffset=0;drawMap()};
+$('mapPrev').onclick=()=>{mapOffset=Math.max(0,mapOffset-40);drawMap()};
+$('mapNext').onclick=()=>{mapOffset+=40;drawMap()};
+$('pageMap').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b||!book||layoutPending)return;
+  openV();
+  $('desk').querySelector('[data-i="'+b.dataset.i+'"]')?.scrollIntoView({block:'start'});
+  vPos();
+};
+$('mapSave').onclick=()=>{
+  if(!book||layoutPending)return;
+  const filter=$('pageFilter').value;
+  const data=['内文序号\t正文页序\t章名\t章首\t空白\t图数\t排版文字数'];
+  for(const r of mapRows)if(filter==='all'||r[filter]){
+    const title=r.title.replace(/[\t\r\n]/g,' ').replace(/^\s*[=+@-]/,"'$&");
+    data.push([r.no,r.body,title,r.chapter?'是':'',r.blank?'是':'',r.images,r.chars].join('\t'));
+  }
+  saveFile('页序表.tsv','\uFEFF'+data.join('\r\n'),'pageCount','text/tab-separated-values;charset=utf-8');
+};
+function foldPairs(snapshot){
+  return Publication.saddlePairs(Publication.bounds(snapshot).length,$('bindingEdge').value==='right');
+}
+function drawFold(){
+  if(!$('saddle').open)return;
+  const slider=$('foldSlider'),spread=$('foldSpread');
+  const pairs=book?foldPairs(book):[];
+  const empty=!pairs.length;
+  spread.hidden=slider.hidden=empty;
+  $('foldPdf').disabled=empty||exportBusy;
+  $('foldLabel').textContent='';
+  if(empty){$('foldInfo').textContent='请先导入书稿。';return}
+  const {start,length}=Publication.bounds(book);
+  slider.max=pairs.length;
+  if(Number(slider.value)>pairs.length)slider.value=1;
+  const i=Number(slider.value)-1;
+  slider.style.setProperty('--f',i/(pairs.length-1));
+  const pair=pairs[i];
+  $('foldInfo').textContent=length+' 页 · 补白 '+(pairs.length*2-length)+' 页 · '+pairs.length/2+' 张纸 · '+(S.w*2)+' × '+S.h+' mm';
+  $('foldLabel').textContent='第 '+(1+Math.floor(i/2))+' 张 · '+(i%2?'背面':'正面')+'　'+pair.map(n=>n===null?'补白':n+1).join('  /  ');
+  pair.forEach((n,j)=>drawPage(spread.children[j],n===null?{ops:[]}:book.pages[start+n],360/Math.max(book.PW,book.PH)));
+}
+$('saddle').addEventListener('toggle',drawFold);
+$('bindingEdge').onchange=()=>{invalidateOutput();drawFold()};
+$('foldSlider').oninput=drawFold;
+$('foldPdf').onclick=()=>{
+  if(!book||exportBusy)return;
+  if(layoutPending){toast('正在重新排版，请稍后再生成 PDF');return}
+  setFmt('pdf');
+  $('prog').scrollIntoView({block:'center'});
+  makePdf(true,true);
+};
+function stockReport(){
+  const copies=$('printCopies').valueAsNumber;
+  const price=$('tonPrice');
+  const r=Publication.stock(coverPages(),S.w,S.h,copies,$('stockWeight').valueAsNumber,$('waste').valueAsNumber,
+    price.value||price.validity.badInput?price.valueAsNumber:null);
+  if(!r)return '';
+  return '试算 '+$('stockWeight').value+' g/㎡ · 加放 '+$('waste').value+'% · 共 '+r.leaves.toLocaleString()+' 张成品叶 · '+r.kg.toFixed(2)+' kg'+
+    (r.cost===null?'':' · 纸价 '+price.value+' 元/吨 · 共 '+r.cost.toFixed(2)+' 元 · 每册 '+(r.cost/copies).toFixed(3)+' 元');
+}
+function drawStock(){
+  $('runCopies').value=$('printCopies').value;
+  $('stockInfo').textContent=book?stockReport()||'请输入印量，并检查纸重、加放与纸价。':'请先导入书稿。';
+}
+$('estimate').addEventListener('toggle',drawStock);
+$('runCopies').oninput=()=>{$('printCopies').value=$('runCopies').value;refreshPress()};
+$('paper').addEventListener('change',()=>{
+  $('stockWeight').value=parseInt($('paper').selectedOptions[0].text,10);
+  drawStock();
+});
+for(const id of ['stockWeight','tonPrice','waste'])$(id).oninput=drawStock;
+
 function refreshPress(){
+  drawMap();drawFold();drawStock();
   if(!$('menu').hidden)refreshSide();
   $('exbak').disabled=!book;
   for(const id of ['quickProof','quickPrint','quickBackup','pressSave','pressPdf'])$(id).disabled=!book;
@@ -3155,6 +3342,7 @@ $('pressSave').addEventListener('click',()=>{
   preflight();badges();
   const checks=Array.from($('pflist').children,item=>item.textContent);
   const report=[...pressPlan().lines,inkLabel(),$('strictType').checked?'严格矢量文字':'允许系统字形图片','以上为送印内文设置，普通 PDF 不补白。纸厚、拼帖与书脊请交印厂复核。','','印前检查',...checks];
+  if(stockReport())report.push('',stockReport(),'纸费按成品尺寸估算，未计裁损、封面、印刷及装订。');
   saveFile('送印清单.txt','\uFEFF'+report.join('\r\n'),'pressMsg');
 });
 /* 印前检查 */

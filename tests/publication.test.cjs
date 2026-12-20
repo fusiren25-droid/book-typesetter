@@ -48,6 +48,7 @@ test('离线安装、断网导航、非本应用缓存保护、资源完整性',
   assert.deepEqual(removed,['book-typesetter:'+scope+':1.3.1']);
   assert.ok(saved.has(scope+'publication.css?v='+require('../version.json').version));
   assert.ok(saved.has(scope+'publication.js?v='+require('../version.json').version));
+  assert.ok(saved.has(scope+'vec.js?v='+require('../version.json').version));
   assert.ok(!saved.has(scope+'publication.css'));
   offline=true;
   const response=await send('fetch',{request:{method:'GET',mode:'navigate',url:scope+'?from=home'}});
@@ -149,4 +150,31 @@ test('顶栏搜索直达，专业工具深链会展开折叠区',()=>{
   const inner={tagName:'DETAILS',open:false,parentElement:{closest:()=>outer}};
   const target={tagName:'SELECT',parentElement:{closest:()=>inner}};
   f(target);assert.ok(outer.open&&inner.open);
+});
+test('骑马订对折页序、左右装订、末尾补白及完整性',()=>{
+  assert.deepEqual(P.saddlePairs(8),[[7,0],[1,6],[5,2],[3,4]]);
+  assert.deepEqual(P.saddlePairs(5,true),[[0,null],[null,1],[2,null],[4,3]]);
+  for(let n=1;n<200;n++){
+    const slots=P.saddlePairs(n).flat();
+    assert.equal(slots.length,Math.ceil(n/4)*4);
+    assert.deepEqual(slots.filter(i=>i!==null).sort((a,b)=>a-b),Array.from({length:n},(_,i)=>i));
+  }
+});
+test('按成品叶向上取整、加放与吨价换算',()=>{
+  const r=P.stock(9,200,250,1000,80,5,5000);
+  assert.deepEqual(r,{leaves:5250,kg:21,cost:105});
+  assert.equal(P.stock(10,200,250,100,70,0,null).cost,null);
+  assert.equal(P.stock(10,200,250,0,70,1,1000),null);
+  assert.equal(P.stock(10,200,250,1,70,-1,1000),null);
+});
+test('页序图排除封面衬页，保留前置页，匹配章首、插图和少字页',()=>{
+  const pages=book.pages.map(p=>({...p,ops:[]}));
+  pages[4].ops=[{k:'img'},{k:'t',s:'图 一'}];
+  const rows=P.pageTable({...book,pages});
+  assert.equal(rows.length,6);
+  assert.equal(rows[0].body,'');
+  assert.equal(rows[2].title,'卷一');
+  assert.equal(rows[2].chars,2);
+  assert.ok(rows[2].chapter&&rows[2].image&&!rows[2].short);
+  assert.ok(rows[3].blank&&rows[4].short);
 });

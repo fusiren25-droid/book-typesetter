@@ -24,3 +24,16 @@ Object.assign(window.I18N_EN.d,{
  "工程备份与恢复":"Back up & restore",
  "版式与送印":"Layout & print"
 });
+Object.assign(window.I18N_EN.d,{
+ "全书页序":"Page map","查空白、插图与章首":"Blanks, figures and chapters",
+ "按内文顺序筛选，点页码翻看":"Filter interior pages and tap to preview",
+ "全部内文（含前置页）":"Interior and front matter","章首页":"Chapter starts","插图页":"Illustrated pages","空白页":"Blank pages",
+ "文字较少的正文页（不足 80 字）":"Short body pages (under 80 characters)",
+ "上一组":"Previous","下一组":"Next","导出页表 TSV":"Export TSV",
+ "骑马订拼版":"Saddle stitch","双面试印 · 矢量 PDF":"Duplex proof · Vector PDF",
+ "装订方向":"Binding edge","左装订":"Left","右装订":"Right","生成拼版 PDF":"Create booklet PDF",
+ "用纸与成本":"Paper & cost","加放、重量与单册纸价":"Waste, weight and unit cost",
+ "印量（册）":"Copies","纸重（克/㎡）":"Stock (g/m²)","加放（%）":"Extra (%)","纸价（元/吨）":"CNY per tonne",
+ "与送印清单同步":"Linked to print job","查看拼版正反面":"Preview front and back",
+ "仅内文，末尾补至 4 的倍数。双面按实际大小打印，横向纸通常选短边翻转，先试一张。整本套帖，不含封面、出血、裁切线或爬移补偿。厚书请与印厂确认。":"Interior only, padded to a multiple of four. Print duplex at actual size. Test one sheet first, usually flipping on the short edge for landscape. Single nested booklet without covers, bleed, trim marks or creep compensation."
+});

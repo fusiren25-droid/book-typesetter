@@ -19,7 +19,7 @@ body .art,.glass::before,.hero::after{display:none}
 .top .bar1{max-width:1120px;gap:8px;padding:0 max(16px,env(safe-area-inset-left))!important}
 .top .glass,.dock .glass,.dock .fab.glass,.toast.glass,.banner.glass,.vpos.glass{
  background:var(--pane);border:1px solid var(--edge);box-shadow:inset 0 1px var(--rim),var(--shadow);
- -webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%);
+ -webkit-backdrop-filter:blur(30px) saturate(145%);backdrop-filter:blur(30px) saturate(145%);
 }
 #menub{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;padding:0;touch-action:manipulation;color:var(--ink)}
 #menub svg{width:21px;height:21px}
@@ -218,7 +218,7 @@ main.wrap > [role=tabpanel]{scroll-margin-top:calc(78px + env(safe-area-inset-to
 }
 :root[data-theme=dark]{
  --overlay-wash:#00000094;
- --menu-wash:linear-gradient(90deg,#242424bb 0%,#151515a3 28%,#050505ab 64%,#000000a8 100%);
+ --menu-wash:linear-gradient(90deg,#303032b8 0%,#18181b9c 28%,#08080a88 64%,#00000068 100%);
  --dialog-face:linear-gradient(165deg,#262626e8,#171717e2 86%);
  --tray-face:linear-gradient(165deg,#303030c9,#242424cd 43%,#212121d9 88%,#292929d1);
  --overlap-line:#ffffff22;
@@ -232,12 +232,12 @@ body:has(> :is(.sheet,.guide,.lbox,.viewer):not([hidden])) .top .glass{
 }
 body > :is(.sheet,.guide):not([hidden]){
  background:var(--overlay-wash);
- -webkit-backdrop-filter:blur(25px) saturate(82%);backdrop-filter:blur(25px) saturate(82%);
+ -webkit-backdrop-filter:blur(34px) saturate(105%);backdrop-filter:blur(34px) saturate(105%);
  animation:none;
 }
 body > #menu:not([hidden]){
  background:var(--menu-wash);
- -webkit-backdrop-filter:blur(28px) saturate(72%);backdrop-filter:blur(28px) saturate(72%);
+ -webkit-backdrop-filter:blur(38px) saturate(114%);backdrop-filter:blur(38px) saturate(114%);
 }
 :root[data-theme=dark] #menu .sideAction:enabled,:root[data-theme=dark] #menu #m-guide{color:#f5f5f5}
 :root[data-theme=dark] #menu .sideAction:disabled{color:#aaa;opacity:.7}
@@ -311,7 +311,7 @@ body > .guide{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-
  --chrome-reflection:#ffffffcd;
 }
 :root[data-theme=dark]{
- --chrome-face:linear-gradient(165deg,#323232ae,#202020d9 43%,#1d1d1ddc 82%,#272727cb);
+ --chrome-face:linear-gradient(165deg,#404044a6,#29292caa 43%,#1d1d20b8 82%,#37373baf);
  --chrome-edge:#ffffff1e;
  --chrome-reflection:#ffffff28;
 }
@@ -327,7 +327,7 @@ body > .guide{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-
 :root[data-theme=dark] #tabLens,:root[data-theme=dark] #tabLens.live{
  background:linear-gradient(150deg,#ffffff20,#ffffff0c 75%),var(--soft)!important;
 }
-:root[data-theme=dark] #sideImport{color:#85caff}
+#menu #sideImport{color:var(--ink);font-weight:500}
 :root.opaque{
  --chrome-face:var(--card);--tray-face:var(--card);--dialog-face:var(--card);
 }
@@ -386,3 +386,47 @@ body > .guide{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-
 #printColors>summary{font-size:15px}
 #printColors[open] .inkbox{margin-top:2px;margin-bottom:12px}
 #goAdvanced{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 2px;font:inherit;font-weight:550;color:var(--redink);text-decoration:none}
+
+/* One moving reflection per surface. Keep the sliding tab lens independent. */
+#menu .sideFoot>div{position:relative}
+:is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div)::after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:radial-gradient(95px circle at var(--shine-x,30%) var(--shine-y,0%),#ffffff39,transparent);
+ box-shadow:inset 0 1px 1px #ffffff45,inset 0 -1px 1px #ffffff12;
+ opacity:.32;transition:opacity .3s ease;
+}
+:is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div):active::after{opacity:1}
+#menu>.sheetbox{touch-action:pan-y pinch-zoom}
+#pageMap{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-block:14px}
+#pageMap button{
+ font:inherit;line-height:1.4;font-variant-numeric:tabular-nums;cursor:pointer;
+ color:var(--ink);border:1px solid var(--edge);border-radius:5px 13px 5px 5px;
+ background:var(--field);min-height:65px;padding:5px 0;
+}
+#pageMap small{display:block;color:var(--mut);font-size:12px}
+#pageMap .marked{border-color:var(--redink);color:var(--redink)}
+#foldSpread{display:flex;background:white;box-shadow:var(--shadow);width:min(100%,480px);margin:16px auto}
+#foldSpread canvas{width:50%;height:auto}
+#foldSpread canvas+canvas{box-shadow:-1px 0 #8885}
+#foldLabel{text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+#foldSlider{width:100%;min-height:40px}
+#folio .row{flex-wrap:wrap}
+#folio .row button{padding-inline:12px;white-space:nowrap}
+#estimate .two{row-gap:6px}
+@media(hover:hover){
+ :is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div):hover::after{opacity:.85}
+ #pageMap button:hover,#menu .sideAction:enabled:hover{background:var(--soft)}
+}
+@media(prefers-reduced-motion:no-preference){
+ :is(#pageMap button,.top button,#menu .sideAction,#menu .sideFoot button,main .b,#drop,.dock .fab){
+   transition:scale .28s cubic-bezier(.18,1.65,.38,1),background-color .18s;
+ }
+ :is(#pageMap button,.top button,#menu .sideAction,#menu .sideFoot button,main .b,#drop,.dock .fab):active:not(:disabled){
+   scale:.957;transition-duration:.09s;
+ }
+ details[open]>.accb{animation:bt-sheet-content .23s var(--surface-ease)}
+}
+@media(prefers-reduced-motion:reduce){
+ :is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div)::after{transition:none}
+}
+:root.opaque :is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div)::after{display:none}
