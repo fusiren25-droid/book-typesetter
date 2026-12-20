@@ -101,10 +101,10 @@ test('脱机加载嵌入的 Little CMS，并按指定测试配置转换颜色',a
 test('底栏快速切换、取消手势和触摸捕获转移',()=>{
   const html=fs.readFileSync('index.html','utf8');
   const source=html.slice(html.indexOf('const tabBar='),html.indexOf('/* 三步引导'));
-  const handlers={},panels={},location={hash:''};
-  const buttons=['file','copy','text','out'].map((t,i)=>{
+  const handlers={},panels={bookHero:{}},location={hash:''};
+  const buttons=['file','copy','ai','text','out'].map((t,i)=>{
     panels['p-'+t]={setAttribute(){},scrollIntoView(){}};
-    return {dataset:{t},classList:{toggle(){},remove(){}},getAttribute(k){return this[k]},
+    return {dataset:{t},classList:{toggle(){},remove(){}},focus(){},getAttribute(k){return this[k]},
       setAttribute(k,v){this[k]=String(v)},addEventListener(k,fn){this[k]=fn},
       getBoundingClientRect:()=>({left:70*i,right:70*(i+1)})};
   });
@@ -116,14 +116,17 @@ test('底栏快速切换、取消手势和触摸捕获转移',()=>{
   function check(t){
     assert.equal(location.hash,'#'+t);
     assert.deepEqual(buttons.filter(b=>b['aria-selected']==='true').map(b=>b.dataset.t),[t]);
-    assert.deepEqual(Object.keys(panels).filter(k=>!panels[k].hidden),['p-'+t]);
+    assert.deepEqual(Object.keys(panels).filter(k=>k.startsWith('p-')&&!panels[k].hidden),['p-'+t]);
   }
   for(let i=0;i<10;i++)for(const button of buttons){button.click();check(button.dataset.t)}
   buttons[0].click();
   const send=(k,x,y=420)=>handlers[k]({target:{closest:()=>buttons[0]},pointerId:1,isPrimary:true,button:0,clientX:x,clientY:y});
   send('pointerdown',20);send('pointermove',225);send('pointercancel',225);check('file');
   send('pointerdown',20);send('pointermove',25,450);send('pointerup',166);check('file');
-  send('pointerdown',20);send('pointermove',85);send('lostpointercapture',85);send('pointerup',155);check('text');
+  send('pointerdown',20);send('pointermove',85);send('lostpointercapture',85);send('pointerup',155);check('ai');
+  assert.equal(panels.bookHero.hidden,true);
+  buttons[2].keydown({key:'ArrowRight',preventDefault(){}});check('text');
+  assert.equal(panels.bookHero.hidden,false);
 });
 test('发布版本、离线缓存与两个前端资源版本必须一致',()=>{
   const html=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('sw.js','utf8');

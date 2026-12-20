@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'book-typesetter:' + scope + ':';
-const version = '1.5.0';
+const version = '1.6.0';
 const cacheName = prefix + version;
 const pages = new Set(['./','index.html'].map(path=>new URL(path,scope).href));
 const revisioned = new Set(['assistant.js','studio.js','press-color.js','vec.js','publication.css','publication.js','vendor/i18n-en.js'].map(path=>new URL(path,scope).pathname));

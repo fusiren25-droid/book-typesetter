@@ -85,27 +85,94 @@ window.PressAssistant=(()=>{
       }catch{postMessage({failed:true})}
     };
   }
+  function apiConfig(endpoint,model,protocol,key=''){
+    let url;try{url=new URL(endpoint.trim())}catch{throw Error('请填写有效的 HTTPS 接口地址')}
+    if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||!/^\S{1,100}$/.test(model.trim()))throw Error('请使用可信的 HTTPS 接口和模型名；不要把密钥写进地址。');
+    if(/(^|\.)openai\.com$/i.test(url.hostname)||/(?:^|[=\s])sk-[A-Za-z0-9_-]{10,}/.test(key)||/sk-(?:proj-|svcacct-)/.test(endpoint))
+      throw Error('OpenAI 密钥只能配置在自己的服务端，请填写私有网关地址，不要在网页输入 OpenAI 密钥。');
+    if(!['chat','responses'].includes(protocol))throw Error('请选择支持的接口格式。');
+    return {url,model:model.trim(),protocol};
+  }
+  function importApi(raw){
+    let d;try{d=JSON.parse(raw)}catch{throw Error('配置不是有效的 JSON。')}
+    if(!d||typeof d!=='object'||Array.isArray(d)||Object.keys(d).some(k=>!['endpoint','model','protocol'].includes(k))||
+      typeof d.endpoint!=='string'||typeof d.model!=='string'||d.endpoint.length>300)throw Error('配置仅接受 endpoint、model 和可选 protocol，不接受任何密钥。');
+    return apiConfig(d.endpoint,d.model,d.protocol??'chat');
+  }
+  function requestBody(cfg,msg,isDeep){
+    if(cfg.protocol==='responses')return {model:cfg.model,instructions:msg[0].content,input:msg[1].content,max_output_tokens:640,store:false};
+    return {model:cfg.model,messages:msg,max_tokens:320,temperature:0,
+      ...(isDeep?{thinking:{type:'disabled'},response_format:{type:'json_object'}}:{})};
+  }
+  function answerText(d,protocol){
+    if(protocol==='chat')return d?.choices?.[0]?.message?.content;
+    return d?.output_text||d?.output?.flatMap(item=>item.type==='message'?item.content??[]:[]).filter(c=>c.type==='output_text').map(c=>c.text).join('');
+  }
   function init(app){
     const {$}=app,mode=$('aiEngine'),input=$('aiText'),status=$('aiStatus'),apply=$('aiApply'),run=$('aiRun'),cancel=$('aiCancel');
-    const endpoint=$('aiEndpoint'),key=$('aiKey'),model=$('aiModel');
+    const endpoint=$('aiEndpoint'),key=$('aiKey'),model=$('aiModel'),protocol=$('aiProtocol');
     let proposal,worker,controller,token=0,undoBase;
     const cur=()=>Object.fromEntries(Object.keys(ranges).map(k=>[k,+$(k).value]));
+    const deep=()=>mode.value==='deep'||mode.value==='deepPro';
+    const savedConfig=new Map();
+    let previous;
+    function displayMode(){
+      const m=mode.value,local=m==='rules'||m==='local';
+      const standard=m==='deepPro'?'deepseek-v4-pro':'deepseek-flash';
+      const customName=!local&&model.value.trim()&&(!deep()||model.value.trim()!==standard);
+      const name=customName?model.value.trim():mode.selectedOptions[0].text;
+      $('aiMode').textContent=name;
+      $('aiSettingsMode').textContent=mode.selectedOptions[0].text;
+      $('aiPrivacy').textContent=m==='rules'?'本机规则识别 · 无需联网':m==='local'?'本机推理 · 首次加载需下载模型':'仅发送指令与版式参数 · 调用可能收费';
+    }
+    function fitInput(){
+      input.style.height='auto';
+      input.style.height=Math.min(128,Math.max(40,input.scrollHeight))+'px';
+    }
     function clear(){
       token++;controller?.abort();controller=null;
       if(run.disabled&&worker){worker.terminate();worker=null}
+      $('aiQuestion').hidden=true;$('aiQuestion').textContent='';
       proposal=null;apply.hidden=cancel.hidden=true;run.disabled=false;$('aiPlan').replaceChildren();status.textContent='';
     }
     function configure(){
-      clear();key.value='';worker?.terminate();worker=null;
       const m=mode.value;
-      $('aiMode').textContent=mode.selectedOptions[0].text;
+      if(previous==='openai'||previous==='custom'){
+        savedConfig.set(previous,{url:endpoint.value,model:model.value,protocol:protocol.value});
+      }
+      const sameProvider=deep()&&['deep','deepPro'].includes(previous);
+      previous=m;
+      clear();$('aiSetupStatus').textContent='';
+      if(!sameProvider)key.value='';
+      worker?.terminate();worker=null;
+      const saved=savedConfig.get(m);
       $('aiCloud').hidden=['rules','local'].includes(m);
-      endpoint.readOnly=m==='deep';endpoint.value=m==='deep'?'https://api.deepseek.com/chat/completions':'';
-      model.value=m==='deep'?'deepseek-flash':'';
-      run.textContent=m==='local'?'加载并解析':m==='rules'?'生成方案':'发送指令';
-      $('aiHint').textContent=m==='local'?'首次运行下载数百 MB 的 WebLLM 和 Qwen3-0.6B 权重，建议 Wi-Fi 和支持 WebGPU 的电脑。指令在本机处理。缓存可能被清除。':m==='rules'?'不联网，不下载模型。按常用排版词识别指令。':'仅向下方地址发送本条指令与数字版式参数。请勿粘贴原稿。可能收费，需要支持跨域的 HTTPS 接口。切换模式或刷新后清空密钥。';
-      status.textContent=$('aiHint').textContent;
+      $('aiProtocolRow').hidden=m!=='custom';
+      $('aiImportConfig').hidden=$('aiImportHint').hidden=deep();
+      endpoint.readOnly=deep();
+      endpoint.value=deep()?'https://api.deepseek.com/chat/completions':saved?.url||'';
+      endpoint.placeholder=m==='openai'?'https://你的网关/v1/responses':'https://…/v1/chat/completions';
+      model.value=deep()?(m==='deepPro'?'deepseek-v4-pro':'deepseek-flash'):saved?.model||'';
+      protocol.value=m==='openai'?'responses':saved?.protocol||'chat';
+      $('aiKeyLabel').textContent=deep()?'个人 DeepSeek API 密钥':'网关访问令牌（可选）';
+      displayMode();
+      const caption=m==='local'?'加载并解析':m==='rules'?'生成方案':'发送指令';
+      run.title=caption;run.setAttribute('aria-label',caption);
+      $('aiHint').textContent=m==='local'?'首次使用需下载模型。支持 WebGPU 的设备可在本机处理。':m==='rules'?'默认模式。指令只在本机处理。':m==='openai'?'填写你自己管理的 Responses 网关。OpenAI 项目密钥只放在服务器；这里只填网关令牌（如需要）。API 单独计费，不使用 ChatGPT 订阅。':'仅向所填地址发送本条指令和数字版式参数，不发送书稿。请使用可信 HTTPS 接口；可能产生 API 费用。令牌不保存。';
     }
+    $('aiImportConfig').onclick=()=>$('aiConfigFile').click();
+    $('aiConfigFile').onchange=async()=>{
+      const file=$('aiConfigFile').files?.[0];$('aiConfigFile').value='';if(!file)return;
+      const stamp=token;
+      try{
+        if(file.size>4096)throw Error('配置文件须小于 4 KB。');
+        const d=importApi(await file.text());
+        if(stamp!==token)return;
+        if(mode.value==='openai'&&d.protocol!=='responses')throw Error('OpenAI 网关模式仅接受 Responses；其他格式请切换到自定义 API。');
+        if(mode.value!=='openai'&&mode.value!=='custom')return;
+        clear();endpoint.value=d.url.href;model.value=d.model;protocol.value=d.protocol;key.value='';displayMode();$('aiSetupStatus').textContent='已导入接口和模型。尚未发起网络请求。';
+      }catch(e){if(stamp===token)$('aiSetupStatus').textContent=e.message}
+    };
     function preview(plan){
       const changes=[];
       for(const [k,v] of Object.entries(plan)){
@@ -135,18 +202,21 @@ window.PressAssistant=(()=>{
       apply.textContent=changes.length?'应用方案':'打开工具';apply.hidden=cancel.hidden=false;
     }
     async function cloud(msg){
-      const url=new URL(endpoint.value.trim());
-      if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||!model.value.trim())throw Error('请填写可信的 HTTPS 接口和模型名');
-      if(mode.value==='deep'&&(!key.value.trim()||url.href!=='https://api.deepseek.com/chat/completions'))throw Error('请填写个人 DeepSeek API 密钥');
+      const isDeep=deep(), auth=key.value.trim();
+      const cfg=apiConfig(endpoint.value,model.value,protocol.value,isDeep?'':auth);
+      const {url}=cfg;
+      if(isDeep&&(!auth||url.href!=='https://api.deepseek.com/chat/completions'))throw Error('请填写个人 DeepSeek API 密钥');
       if(!confirm('发送当前指令和数字版式参数到 '+url.origin+'？可能产生 API 费用。'))return;
       controller=new AbortController();
       const ctl=controller,timer=setTimeout(()=>ctl.abort(),45000);
       try{
         const r=await fetch(url.href,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:ctl.signal,
-          headers:{'Content-Type':'application/json',...(key.value.trim()?{Authorization:'Bearer '+key.value.trim()}:{})},
-          body:JSON.stringify({model:model.value.trim(),messages:msg,max_tokens:320,temperature:0,...(mode.value==='deep'?{thinking:{type:'disabled'},response_format:{type:'json_object'}}:{})})});
+          headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},
+          body:JSON.stringify(requestBody(cfg,msg,isDeep))});
         if(!r.ok)throw Error('接口返回 '+r.status+'，请核对模型、权限和余额。');
-        return (await r.json()).choices?.[0]?.message?.content;
+        const answer=answerText(await r.json(),cfg.protocol);
+        if(typeof answer!=='string'||!answer.trim())throw Error('接口没有返回可用方案，请核对接口格式。');
+        return answer;
       }finally{clearTimeout(timer)}
     }
     function local(msg){
@@ -165,6 +235,11 @@ window.PressAssistant=(()=>{
     run.onclick=async()=>{
       clear();const text=input.value.trim(),id=token;
       if(!text){input.focus();status.textContent='请先输入排版指令';return}
+      if((deep()&&!key.value.trim())||(['openai','custom'].includes(mode.value)&&(!endpoint.value||!model.value.trim()))){
+        $('aiSetupStatus').textContent=deep()?'填写个人密钥后即可使用。':'请先配置接口地址和模型名。';
+        settings.showModal();return;
+      }
+      $('aiQuestion').textContent=text;$('aiQuestion').hidden=false;
       run.disabled=true;cancel.hidden=false;status.textContent='正在解析…';
       try{
         const nums=cur(),start=app.current();
@@ -195,9 +270,10 @@ window.PressAssistant=(()=>{
         if(changes.some(c=>c.k==='size'))app.syncSize();
         app.syncOut();app.markPreset();app.sums();app.schedule(true);app.U.settle();
         undoBase=app.U.base;$('aiUndo').hidden=false;
+        $('aiQuestion').textContent=input.value;$('aiQuestion').hidden=false;
         status.textContent='已应用 '+changes.length+' 项版式设置。';
       }
-      if(tool==='预览'){if(!changes.length)app.openV();else status.textContent+=' 请点击右下角翻书预览。'}
+      if(tool==='预览'){if(!changes.length)app.openV();else status.textContent+=' 请点击右上角翻书预览。'}
       else if(tool){app.goSection(...tools[tool]);if(tool==='体检'&&!changes.length)$('scanBook').click()}
     };
     $('aiUndo').onclick=()=>{
@@ -205,13 +281,27 @@ window.PressAssistant=(()=>{
       if(app.U.base!==undoBase||!app.U.same(app.U.cap(),undoBase))return status.textContent='已有其他修改，请按顺序使用顶部撤销。';
       $('undo').click();app.markPreset();status.textContent='已撤销助手设置。';
     };
-    for(const el of [input,key,model,endpoint])el.oninput=clear;
+    for(const el of [input,key,model,endpoint,protocol])el.oninput=clear;
     endpoint.addEventListener('input',()=>key.value='');
     cancel.onclick=clear;mode.onchange=configure;
-    input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();run.click()}};
-    $('aiExamples').onclick=e=>{if(e.target.tagName==='BUTTON'){clear();input.value=e.target.textContent;input.focus()}};
+    model.addEventListener('input',displayMode);
+    input.addEventListener('input',fitInput);
+    $('aiReset').onclick=()=>{clear();input.value='';fitInput();input.focus()};
+    input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();run.click()}};
+    const settings=$('aiOptions'),settingsButton=$('aiOpenSettings');
+    settingsButton.onclick=()=>settings.showModal();
+    settings.addEventListener('close',()=>settingsButton.focus({preventScroll:true}));
+    $('aiExamples').onclick=e=>{const b=e.target.closest('button');if(b){clear();input.value=b.textContent;fitInput();input.focus()}};
+    const viewport=window.visualViewport;
+    if(viewport){
+      const syncKeyboard=()=>document.body.classList.toggle('aiKeyboard',
+        document.activeElement===input && window.innerHeight-viewport.height*viewport.scale>120);
+      viewport.addEventListener('resize',syncKeyboard);
+      input.addEventListener('focus',syncKeyboard);
+      input.addEventListener('blur',()=>document.body.classList.remove('aiKeyboard'));
+    }
     configure();
-    window.addEventListener('pagehide',()=>{clear();key.value='';worker?.terminate();worker=null});
+    window.addEventListener('pagehide',()=>{savedConfig.clear();clear();key.value='';worker?.terminate();worker=null});
   }
-  return {init,parse,validate,decode,messages};
+  return {init,parse,validate,decode,messages,apiConfig,importApi,requestBody,answerText};
 })();

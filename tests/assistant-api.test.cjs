@@ -1,0 +1,61 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const fs=require('node:fs');
+const c={window:{},URL};
+vm.runInNewContext(fs.readFileSync('assistant.js','utf8'),c);
+const api=c.window.PressAssistant;
+test('API 配置导入支持两种协议，拒绝秘密和外部 OpenAI URL',()=>{
+ const setup=JSON.stringify({endpoint:'https://relay.example/v1/responses',model:'demo',protocol:'responses'});
+ assert.equal(api.importApi(setup).protocol,'responses');
+ assert.throws(()=>api.importApi(setup.replace('responses","model','responses","key":"secret","model')),/仅接受/);
+ assert.throws(()=>api.apiConfig('https://api.openai.com/v1/responses','demo','responses'),/私有网关/);
+ assert.throws(()=>api.apiConfig('https://relay.example/v1/responses','demo','responses','sk-proj-synthetic123456'),/私有网关/);
+ assert.throws(()=>api.apiConfig('http://relay.example','demo','chat'),/HTTPS/);
+ assert.throws(()=>api.apiConfig('https://u:p@relay.example','demo','chat'),/HTTPS/);
+});
+test('Responses 与 Chat Completions 请求和输出兼容，同一白名单',()=>{
+ const m=api.messages('字号 11',{fs:10});
+ const rsp=api.requestBody({model:'demo',protocol:'responses'},m,false);
+ assert.equal(rsp.input,'字号 11');
+ assert.equal(rsp.store,false);
+ assert.ok(!('messages' in rsp));
+ assert.equal(api.answerText({output:[{type:'reasoning'},{type:'message',content:[{type:'output_text',text:'{"fs":11}'}]}]},'responses'),'{"fs":11}');
+ const chat=api.requestBody({model:'demo',protocol:'chat'},m,true);
+ assert.equal(chat.messages.length,2);
+ assert.equal(chat.thinking.type,'disabled');
+ assert.equal(api.decode(api.answerText({choices:[{message:{content:'{"fs":11}'}}]},'chat')).fs,11);
+});
+test('顶部切换模型，跨服务清空令牌，保留非敏感网关配置',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.equal(html.match(/id="aiEngine"/g)?.length,1);
+ assert.ok(html.indexOf('id="aiEngine"')<html.indexOf('id="aiInput"'));
+ const nodes={};
+ const $=id=>nodes[id]??={value:'',selectedOptions:[{text:'离线指令'}],replaceChildren(){},setAttribute(){},addEventListener(){}};
+ c.window.addEventListener=()=>{};
+ const mode=$('aiEngine');
+ mode.value='rules';
+ api.init({$});
+ function select(value,text){
+   mode.value=value;mode.selectedOptions[0].text=text;mode.onchange();
+ }
+ select('deep','DeepSeek Flash');
+ assert.equal($('aiModel').value,'deepseek-flash');
+ $('aiKey').value='example';
+ select('deepPro','DeepSeek Pro');
+ assert.equal($('aiMode').textContent,'DeepSeek Pro');
+ assert.equal($('aiModel').value,'deepseek-v4-pro');
+ assert.equal($('aiKey').value,'example');
+ select('custom','自定义 API');
+ assert.equal($('aiKey').value,'');
+ $('aiEndpoint').value='https://relay.example/v1/responses';
+ $('aiProtocol').value='responses';
+ $('aiModel').value='my-model';
+ $('aiKey').value='example';
+ select('rules','离线指令');
+ select('custom','自定义 API');
+ assert.equal($('aiMode').textContent,'my-model');
+ assert.equal($('aiProtocol').value,'responses');
+ assert.equal($('aiKey').value,'');
+ assert.equal($('aiEndpoint').value,'https://relay.example/v1/responses');
+});

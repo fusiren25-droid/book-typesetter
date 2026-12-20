@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>图书自动排版</title>
-<meta name="book-typesetter-version" content="1.5.0">
+<meta name="book-typesetter-version" content="1.6.0">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,7 +19,7 @@
    IDEA: 一本书的“版式单”：顶上是书的名片，下面是一张张分好类的版式卡片，书页收在一个按钮后面，随时翻开
    PICTURE: 书的名片——真实的首页缩略图配书名与页数；点开是整本书的对开预览
    COLOUR and TYPE: 浅石灰底、白卡片、墨黑，朱红只给印章、主按钮、当前分区和滑块；思源宋体标题，思源黑体界面
-   LAYOUT: 居中单栏 760px；吸顶顶栏与分区标签；右下角悬浮“翻书”按钮；预览是全屏书桌 */
+   LAYOUT: 居中单栏 760px；吸顶顶栏与分区标签；右上角悬浮“翻书”按钮；预览是全屏书桌 */
 :root{color-scheme:light dark;--bg:light-dark(#eeedea,#141312);--card:light-dark(#fff,#1f1e1c);--ink:light-dark(#191817,#edece8);--mut:light-dark(#6d6962,#a39f98);--line:light-dark(#e6e3dd,#302e2a);--field:light-dark(#f7f6f3,#191816);--red:#c8321f;--redink:light-dark(#b02a19,#ff8f7a);--soft:light-dark(#fbefec,#2b1d1a);--sh:0 1px 2px rgba(0,0,0,.05),0 6px 24px rgba(0,0,0,.06)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -304,7 +304,7 @@ html{background:var(--bg)}
 .vbar .seg{background:light-dark(#3a3632,#1b2531)!important;border-color:light-dark(#4d4843,#2d3b4c)!important}.vbar .seg button.on{background:light-dark(#5a544e,#2f4256)!important}
 .vbar input[type=range]{accent-color:var(--red)}.vbar{background:light-dark(#272523,#121921);border-color:light-dark(#3d3a36,#223040)}
 
-/* 顶栏：左边菜单、右边撤销和生成 PDF，分成两块玻璃，和右下角圆球同一种质感 */
+/* 顶栏：左边菜单、右边撤销和生成 PDF，分成两块玻璃，和右上角圆球同一种质感 */
 .bar1{display:flex;align-items:center;justify-content:space-between;gap:10px;background:none!important;border:0!important;box-shadow:none!important;padding:0 max(12px,env(safe-area-inset-left))!important}
 .bar1::before{display:none}
 .tpill{display:flex;align-items:center;gap:6px;border-radius:999px;padding:6px;min-height:52px}
@@ -526,11 +526,11 @@ html{touch-action:manipulation}
 
 #go{justify-content:center;text-align:center}
 </style>
-<link rel="stylesheet" href="publication.css?v=1.5.0">
-<script src="press-color.js?v=1.5.0"></script>
-<script src="assistant.js?v=1.5.0"></script>
-<script src="studio.js?v=1.5.0"></script>
-<script src="publication.js?v=1.5.0"></script>
+<link rel="stylesheet" href="publication.css?v=1.6.0">
+<script src="press-color.js?v=1.6.0"></script>
+<script src="assistant.js?v=1.6.0"></script>
+<script src="studio.js?v=1.6.0"></script>
+<script src="publication.js?v=1.6.0"></script>
 </head>
 <body>
 <header class="top">
@@ -538,37 +538,73 @@ html{touch-action:manipulation}
     <button class="b menub glass" id="menub" aria-label="打开侧边栏" aria-controls="menu" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h12"/></svg></button>
     <span class="saved" id="saved" aria-live="polite"></span>
     <div class="tpill tr glass"><button type="button" class="b" id="topFind" aria-label="搜索功能" title="搜索功能" aria-controls="srsheet" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0ZM15 15l5 5"/></svg></button><button class="b" id="undo" title="撤销上一步" aria-label="撤销上一步" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>撤销</button>
-<button class="b pri" id="go">生成 PDF</button></div>
+<button class="b" type="button" id="fab" aria-label="翻书预览" title="翻书预览" aria-haspopup="dialog" aria-controls="viewer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6.5C9.8 5 7 4.6 3.5 5v13c3.5-.4 6.3 0 8.5 1.5 2.2-1.5 5-1.9 8.5-1.5V5C17 4.6 14.2 5 12 6.5Z"/><path d="M12 6.5v13"/></svg><span id="fabn" class="previewCount" aria-hidden="true">…</span></button><button class="b pri" id="go">生成 PDF</button></div>
   </div>
 </header>
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
 
 <main class="wrap">
-  <section class="card hero">
+  <section class="card hero" id="bookHero">
     <button class="thumb" id="thumb" aria-label="打开预览"><svg class="bookMark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v15"/></svg><canvas id="tcv"></canvas><span>点开翻书</span></button>
     <div><h2 id="hTitle" translate="no">开始排一本书</h2><div class="by" id="hBy" translate="no">导入文件，或在下方直接写作</div><div class="chips" id="chips"><span>正在准备…</span></div><button class="linkb" id="demo" hidden>打开示例</button></div>
 
   </section>
 
-  <details class="quietFold" id="assistant">
-    <summary><b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10 4Q11 13 19 14Q11 15 10 23Q9 15 1 14Q9 13 10 4ZM19 1L20 5L23 6L20 7L19 10L18 7L15 6L18 5Z"/></svg>排版助手</b><span id="aiMode">离线指令</span></summary>
+  <div id="p-ai" hidden>
+  <section id="assistant" aria-labelledby="aiTitle">
+    <header class="aiHead">
+      <label class="enginePill">
+        <span id="aiMode">离线指令</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        <select id="aiEngine" aria-label="切换助手模型">
+          <optgroup label="本地处理"><option value="rules">离线指令</option><option value="local">Qwen3 · 本机</option></optgroup>
+          <optgroup label="DeepSeek API"><option value="deep">DeepSeek Flash</option><option value="deepPro">DeepSeek Pro</option></optgroup>
+          <optgroup label="自备接口"><option value="openai">OpenAI 网关</option><option value="custom">自定义 API</option></optgroup>
+        </select>
+      </label>
+      <button type="button" id="aiReset" aria-label="新指令" title="新指令"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M12 4H8a5 5 0 0 0-5 5v7a5 5 0 0 0 5 5h7a5 5 0 0 0 5-5v-4M17.6 3.4a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg></button>
+      <button type="button" id="aiOpenSettings" title="助手设置" aria-label="助手设置" aria-haspopup="dialog" aria-controls="aiOptions"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h5m4 0h7M4 17h10m4 0h2"/><circle cx="11" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg></button>
+    </header>
     <div id="aiBody">
-      <div class="strow" id="aiExamples"><button class="b">文学风，大32开，宋体小四</button><button class="b">字大一点，行距 1.8</button><button class="b">检查印刷问题</button></div>
-      <div id="aiInput"><input id="aiText" maxlength="360" aria-label="排版指令" placeholder="想怎么排这本书？" autocomplete="off"><button class="b pri" id="aiRun">生成方案</button></div>
-      <p class="sub" id="aiStatus" role="status">可设置全书版式、开本、字号、页边距，或打开出版工具。</p>
-      <div id="aiPlan"></div>
-      <div class="strow"><button id="aiApply" class="b pri" hidden>应用方案</button><button class="b" id="aiCancel" hidden>取消</button><button class="b" id="aiUndo" hidden>撤销本次</button></div>
-      <details id="aiOptions"><summary>助手设置</summary>
-        <select id="aiEngine" aria-label="选择助手"><option value="rules">离线指令</option><option value="local">本机 Qwen3 · 实验</option><option value="deep">DeepSeek API</option><option value="custom">兼容 API</option></select>
+      <div id="aiWelcome">
+        <svg class="aiGlyph" aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="aiInk" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#32b6ff"/><stop offset=".55" stop-color="#5977ff"/><stop offset="1" stop-color="#b074fa"/></linearGradient></defs>
+        <path fill="url(#aiInk)" d="M28 7Q31 27 51 32Q54 33 51 34Q31 39 28 59Q27 62 26 59Q22 39 3 34Q0 33 3 32Q22 27 26 7Q27 4 28 7Z"/><path fill="#a689fb" d="M51 1Q52 12 63 13Q52 15 51 25Q49 15 39 13Q49 12 51 1Z"/></svg>
+        <h2 id="aiTitle">想怎么排这本书？</h2>
+        <p id="aiContext" translate="no">告诉我你的想法，先看方案再决定。</p>
+        <div id="aiExamples" aria-label="指令示例">
+          <button type="button">文学风，大32开，宋体小四</button>
+          <button type="button">字大一点，行距 1.8</button>
+          <button type="button">检查印刷问题</button>
+        </div>
+      </div>
+      <div id="aiQuestion" translate="no" hidden></div>
+      <div id="aiResult">
+        <p class="sub" id="aiStatus" role="status"></p>
+        <div id="aiPlan"></div>
+        <div class="strow" id="aiActions"><button id="aiApply" class="b pri" hidden>应用方案</button><button class="b" id="aiCancel" hidden>取消</button><button class="b" id="aiUndo" hidden>撤销本次</button></div>
+      </div>
+      <div class="aiComposer">
+        <p id="aiPrivacy"></p>
+        <div id="aiInput"><textarea id="aiText" rows="1" maxlength="360" aria-label="排版指令" placeholder="输入排版要求…" autocomplete="off"></textarea><button type="button" id="aiRun" title="生成方案" aria-label="生成方案"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div>
+      </div>
+      <dialog id="aiOptions" aria-labelledby="aiSettingsTitle">
+        <header class="aiSettingsHead"><h4 id="aiSettingsTitle">助手设置</h4><form method="dialog"><button type="submit" class="b" aria-label="关闭助手设置" autofocus>完成</button></form></header>
+        <strong id="aiSettingsMode"></strong>
         <p id="aiHint" class="sub"></p>
         <div id="aiCloud" hidden>
-          <label>完整接口地址<input id="aiEndpoint" type="url" autocomplete="off" placeholder="https://…/v1/chat/completions"></label>
-          <label>模型名<input id="aiModel" autocomplete="off"></label>
-          <label>个人 API 密钥<input id="aiKey" type="password" autocomplete="off" placeholder="仅本页临时使用"></label>
+          <label>HTTPS 接口地址<input id="aiEndpoint" type="url" maxlength="300" autocomplete="off" inputmode="url"></label>
+          <label id="aiProtocolRow" hidden>接口格式<select id="aiProtocol"><option value="chat">Chat Completions</option><option value="responses">Responses</option></select></label>
+          <label>模型名<input id="aiModel" maxlength="100" autocomplete="off"></label>
+          <label><span id="aiKeyLabel">访问令牌（可选）</span><input id="aiKey" type="password" maxlength="512" autocomplete="off" placeholder="不保存到书稿或浏览器存储"></label>
+          <p id="aiImportHint" class="sub">可导入只含 endpoint、model、protocol 的 JSON 配置，不含密钥。</p>
+          <button type="button" class="b" id="aiImportConfig">导入 API 配置</button>
+          <p class="sub" id="aiSetupStatus" role="status"></p>
+          <input id="aiConfigFile" type="file" accept=".json,application/json" hidden>
         </div>
-      </details>
+      </dialog>
     </div>
-  </details>
+  </section>
+  </div>
   <div id="p-file">
     <section class="card importBar">
       <div class="hrow"><h3>导入文件</h3><button class="hist" id="histbtn" aria-label="转换记录" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="histn">记录</span></button></div><p class="sub" id="impsub">读出文字后自动排成书页；多个文件按顺序合并。</p>
@@ -933,7 +969,7 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.5.0</p>
+    <p class="ver">版本 1.6.0</p>
   </div>
 </main>
 
@@ -941,10 +977,10 @@ html{touch-action:manipulation}
   <nav class="tabs glass" role="tablist" aria-label="设置分区"><span class="lens" id="tabLens" aria-hidden="true" inert></span>
     <button role="tab" data-t="file" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>书稿</span><i class="bdg" id="bdg-file" hidden></i></button>
     <button role="tab" data-t="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.6a3.4 3.4 0 1 0 0 4.8"/></svg><span>设计</span></button>
+    <button role="tab" aria-label="AI 排版助手" data-t="ai" class="dockAi"><span class="aiOrb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M10 3q1 7 7 8-6 1-7 7-1-6-7-7 6-1 7-8zm8 9q.7 3.3 4 4-3.3.7-4 4-.7-3.3-4-4 3.3-.7 4-4Z"/></svg></span><span>AI</span></button>
     <button role="tab" data-t="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>排版</span></button>
     <button role="tab" data-t="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>出版</span><i class="bdg" id="bdg-out" hidden></i></button>
   </nav>
-  <button class="fab glass" id="fab" aria-label="翻书预览"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6.5C9.8 5 7 4.6 3.5 5v13c3.5-.4 6.3 0 8.5 1.5 2.2-1.5 5-1.9 8.5-1.5V5C17 4.6 14.2 5 12 6.5Z"/><path d="M12 6.5v13"/></svg><em id="fabn">…</em></button>
 </div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="我的书架"><div class="sheetbox glass">
   <div class="shead"><b>我的书架</b><span>只保存在这台设备上，最近 30 本；换设备请用“备份工程文件”</span><button class="x" id="sheetx" aria-label="关闭">×</button></div>
@@ -1029,10 +1065,10 @@ html{touch-action:manipulation}
 </div></div>
 <div class="banner glass" id="bkban" hidden><span>改了不少内容，建议下载一份备份，换设备或清浏览器都不怕。</span><button class="b pri" id="bkdo">下载备份</button><button class="b" id="bkno">以后再说</button></div>
 <div class="guide" id="guide" hidden role="dialog" aria-modal="true" aria-label="使用说明"><div class="gbox glass">
-  <div class="gstep" data-i="0"><b>1　导入书稿</b><p>把 Word、PDF、TXT 等文件拖进“文件”里的导入框，书名、作者、目录、版权页会自动识别。</p></div>
-  <div class="gstep" data-i="1" hidden><b>2　调整版式</b><p>底栏的“版式”里换风格、字号、页边距；“版权”里改书名、作者、版权页。顶上的“撤销”随时退回一步。</p></div>
-  <div class="gstep" data-i="2" hidden><b>3　翻书看效果</b><p>点左上角三横杠可搜索章节，点章名直接翻到对应页。点右下角的圆按钮翻书；每页下面有“改这页”“加图”，点插图可以改大小，版权页下面有“改版权页”。</p></div>
-  <div class="gstep" data-i="3" hidden><b>4　生成 PDF</b><p>点右上角“生成 PDF”，好了会变成“下载 PDF”。封面在“版式”里；印前检查、Word、电子书在“导出”里；书架、备份、设置在左上角的菜单里。</p></div>
+  <div class="gstep" data-i="0"><b>1　导入书稿</b><p>把 Word、PDF、TXT 等文件拖进“书稿”里的导入框，书名、作者、目录、版权页会自动识别。</p></div>
+  <div class="gstep" data-i="1" hidden><b>2　调整版式</b><p>点底栏中央的 AI 输入排版要求，或在“排版”里微调。扉页与版权页在“设计”里。顶上的“撤销”随时退回一步。</p></div>
+  <div class="gstep" data-i="2" hidden><b>3　翻书看效果</b><p>点左上角三横杠可搜索章节，点章名直接翻到对应页。点右上角的书本图标翻书；每页下面有“改这页”“加图”，点插图可以改大小，版权页下面有“改版权页”。</p></div>
+  <div class="gstep" data-i="3" hidden><b>4　生成 PDF</b><p>点右上角“生成 PDF”，好了会变成“下载 PDF”。封面在“排版”里；印前检查、Word、电子书在“出版”里；书架、备份、设置在左上角的菜单里。</p></div>
   <div class="row" style="justify-content:space-between"><span id="gdots"></span><span><button class="b" id="gskip">跳过</button><button class="b pri" id="gnext">下一步</button></span></div>
 </div></div>
 <div class="art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1085,7 +1121,7 @@ const TOK=/[A-Za-z0-9À-ɏ@#&_'’\-.,%\/:+]+|[^\S　]+|[\s\S]/gu;
 const LIB={mammoth:'vendor/mammoth.browser.min.js',pdf:'vendor/pdf.js',
   pdfw:'vendor/pdf.worker.js',zip:'vendor/jszip.min.js',occ:'vendor/opencc.js'};
 const SAMPLE=`# 前言
-这是一份示例稿件，用来展示排版效果。把你自己的书稿拖进来——PDF、Word、TXT 都可以——书会自动重新排好，点右下角的书本图标就能翻看。
+这是一份示例稿件，用来展示排版效果。把你自己的书稿拖进来——PDF、Word、TXT 都可以——书会自动重新排好，点右上角的书本图标就能翻看。
 在“排版”里，可以微调开本、页边距、字号、行距和标题样式；书名、作者和版权页在“设计”里改。
 # 第一章　一条街的早晨
 ## 六点钟的蒸笼
@@ -1709,7 +1745,7 @@ function fillJump(){
   }
   updateRange();const opts=[['0','从头开始']];{const ti=book.pages.findIndex(p=>p.kind==='toc');if(ti>-1)opts.push([String(ti),'目录'])}for(const e of book.toc)if(e.lv<2)opts.push([String(book.front+e.p-1),(e.lv===1&&book.toc.some(x=>x.lv===0)?'　':'')+e.s]);
   $('jump').innerHTML=opts.map(([v,t],k)=>`<option value="${v}"${k>1||(k===1&&t!=='目录')?' translate="no"':''}>${esc(t)}</option>`).join('')}
-function empty(){$('thumb').classList.add('emptyBook');$('thumb').setAttribute('aria-label','打开示例书稿');dropMini(false);const c=$('tcv'),W=112*(devicePixelRatio||1)*1.2,H=W*S.h/S.w;c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+function empty(){$('aiContext').textContent='告诉我你的想法，先看方案再决定。';$('thumb').classList.add('emptyBook');$('thumb').setAttribute('aria-label','打开示例书稿');dropMini(false);const c=$('tcv'),W=112*(devicePixelRatio||1)*1.2,H=W*S.h/S.w;c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.fillStyle='#e9e5df';for(let i=0;i<9;i++)x.fillRect(W*.16,H*(.22+i*.065),W*(i%4===3?.42:.68),Math.max(1,H*.012));
   $('hTitle').textContent='开始排一本书';$('hBy').textContent='导入文件，或在下方直接写作';$('hTitle').setAttribute('translate','yes');$('hBy').setAttribute('translate','yes');
   $('chips').innerHTML=szChip();$('demo').hidden=false;$('thumb').querySelector('span').hidden=true;$('fabn').textContent='—';$('vt').textContent='预览'}
@@ -1717,7 +1753,7 @@ function hero(){$('thumb').classList.remove('emptyBook');$('thumb').setAttribute
   $('hTitle').setAttribute('translate','no');$('hBy').setAttribute('translate','no');$('hTitle').textContent=S.title||'未命名';$('hBy').textContent=[S.sub,S.author].filter(Boolean).join(' · ')||'　';
   const n=$('txt').value.replace(/\s|^[#>].*$/gm,'').length;
   $('chips').innerHTML=szChip()+[`共 ${book.pages.length} 页`,`约 ${n.toLocaleString('zh-CN')} 字`].map(t=>`<span>${esc(t)}</span>`).join('');
-  $('fabn').textContent=book.pages.length+' 页';$('vt').textContent=(S.title||'预览')+' · '+book.pages.length+' 页'}
+  $('aiContext').textContent=(S.title||'当前书稿')+' · '+book.pages.length+' 页 · '+S.fs+' pt';$('fabn').textContent=book.pages.length+' 页';$('vt').textContent=(S.title||'预览')+' · '+book.pages.length+' 页'}
 let FV=0,FVseen=-1,redo=0;try{document.fonts.addEventListener('loadingdone',()=>{FV++;if(book)schedule(true)})}catch(e){}
 async function render(){
   layoutPending=true;
@@ -1773,6 +1809,7 @@ function showTab(name){
     button.tabIndex=active?0:-1;
     $('p-'+button.dataset.t).hidden=!active;
   }
+  $('bookHero').hidden=key==='ai';
   tabGlass?.align();
   try{if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)}catch{}
   if(key==='copy')requestAnimationFrame(()=>{
@@ -1783,7 +1820,7 @@ function activateTab(button){
   const key=button.dataset.t;
   const changed=button.getAttribute('aria-selected')!=='true';
   showTab(key);
-  if(changed&&key!=='file')$('p-'+key).scrollIntoView({block:'start',behavior:'instant'});
+  if(changed&&key!=='file'&&key!=='ai')$('p-'+key).scrollIntoView({block:'start',behavior:'instant'});
   else scrollTo({top:0,behavior:'instant'});
 }
 for(const b of tabs){
@@ -1854,7 +1891,7 @@ document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('.ac
 markPreset();
 function restoreTab(){
   const name=location.hash.slice(1);
-  showTab(['file','page','text','copy','out','struct'].includes(name)?name:'file');
+  showTab(['file','page','text','copy','out','struct','ai'].includes(name)?name:'file');
 }
 restoreTab();
 addEventListener('hashchange',restoreTab);
@@ -2286,7 +2323,7 @@ async function makePdf(interior=false,fold=false){
     if(vecOk){
       if(!window.CompressionStream||!window.DecompressionStream)throw PressColor.failure('此浏览器缺少矢量导出组件，请更新浏览器。');
       msg('msg2','正在准备字体和色彩…');
-      if(!window.VEC)await load('vec.js?v=1.5.0');
+      if(!window.VEC)await load('vec.js?v=1.6.0');
       color=await PressColor.create(mode,$('printICC').files[0],load);
       pdf=await VEC.make({vectors:Studio.vectors(),color,onFallback:ch=>noteGlyph(fallbackGlyphs,ch),pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi:fold?300:phone?125:(+$('dpi').value||220),vert:snap.vert,alive:()=>book===snap&&revision===outputRevision,
         onp:(i,t)=>{fill.style.width=(i/t*100).toFixed(1)+'%';msg('msg2',`正在生成第 ${i} / ${t} 页（矢量字）`)}});
@@ -2358,7 +2395,7 @@ $('go').addEventListener('click',()=>{if(FMT!=='pdf'){if(!book){showTab('file');
 new MutationObserver(goLbl).observe($('save'),{attributes:true,attributeFilter:['hidden']});
 /* 右上角按钮宽度固定成最长那个字样的宽度，换格式时不跟着变长变短 */
 function goFix(){const g=$('go'),c=g.cloneNode(false);c.removeAttribute('id');c.style.cssText='position:absolute;visibility:hidden;min-width:0;width:auto;left:-999px;top:0';g.parentNode.appendChild(c);
-  let w=0;for(const l of ['生成 PDF','下载 PDF',...Object.values(FMTN).map(n=>'生成 '+n)]){c.textContent=(()=>{try{return trText(l)}catch(e){return l}})();w=Math.max(w,c.getBoundingClientRect().width)}c.remove();if(w)g.style.minWidth=Math.ceil(w)+'px'}
+  let w=0;for(const l of ['生成 PDF','下载 PDF',...Object.values(FMTN).map(n=>'生成 '+n)]){c.textContent=(()=>{try{return trText(l)}catch(e){return l}})();w=Math.max(w,c.getBoundingClientRect().width)}c.remove();if(w)g.style.setProperty('--go-width',Math.ceil(w)+'px')}
 try{goFix()}catch(e){}setTimeout(()=>{try{goFix()}catch(e){}},0);try{document.fonts.ready.then(()=>{try{goFix()}catch(e){}})}catch(e){}
 $('go2').addEventListener('click',()=>genPdf());
 const DPIH={phone:'125 dpi：文件最小，适合手机、平板看，发微信方便。','150':'150 dpi：电脑屏幕上看，文件小。','220':'220 dpi：通用，屏幕看和普通打印都清楚。','300':'300 dpi：送印刷厂用。记得打开下面的“印刷用”。'};
@@ -2521,7 +2558,7 @@ async function makeSpread(){
   try{
     msg('msg4','正在生成矢量封面…');
     if(!cvTouched&&COVER){const a=avgColor(COVER);if(a)$('cvcolor').value=a}
-    if(!window.VEC)await load('vec.js?v=1.5.0');
+    if(!window.VEC)await load('vec.js?v=1.6.0');
     color=await PressColor.create(mode,$('printICC').files[0],load);
     const r=drawSpread(300/72,ops);
     if(!alive())throw Error('changed');
@@ -2739,14 +2776,6 @@ tabGlass=(()=>{
   align(true);
   return {align,follow,release,grab(){if(!RM)spring.grab()}};
 })();
-/* 右边的翻书圆球：固定在原位，按住往哪边拉就往哪边伸长一点，松手弹回；轻点打开翻书 */
-{const F=$('fab'),FS=Elastic(F,{travel:4,stretch:.1,span:220,lift:.06,k:640,c:25});let st=null,justDragged=false;
-  F.addEventListener('pointerdown',e=>{if(e.button)return;st={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};FS.grab();try{F.setPointerCapture(e.pointerId)}catch(_){}});
-  F.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.moved&&Math.hypot(dx,dy)<6)return;st.moved=true;FS.move(dx,dy)});
-  const end=e=>{if(!st||e.pointerId!==st.id)return;if(st.moved){justDragged=true;setTimeout(()=>justDragged=false,0)}st=null;FS.drop()};
-  F.addEventListener('pointerup',end);F.addEventListener('pointercancel',end);
-  F.addEventListener('click',e=>{if(justDragged){e.stopImmediatePropagation();e.preventDefault()}},true)}
-
 /* ---------- 分段按钮的玻璃滑块：点哪格就弹过去；按住选中那格可以左右拖，松手停在最近的一格 ---------- */
 function segLens(seg){
   if(seg._lens||!seg.querySelector('button'))return;
@@ -3187,10 +3216,10 @@ function flashSaved(){const sv=$('saved');sv.innerHTML='<svg viewBox="0 0 24 24"
   addEventListener('beforeunload',e=>{if(!warned&&ed>=20&&$('bkremind').checked&&$('txt').value.length>2000){warned=true;e.preventDefault();e.returnValue=''}})}
 
 /* ---------- 找功能 ---------- */
-const TABN={file:'书稿',copy:'设计',text:'排版',page:'版式',out:'导出',menu:'菜单'};
+const TABN={file:'书稿',copy:'设计',ai:'AI',text:'排版',page:'版式',out:'出版',menu:'菜单'};
 const SYN={'cf-isbn':'ISBN 书号 条形码',cvbar:'条形码 ISBN',pdfprint:'出血 裁切线 印刷',dpi:'清晰度 分辨率 dpi',font:'字体 宋体 黑体 楷体',flap:'勒口 作者简介 内容简介',idx:'索引 关键词',fnpos:'脚注 尾注 注释',cols:'双栏 分栏',colseg:'双栏 分栏 单栏',dropcap:'首字下沉',night:'夜间 暗 护眼',appear:'深色 浅色 外观 夜间模式 暗色',exbak:'备份 恢复 换设备',exdocx:'Word docx 导出',exepub:'电子书 epub kindle',prange:'样章 部分页',dual:'简繁 两版 繁体版',pfgo:'印前检查 印刷',cvgo:'封面 展开图 书脊',cvfile:'封面图 上传封面',bkfile:'封底 上传封底',cp:'版权页',copy:'版权页 CIP',cpadd:'版权页 添加 在版编目 CIP 地址',cpauto:'版权页 自动',size:'开本 尺寸 纸张大小 A5 32开 16开',theme:'风格 主题 模板',orn:'分隔符 花饰',pnfmt:'页码 样式',hdrm:'页眉 内容',hdr:'页眉',pno:'页码',widow:'孤字 孤行',zhtog:'简体 繁体 简繁 转换',vtog:'竖排 横排 直排',toc:'目录',odd:'右页 奇数页',reset:'恢复默认',cvtpl:'文字封面 模板',paper:'纸张 书脊 厚度',cvcolor:'颜色 书脊 底色',cvts:'书名 大小',cvtc:'书名 颜色',exmd:'markdown md',extxt:'txt 纯文本',bkremind:'备份 提醒',insimg:'图片 插图 插入',tidy:'整理',vert:'竖排 横排 方向',dirseg:'竖排 横排 方向'};
-const EXTRA=[{name:'按页改',kw:'页码 改某一页 跳页',path:['文件','书稿'],act:()=>{showTab('file');edMode('page');goEl('file','edmode')}},{name:'查找替换',kw:'搜索 替换 查找',path:['文件','书稿'],act:()=>{showTab('file');edMode('find');goEl('file','edmode')}},
-  {name:'检查书稿',kw:'错别字 标点 问题 检查',path:['文件','书稿'],act:()=>{showTab('file');edMode('check');goEl('file','edmode')}},{name:'翻书预览',kw:'预览 看书 翻页',path:['右下角圆按钮'],act:()=>openV()},
+const EXTRA=[{name:'排版助手',kw:'AI 模型 DeepSeek Qwen 指令 助手设置',path:['AI'],act:()=>{showTab('ai');scrollTo({top:0,behavior:'instant'});$('aiText').focus({preventScroll:true})}},{name:'按页改',kw:'页码 改某一页 跳页',path:['文件','书稿'],act:()=>{showTab('file');edMode('page');goEl('file','edmode')}},{name:'查找替换',kw:'搜索 替换 查找',path:['文件','书稿'],act:()=>{showTab('file');edMode('find');goEl('file','edmode')}},
+  {name:'检查书稿',kw:'错别字 标点 问题 检查',path:['文件','书稿'],act:()=>{showTab('file');edMode('check');goEl('file','edmode')}},{name:'翻书预览',kw:'预览 看书 翻页',path:['右上角'],act:()=>openV()},
   {name:'生成 PDF',kw:'pdf 下载 导出',path:['右上角'],act:()=>openGo()},{name:'我的书架',kw:'书架 以前的书 历史 记录',path:['菜单'],act:()=>openSheet()},{name:'使用说明',kw:'帮助 教程 引导',path:['菜单'],act:()=>guide(0)}];
 function srIndex(){const out=[],seen=new Set(),roots=[...document.querySelectorAll('[id^="p-"]'),$('menu')];
   const where=el=>{const pane=el.closest('[id^="p-"]'),tab=pane?pane.id.slice(2):el.closest('#menu')?'menu':null;const sec=(el.closest('section.card')||{querySelector:()=>null}).querySelector('h3'),det=el.closest('details');
@@ -3272,7 +3301,7 @@ $('pardel').addEventListener('click',()=>{if(!PAR)return;VKEEP=PAR.i;txtEdit(raw
     else if(a==='blank'){VKEEP=i;txtEdit(raw=>raw.splice(pgEnd(i),0,'--- 空白页 ---'));toast('已插入一页空白页')}})}
 
 /* ---------- 版式里的预览细条 ---------- */
-const lvSoon=()=>{};/* 版式页顶上的预览条去掉了：封面缩略图、右下角都能直接翻书 */
+const lvSoon=()=>{};/* 版式页顶上的预览条去掉了：封面缩略图、右上角都能直接翻书 */
 
 /* ---------- 界面语言：简体（原样）、繁體（OpenCC 逐句转换）、English（词表） ----------
    只翻译界面上的字；书名、正文、目录、查找结果这些书里的内容不动（标了 translate="no"） */
@@ -3293,7 +3322,7 @@ const I18N_MO=new MutationObserver(ms=>{if(UIL.cur==='zh-Hans'&&!UIL.restoring)r
 I18N_MO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_AT});
 const DOCT=document.title;
 async function setLang(l,quiet){if(l==='zh-Hant'&&!UIL.cc){try{await load(LIB.occ);UIL.cc=window.OpenCC.Converter({from:'cn',to:'tw'})}catch(e){if(!quiet)toast('繁體词库没加载成功，请稍后再试');l='zh-Hans'}}
-  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.5.0';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.6.0';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     const E=window.I18N_EN;UIL.en={d:E.d,s:E.s,rx:E.r.map(([a,b])=>[new RegExp(a),b])}}catch(e){if(!quiet)toast('English 词表没加载成功，请稍后再试');l='zh-Hans'}}
   UIL.cur=l;UIL.cache.clear();try{localStorage.setItem('bt-lang',l)}catch(e){}
   document.documentElement.lang=l==='en'?'en':l==='zh-Hant'?'zh-TW':'zh-CN';i18nTree(document.body);document.title=trText(DOCT);
