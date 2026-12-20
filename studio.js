@@ -214,7 +214,7 @@ window.Studio=(()=>{
     const b=bookNow(),{IMGS,S}=app.current,artwork=vectors(),issues=[],fonts=new Map();
     const add=(i,msg)=>issues.push({i,msg});
     set('checkResult','核对字库与页面…');
-    await app.load('vec.js?v=1.4.0');
+    await app.load('vec.js?v=1.5.0');
     for(const e of b.refIssues||[])add(-1,e);
     for(const m of txt.value.matchAll(/!\[[^\]]*\]\(img:([\w-]+)\)/g))if(!IMGS[m[1]]?.el?.naturalWidth)add(-1,'缺插图 '+m[1]);
     if(!$('pdfprint').checked)add(-1,'当前普通 PDF 未开启出血');

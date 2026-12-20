@@ -544,3 +544,24 @@ body.writing #editRail{flex:none}
 #volume.closedBook #leafR,#volume.closedBook #leafL{width:100%;mix-blend-mode:normal;transform-origin:center;backface-visibility:hidden}
 #volume.closedBook #leafL{position:absolute;inset:0;transform:translateZ(calc(-1 * var(--depth))) rotateY(180deg)}
 #volume.closedBook #spineFace{position:absolute;left:0;top:0;height:100%;width:var(--depth);transform-origin:left;transform:translateZ(calc(-1 * var(--depth))) rotateY(-90deg);mix-blend-mode:normal}
+
+main #assistant{margin:6px 0 16px;padding:2px 17px;background:var(--chrome-face);border:1px solid var(--edge);border-radius:26px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+#assistant>summary{min-height:48px;justify-content:flex-start}
+#assistant>summary b{display:flex;align-items:center;gap:9px;font-size:16px}
+#assistant svg{color:var(--redink)}
+#aiMode{font-size:13px;color:var(--mut);margin-left:auto}
+#aiBody{padding-bottom:14px}
+#aiInput{display:flex;align-items:center;gap:6px;border-radius:24px;padding:4px;background:var(--field);border:1px solid var(--edge)}
+#aiInput input{background:none;box-shadow:none;border:0;flex:1;min-width:0;padding:8px;font-size:16px;color:var(--ink)}
+#aiInput .b{flex:none;padding:8px 14px;font-size:14px;border-radius:24px;min-height:40px}
+#aiExamples .b{font-size:13px;min-height:34px;padding:6px 10px}
+#aiExamples{flex-wrap:nowrap;overflow:auto;scrollbar-width:none;margin-top:2px}
+#aiExamples button{flex:none;white-space:nowrap}
+#aiStatus{white-space:pre-line;overflow-wrap:anywhere;margin-top:12px}
+#aiPlan>div{display:flex;justify-content:space-between;gap:8px;padding:10px 2px;font-size:15px;border-bottom:1px solid var(--line)}
+#aiPlan strong{font-weight:500;color:var(--redink);text-align:right}
+#aiOptions summary{cursor:pointer;font-size:14px;color:var(--mut)}
+#aiOptions :is(input,select){display:block;margin:8px 0;padding:10px;width:100%;font-size:16px;color:var(--ink);border:1px solid var(--line);background:var(--field);border-radius:14px}
+#aiCloud label{font-size:14px}
+body.writing #assistant{display:none}
+:root.opaque #assistant{background:var(--card)}

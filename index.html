@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>图书自动排版</title>
-<meta name="book-typesetter-version" content="1.4.0">
+<meta name="book-typesetter-version" content="1.5.0">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -526,10 +526,11 @@ html{touch-action:manipulation}
 
 #go{justify-content:center;text-align:center}
 </style>
-<link rel="stylesheet" href="publication.css?v=1.4.0">
-<script src="press-color.js?v=1.4.0"></script>
-<script src="studio.js?v=1.4.0"></script>
-<script src="publication.js?v=1.4.0"></script>
+<link rel="stylesheet" href="publication.css?v=1.5.0">
+<script src="press-color.js?v=1.5.0"></script>
+<script src="assistant.js?v=1.5.0"></script>
+<script src="studio.js?v=1.5.0"></script>
+<script src="publication.js?v=1.5.0"></script>
 </head>
 <body>
 <header class="top">
@@ -549,6 +550,25 @@ html{touch-action:manipulation}
 
   </section>
 
+  <details class="quietFold" id="assistant">
+    <summary><b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10 4Q11 13 19 14Q11 15 10 23Q9 15 1 14Q9 13 10 4ZM19 1L20 5L23 6L20 7L19 10L18 7L15 6L18 5Z"/></svg>排版助手</b><span id="aiMode">离线指令</span></summary>
+    <div id="aiBody">
+      <div class="strow" id="aiExamples"><button class="b">文学风，大32开，宋体小四</button><button class="b">字大一点，行距 1.8</button><button class="b">检查印刷问题</button></div>
+      <div id="aiInput"><input id="aiText" maxlength="360" aria-label="排版指令" placeholder="想怎么排这本书？" autocomplete="off"><button class="b pri" id="aiRun">生成方案</button></div>
+      <p class="sub" id="aiStatus" role="status">可设置全书版式、开本、字号、页边距，或打开出版工具。</p>
+      <div id="aiPlan"></div>
+      <div class="strow"><button id="aiApply" class="b pri" hidden>应用方案</button><button class="b" id="aiCancel" hidden>取消</button><button class="b" id="aiUndo" hidden>撤销本次</button></div>
+      <details id="aiOptions"><summary>助手设置</summary>
+        <select id="aiEngine" aria-label="选择助手"><option value="rules">离线指令</option><option value="local">本机 Qwen3 · 实验</option><option value="deep">DeepSeek API</option><option value="custom">兼容 API</option></select>
+        <p id="aiHint" class="sub"></p>
+        <div id="aiCloud" hidden>
+          <label>完整接口地址<input id="aiEndpoint" type="url" autocomplete="off" placeholder="https://…/v1/chat/completions"></label>
+          <label>模型名<input id="aiModel" autocomplete="off"></label>
+          <label>个人 API 密钥<input id="aiKey" type="password" autocomplete="off" placeholder="仅本页临时使用"></label>
+        </div>
+      </details>
+    </div>
+  </details>
   <div id="p-file">
     <section class="card importBar">
       <div class="hrow"><h3>导入文件</h3><button class="hist" id="histbtn" aria-label="转换记录" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="histn">记录</span></button></div><p class="sub" id="impsub">读出文字后自动排成书页；多个文件按顺序合并。</p>
@@ -913,7 +933,7 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.4.0</p>
+    <p class="ver">版本 1.5.0</p>
   </div>
 </main>
 
@@ -2266,7 +2286,7 @@ async function makePdf(interior=false,fold=false){
     if(vecOk){
       if(!window.CompressionStream||!window.DecompressionStream)throw PressColor.failure('此浏览器缺少矢量导出组件，请更新浏览器。');
       msg('msg2','正在准备字体和色彩…');
-      if(!window.VEC)await load('vec.js?v=1.4.0');
+      if(!window.VEC)await load('vec.js?v=1.5.0');
       color=await PressColor.create(mode,$('printICC').files[0],load);
       pdf=await VEC.make({vectors:Studio.vectors(),color,onFallback:ch=>noteGlyph(fallbackGlyphs,ch),pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi:fold?300:phone?125:(+$('dpi').value||220),vert:snap.vert,alive:()=>book===snap&&revision===outputRevision,
         onp:(i,t)=>{fill.style.width=(i/t*100).toFixed(1)+'%';msg('msg2',`正在生成第 ${i} / ${t} 页（矢量字）`)}});
@@ -2501,7 +2521,7 @@ async function makeSpread(){
   try{
     msg('msg4','正在生成矢量封面…');
     if(!cvTouched&&COVER){const a=avgColor(COVER);if(a)$('cvcolor').value=a}
-    if(!window.VEC)await load('vec.js?v=1.4.0');
+    if(!window.VEC)await load('vec.js?v=1.5.0');
     color=await PressColor.create(mode,$('printICC').files[0],load);
     const r=drawSpread(300/72,ops);
     if(!alive())throw Error('changed');
@@ -3273,7 +3293,7 @@ const I18N_MO=new MutationObserver(ms=>{if(UIL.cur==='zh-Hans'&&!UIL.restoring)r
 I18N_MO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_AT});
 const DOCT=document.title;
 async function setLang(l,quiet){if(l==='zh-Hant'&&!UIL.cc){try{await load(LIB.occ);UIL.cc=window.OpenCC.Converter({from:'cn',to:'tw'})}catch(e){if(!quiet)toast('繁體词库没加载成功，请稍后再试');l='zh-Hans'}}
-  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.4.0';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.5.0';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     const E=window.I18N_EN;UIL.en={d:E.d,s:E.s,rx:E.r.map(([a,b])=>[new RegExp(a),b])}}catch(e){if(!quiet)toast('English 词表没加载成功，请稍后再试');l='zh-Hans'}}
   UIL.cur=l;UIL.cache.clear();try{localStorage.setItem('bt-lang',l)}catch(e){}
   document.documentElement.lang=l==='en'?'en':l==='zh-Hant'?'zh-TW':'zh-CN';i18nTree(document.body);document.title=trText(DOCT);
@@ -3833,6 +3853,8 @@ $('pressPdf').onclick=()=>{
 for(const id of ['inkMode','printICC','strictType'])$(id).addEventListener('change',()=>{syncInk();preflight();badges()});
 $('pressInk').onclick=$('toInk').onclick=()=>{setFmt('pdf');goSection('out','inkMode');$('inkMode').focus({preventScroll:true})};
 syncInk();
+PressAssistant.init({$,setVal,syncSize,syncOut,markPreset,schedule,sums,goSection,openV,U,SIZES,
+  current:()=>({book,IMGS,run,exportBusy})});
 Studio.init({$,load,localFont,makeBackup,closeMenu,goSection,edMode,showTab,openV,drawPage,adv,NS,NE,MM,toast,schedule,histSoon,saveFile,spineMM,drawSpread,isbn13,eanBits,parse,readS,
   get current(){return {book,S,IMGS,pdf,CVPDF,layoutPending,PDFNAME}}});
 setupOffline($('offlineState'), $('appUpdate'), ()=>Boolean($('txt').value.trim() || book));

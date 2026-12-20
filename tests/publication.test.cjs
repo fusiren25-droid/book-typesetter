@@ -262,3 +262,22 @@ test('离线缓存纳入交付工具与本地依赖',()=>{
     assert.ok(fs.existsSync(path)&&worker.includes(path));
   }
 });
+
+const assistantEnv={window:{}};
+vm.runInNewContext(fs.readFileSync('assistant.js','utf8'),assistantEnv);
+const assistant=assistantEnv.window.PressAssistant;
+test('离线助手组合指令和相对字号',()=>{
+  const cur={fs:10.5,lh:1.8};
+  assert.deepEqual({...assistant.parse('文学风，大32开，宋体小四，双栏，关闭页眉',cur)},
+    {theme:'文学',size:'大32开',font:'宋体',fs:12,cols:'双栏',hdr:false});
+  assert.deepEqual({...assistant.parse('字再大一点，行距1.9，页边距2厘米',cur)},
+    {fs:11,lh:1.9,mt:20,mb:20,mi:20,mo:20});
+  assert.equal(assistant.parse('检查印刷问题',cur).tool,'体检');
+  assert.throws(()=>assistant.parse('只改第三章的字号',cur));
+  assert.throws(()=>assistant.parse('不要改行距',cur));
+});
+test('模型方案白名单拒绝任意字段、越界值、错误类型和冲突',()=>{
+  for(const s of ['{"txt":"新内容"}','{"__proto__":{}}','{"fs":35}','{"lh":1.111}','{"hdr":"false"}','{"vert":"竖排","cols":"双栏"}','{"tool":"删除"}','{}','not json'])assert.throws(()=>assistant.decode(s));
+  assert.equal(assistant.decode('{"fs":12}').fs,12);
+  assert.ok(fs.readFileSync('sw.js','utf8').includes("'assistant.js?v='+version"));
+});

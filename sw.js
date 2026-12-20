@@ -1,12 +1,12 @@
 const scope = self.registration.scope;
 const prefix = 'book-typesetter:' + scope + ':';
-const version = '1.4.0';
+const version = '1.5.0';
 const cacheName = prefix + version;
 const pages = new Set(['./','index.html'].map(path=>new URL(path,scope).href));
-const revisioned = new Set(['studio.js','press-color.js','vec.js','publication.css','publication.js','vendor/i18n-en.js'].map(path=>new URL(path,scope).pathname));
+const revisioned = new Set(['assistant.js','studio.js','press-color.js','vec.js','publication.css','publication.js','vendor/i18n-en.js'].map(path=>new URL(path,scope).pathname));
 const assets = [
   './','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
-  'studio.js?v='+version,'press-color.js?v='+version,'vendor/lcms-local.js',
+  'assistant.js?v='+version,'studio.js?v='+version,'press-color.js?v='+version,'vendor/lcms-local.js',
   'vendor/paper-core.min.js','vendor/opentype.min.js','vendor/diff.min.js','publication.css?v='+version,'publication.js?v='+version,
   'vec.js?v='+version,'vendor/jszip.min.js','vendor/opencc.js','vendor/i18n-en.js?v='+version,
   'vendor/mammoth.browser.min.js','vendor/pdf.js','vendor/pdf.worker.js',
