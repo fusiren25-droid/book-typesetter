@@ -26,41 +26,69 @@ test('Responses 与 Chat Completions 请求和输出兼容，同一白名单',()
  assert.equal(chat.thinking.type,'disabled');
  assert.equal(api.decode(api.answerText({choices:[{message:{content:'{"fs":11}'}}]},'chat')).fs,11);
 });
-test('顶部切换模型，跨服务清空令牌，保留非敏感网关配置',()=>{
+function storage(){
+ const data=new Map();
+ return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+}
+const demo={id:'api-1',service:'custom',name:'one',revision:'1',endpoint:'https://example.org/v1/chat/completions',model:'test',protocol:'chat',key:'test-token',needsKey:true};
+test('多接口独立保存，同页刷新恢复，明文密钥需主动选择长期保存',()=>{
+ const local=storage(),tab=storage(),store=api.profileStore(local,tab);
+ store.write(demo);
+ assert.ok(!local.getItem('press-apis-v1').includes(demo.key));
+ const two={...demo,id:'api-2',name:'two',key:'other-token',remember:true};
+ store.write(two);
+ const saved=api.profileStore(local,tab).read();
+ assert.equal(saved.length,2);
+ assert.equal(saved[0].key,demo.key);
+ assert.equal(saved[1].key,two.key);
+ const fresh=api.profileStore(local,storage()).read();
+ assert.equal(fresh[0].key,'');
+ assert.equal(fresh[1].key,two.key);
+ assert.throws(()=>store.write({...two,name:'one'}),/名称/);
+ store.write(demo,true);
+ assert.equal(store.read().length,1);
+ assert.equal(tab.getItem('press-session-api-1'),null);
+ store.write(two,true);
+ assert.equal(store.read().length,0);
+});
+test('替换接口地址后旧标签页密钥不会被发往新地址',()=>{
+ const local=storage(),a=api.profileStore(local,storage()),b=api.profileStore(local,storage());
+ a.write(demo);
+ b.write({...demo,endpoint:'https://other.example/v1',revision:'2',key:'other'});
+ assert.equal(a.read()[0].key,'');
+ assert.equal(b.read()[0].key,'other');
+});
+test('直连服务要求匹配的 HTTPS 地址和独立密钥',()=>{
+ const p={...demo,service:'deep',endpoint:'https://api.deepseek.com/chat/completions'};
+ assert.equal(api.connection(p).isDeep,true);
+ assert.throws(()=>api.connection({...p,endpoint:demo.endpoint}),/不匹配/);
+ assert.throws(()=>api.connection({...p,key:''}),/密钥/);
+ assert.throws(()=>api.connection({...demo,key:'sk-proj-synthetic123'}),/密钥/);
+ assert.equal(api.connection({...demo,key:'sk-other-provider'}).auth,'sk-other-provider');
+});
+test('千问在 Worker 中识别 WebGPU 不可用和显存不足',async()=>{
+ const src=fs.readFileSync('qwen-worker.js','utf8').replace("await import('./vendor/webllm-0.2.80.js')",'runtime');
+ const states=[],self={};
+ const ctx={self,navigator:{},postMessage:d=>states.push(d),runtime:{CreateMLCEngine:async()=>{throw Error('out of memory')}}};
+ vm.runInNewContext(src,ctx);
+ await self.onmessage({data:[]});assert.equal(states.at(-1).failed,'gpu');
+ ctx.navigator.gpu={requestAdapter:async()=>({features:new Set()})};
+ await self.onmessage({data:[]});assert.equal(states.at(-1).failed,'memory');
+ for(const type of ['f16','f32']){
+   ctx.navigator.gpu.requestAdapter=async()=>({features:new Set(type==='f16'?['shader-f16']:[])});
+   ctx.runtime.CreateMLCEngine=async id=>{
+     assert.equal(id,'Qwen3-0.6B-q4'+type+'_1-MLC');
+     return {chat:{completions:{create:async()=>({choices:[{message:{content:'{"fs":14}'}}]})}}};
+   };
+   vm.runInNewContext(src,{...ctx});
+   await self.onmessage({data:[]});assert.equal(states.at(-1).answer,'{"fs":14}');
+ }
+});
+test('截图中的繁体竖版指令和五等分导航',()=>{
+ assert.deepEqual({...api.parse('转化成繁体竖版的，到达能出版的要求',{},true)},{vert:'竖排',cols:'单栏'});
+ assert.deepEqual({...api.parse('轉成繁體豎排',{},true)},{vert:'竖排',cols:'单栏'});
  const html=fs.readFileSync('index.html','utf8');
  assert.equal(html.match(/id="aiEngine"/g)?.length,1);
- assert.ok(html.indexOf('id="aiEngine"')<html.indexOf('id="aiInput"'));
- const nodes={};
- const $=id=>nodes[id]??={value:'',selectedOptions:[{text:'离线指令'}],replaceChildren(){},setAttribute(){},addEventListener(){}};
- c.window.addEventListener=()=>{};
- const mode=$('aiEngine');
- mode.querySelectorAll=()=>[];
- mode.value='rules';
- api.init({$});
- function select(value,text){
-   mode.value=value;mode.selectedOptions[0].text=text;mode.onchange();
- }
  assert.ok(html.indexOf('id="aiOpenSettings"')>html.indexOf('id="sideSettings"'));
- assert.equal($('aiService').value,'');
- $('aiService').value='deep';$('aiService').onchange();
- assert.equal(mode.value,'deep');
- assert.equal($('aiModel').value,'deepseek-flash');
- $('aiKey').value='example';
- select('deepPro','DeepSeek Pro');
- assert.equal($('aiService').value,'deepPro');
- assert.equal($('aiMode').textContent,'DeepSeek Pro');
- assert.equal($('aiModel').value,'deepseek-v4-pro');
- assert.equal($('aiKey').value,'example');
- select('custom','自定义 API');
- assert.equal($('aiKey').value,'');
- $('aiEndpoint').value='https://relay.example/v1/responses';
- $('aiProtocol').value='responses';
- $('aiModel').value='my-model';
- $('aiKey').value='example';
- select('rules','离线指令');
- select('custom','自定义 API');
- assert.equal($('aiMode').textContent,'my-model');
- assert.equal($('aiProtocol').value,'responses');
- assert.equal($('aiKey').value,'');
- assert.equal($('aiEndpoint').value,'https://relay.example/v1/responses');
+ assert.match(fs.readFileSync('publication.css','utf8'),/\.dock \.tabs\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 });

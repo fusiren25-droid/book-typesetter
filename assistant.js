@@ -22,8 +22,8 @@ window.PressAssistant=(()=>{
     if(!Object.keys(plan).length)throw Error('暂未识别。试试「正文五号，双栏，关闭页眉」或「打开拼版」。');
     return plan;
   }
-  function parse(raw,cur){
-    const t=raw.normalize('NFKC').replace(/\s+/g,'').replace(/([aAbB])([45])/g,(_,a,b)=>a.toUpperCase()+b).replace(/楷体/g,'文楷').replace(/两栏|二栏/g,'双栏').replace(/直排/g,'竖排');
+  function parse(raw,cur,traditional=false){
+    const t=raw.normalize('NFKC').replace(/豎[版排]|竪[版排]|竖版/g,'竖排').replace(/橫排/g,'横排').replace(/直式/g,'竖排').replace(/\s+/g,'').replace(/([aAbB])([45])/g,(_,a,b)=>a.toUpperCase()+b).replace(/楷体/g,'文楷').replace(/两栏|二栏/g,'双栏').replace(/直排/g,'竖排');
     if(/第.{1,6}[章节页]|仅对|只改|替换|删除正文|改写/.test(t))throw Error('助手仅调整全书版式。局部修改请使用书稿或母版工具。');
     if(/(?:不要|不用|别|勿|保持|不改).{0,5}(?:字号|字体|行距|字距|边距|开本|排版|栏|宋体|黑体|横排|竖排|紧凑|宽松)/.test(t))throw Error('请只说明要调整的项目，其他设置默认保留。');
     const p={};
@@ -56,7 +56,8 @@ window.PressAssistant=(()=>{
     }
     for(const [name,re] of Object.entries({体检:/印前|体检|检查.*(印刷|分辨率|插图|缺字|出血)/,审校:/校对|审校|错别字/,预览:/预览|翻书/,封面:/封面/,拼版:/拼版|骑马订|胶装|锁线/,成本:/成本|报价|纸价/,矢量:/矢量|转曲/,导出:/导出|生成PDF/i,母版:/母版/}))
       if(re.test(t)){p.tool=name;break}
-    return validate(p);
+    if(traditional&&p.vert==='竖排'&&!p.cols)p.cols='单栏';
+    return traditional&&!Object.keys(p).length?{}:validate(p);
   }
   function messages(text,cur){
     const schema={...choices,...Object.fromEntries(Object.entries(ranges).map(([k,[a,b]])=>[k,labels[k]+a+'~'+b])),tool:Object.keys(tools)};
@@ -68,22 +69,70 @@ window.PressAssistant=(()=>{
     let data;try{data=JSON.parse(clean)}catch{throw Error('模型没有返回有效方案。请简化指令或切回离线指令。')}
     return validate(data);
   }
-  // Optional runtime runs in a worker with no access to the document or API key.
-  async function localWorker(){
-    let engine;
-    self.onmessage=async({data})=>{
-      try{
-        if(!engine){
-          const adapter=await navigator.gpu?.requestAdapter();
-          if(!adapter)throw Error();
-          const type=adapter.features.has('shader-f16')?'f16':'f32';
-          const {CreateMLCEngine}=await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.80/lib/index.js');
-          engine=await CreateMLCEngine('Qwen3-0.6B-q4'+type+'_1-MLC',{initProgressCallback:r=>postMessage({progress:r.text})});
-        }
-        const answer=await engine.chat.completions.create({messages:data,max_tokens:180,temperature:0,extra_body:{enable_thinking:false}});
-        postMessage({answer:answer.choices[0].message.content});
-      }catch{postMessage({failed:true})}
-    };
+  const deepURL='https://api.deepseek.com/chat/completions';
+  const presets={
+    deep:[deepURL,'deepseek-flash'],deepPro:[deepURL,'deepseek-v4-pro'],
+    qwen:['https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions','qwen3-8b'],
+    custom:['',''],openai:['','']
+  };
+  function connection(p){
+    if(!Object.hasOwn(presets,p.service))throw Error('请选择服务。');
+    const fixed=presets[p.service][0];
+    const auth=p.key.trim();
+    if(fixed&&p.endpoint!==fixed)throw Error('服务与地址不匹配。');
+    if(fixed&&!auth)throw Error('请补填该接口的密钥。');
+    if(/\s/.test(auth)||/^sk-(proj-|svcacct-)/i.test(auth))throw Error('请核对密钥，OpenAI 项目密钥只能保存在网关服务器。');
+    const cfg=apiConfig(p.endpoint,p.model,p.protocol,p.service==='openai'?auth:'');
+    if((fixed&&cfg.protocol!=='chat')||(p.service==='openai'&&cfg.protocol!=='responses'))throw Error('接口格式不匹配。');
+    return {...cfg,auth,isDeep:fixed===deepURL};
+  }
+  function profileStore(storage,session){
+    const slot='press-apis-v1';
+    const secret=p=>'press-session-'+p.id;
+    function read(){
+      const data=JSON.parse(storage.getItem(slot)||'[]');
+      return data.map(p=>{
+        if(p.remember)return p;
+        const cached=JSON.parse(session.getItem(secret(p))||'null');
+        return {...p,key:cached?.endpoint===p.endpoint&&cached?.revision===p.revision?cached.key:''};
+      });
+    }
+    function write(profile,remove=false){
+      const list=read().filter(p=>p.id!==profile.id);
+      if(!remove){
+        connection(profile);
+        if(list.some(p=>p.name===profile.name))throw Error('名称已使用，请换个名称或编辑原接口。');
+        list.push(profile);
+      }
+      const prev=session.getItem(secret(profile));
+      if(remove||profile.remember||!profile.key)session.removeItem(secret(profile));
+      else session.setItem(secret(profile),JSON.stringify({endpoint:profile.endpoint,revision:profile.revision,key:profile.key}));
+      try{storage.setItem(slot,JSON.stringify(list.map(p=>({...p,key:p.remember?p.key:''}))))}
+      catch(e){if(prev===null)session.removeItem(secret(profile));else session.setItem(secret(profile),prev);throw e}
+      return list;
+    }
+    return {read,write};
+  }
+  async function request(p,msg,ctl){
+    const {url,model,protocol,auth,isDeep}=connection(p);
+    const timer=setTimeout(()=>ctl.abort(),45000);
+    try{
+      const body=requestBody({model,protocol},msg,isDeep);
+      if(p.service==='qwen')body.enable_thinking=false;
+      const r=await fetch(url.href,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:ctl.signal,
+        headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify(body)});
+      if(!r.ok)throw Error('HTTP '+r.status+' · '+({401:'密钥无效或已过期',403:'没有访问权限',404:'核对完整接口路径与模型名',429:'请求过多或额度不足'}[r.status]||'请核对模型、参数和余额'));
+      const answer=answerText(await r.json(),protocol);
+      if(typeof answer!=='string'||!answer.trim())throw Error('没有收到有效回复，请核对接口格式。');
+      return answer;
+    }finally{clearTimeout(timer)}
+  }
+  function failure(e){
+    if(e.name==='AbortError')return '请求超时，请检查网络。';
+    if(e.name==='TypeError')return '连接失败，请核对 HTTPS 地址、网络和跨域许可。';
+    if(e.name==='SyntaxError')return '接口没有返回 JSON，请检查完整路径。';
+    if(['SecurityError','QuotaExceededError'].includes(e.name))return '浏览器存储不可用或已满，未保存。';
+    return e.message;
   }
   function apiConfig(endpoint,model,protocol,key=''){
     let url;try{url=new URL(endpoint.trim())}catch{throw Error('请填写有效的 HTTPS 接口地址')}
@@ -113,73 +162,154 @@ window.PressAssistant=(()=>{
     const endpoint=$('aiEndpoint'),key=$('aiKey'),model=$('aiModel'),protocol=$('aiProtocol');
     let proposal,worker,controller,token=0,undoBase;
     const cur=()=>Object.fromEntries(Object.keys(ranges).map(k=>[k,+$(k).value]));
-    const deep=()=>mode.value==='deep'||mode.value==='deepPro';
-    const savedConfig=new Map();
-    let previous;
-    function displayMode(){
-      const m=mode.value,local=m==='rules'||m==='local';
-      const standard=m==='deepPro'?'deepseek-v4-pro':'deepseek-flash';
-      const customName=!local&&model.value.trim()&&(!deep()||model.value.trim()!==standard);
-      const name=customName?model.value.trim():mode.selectedOptions[0].text;
-      $('aiMode').textContent=name;
-      $('aiSettingsMode').textContent=local?'未启用':mode.selectedOptions[0].text;
-      $('aiService').value=local?'':m;
-      $('aiPrivacy').textContent=m==='rules'?'本机规则识别 · 无需联网':m==='local'?'本机推理 · 首次下载需联网和 WebGPU':'仅发送指令与版式参数 · 调用可能收费';
+    const settings=$('aiOptions'),settingsButton=$('aiOpenSettings'),service=$('aiService');
+    const list=$('aiProfiles'),editor=$('aiEditor'),remember=$('aiRemember'),name=$('aiName');
+    let profiles=[],db,dirty=false,testing,revision=0;
+    const find=id=>profiles.find(p=>p.id===id);
+    function feedback(message='',error=false){
+      const f=$('aiFeedback');f.dataset.error=String(error);f.textContent=message;
     }
+    function renderProfiles(id){
+      $('aiSaved').replaceChildren(...profiles.map(p=>new Option(p.name,p.id)));
+      $('aiSaved').hidden=!profiles.length;
+      list.replaceChildren(new Option('新接口',''),...profiles.map(p=>new Option(p.name,p.id)));
+      mode.value=(find(id)||id==='local')?id:'rules';
+      displayMode();
+    }
+    function displayMode(){
+      const p=find(mode.value);
+      $('aiMode').textContent=mode.selectedOptions[0].text;
+      $('aiSettingsMode').textContent=profiles.length?'已保存 '+profiles.length+' 个':'未添加';
+      $('aiPrivacy').textContent=p?p.model+' · 仅发送指令和版式参数，可能收费':mode.value==='local'?'本机 Qwen3 · 首次下载需联网和 WebGPU':'本机规则识别 · 无需联网';
+    }
+    function stopTest(){
+      revision++;testing?.abort();testing=null;$('aiTest').disabled=false;
+    }
+    function edit(p,kind=p?.service||'deep'){
+      stopTest();dirty=false;feedback();
+      list.value=p?.id||'';service.value=kind;
+      const [url,defaultModel]=presets[kind];
+      endpoint.value=p?.endpoint??url;endpoint.readOnly=!!url;
+      key.value=p?.key||'';remember.checked=!!p?.remember;
+      name.value=p?.name||'';model.value=p?.model??defaultModel;
+      protocol.value=p?.protocol||(kind==='openai'?'responses':'chat');
+      $('aiProtocolRow').hidden=kind!=='custom';
+      $('aiKeyLabel').textContent=url?'API 密钥':'访问令牌（可选）';
+      $('aiImportConfig').hidden=!!url;$('aiDelete').hidden=!p;
+      $('aiHint').textContent=(url?'':'仅用可信接口，OpenAI 项目密钥只放在网关服务器。')+'默认密钥只在当前标签页保留，刷新不丢失。勾选后会明文存入此浏览器，请勿在共用设备上使用。';
+      $('aiSetupStatus').textContent=p?(p.needsKey&&!p.key?'已保存地址和模型，请补填密钥。':'已保存 · '+p.model+(p.id===mode.value?' · 当前使用':'')):'填写后点「保存并启用」，可继续新增其他接口。';
+    }
+    function draft(){
+      const label=name.value.trim()||model.value.trim();
+      if(!label||!model.value.trim())throw Error('请填写模型名。');
+      if(/sk-[\w-]{8,}/i.test(label+' '+model.value+' '+endpoint.value))throw Error('请只在密钥框中填写密钥。');
+      const id=list.value||'api-'+crypto.randomUUID();
+      const p={id,revision:crypto.randomUUID(),name:label,service:service.value,endpoint:endpoint.value.trim(),protocol:protocol.value,
+        model:model.value.trim(),key:key.value.trim(),needsKey:!!key.value.trim(),remember:remember.checked};
+      connection(p);
+      return p;
+    }
+    function changed(){
+      dirty=true;stopTest();feedback('尚未保存');$('aiSetupStatus').textContent='编辑中 · 保存后生效';
+    }
+    function discard(){return !dirty||confirm('放弃未保存的接口修改？')}
+    let editing='';
+    function selectProfile(p){editing=p?.id||'';edit(p)}
+    list.onchange=()=>{if(discard())selectProfile(find(list.value));else list.value=editing};
+    $('aiNew').onclick=()=>{if(discard()){selectProfile();settings.scrollTop=0;service.focus()}};
+    service.onchange=()=>{
+      const p=find(editing),kind=service.value;
+      edit(p?{id:p.id,name:p.name}:null,kind);changed();
+    };
+    for(const el of [name,key,model,endpoint,protocol,remember])el.oninput=changed;
+    endpoint.addEventListener('input',()=>key.value='');
+    $('aiImportConfig').onclick=()=>$('aiConfigFile').click();
+    $('aiConfigFile').onchange=async()=>{
+      const file=$('aiConfigFile').files?.[0];$('aiConfigFile').value='';if(!file)return;
+      const stamp=revision;
+      try{
+        if(file.size>4096)throw Error('配置文件须小于 4 KB。');
+        const d=importApi(await file.text());
+        if(stamp!==revision)return;
+        if(service.value==='openai'&&d.protocol!=='responses')throw Error('网关模式仅接受 Responses，请选择自定义 API。');
+        endpoint.value=d.url.href;model.value=d.model;protocol.value=d.protocol;key.value='';changed();
+        feedback('已导入地址和模型，填写令牌后请保存。');
+      }catch(e){if(stamp===revision)feedback(e.message,true)}
+    };
+    editor.onsubmit=e=>{
+      e.preventDefault();
+      try{
+        const p=draft();
+        if(!db)throw Error('浏览器存储不可用，未保存。');
+        profiles=db.write(p);
+        renderProfiles(p.id);configure();selectProfile(p);
+        feedback('✓ 已保存并启用「'+p.name+'」 · 共 '+profiles.length+' 个接口。可点测试连接验证。');
+        app.toast('已启用 '+p.name);
+      }catch(e){feedback(failure(e),true)}
+    };
+    $('aiDelete').onclick=()=>{
+      const p=find(editing);
+      if(!p||!confirm('删除「'+p.name+'」及其保存的密钥？'))return;
+      try{
+        const active=mode.value;profiles=db.write(p,true);
+        renderProfiles(active);configure();selectProfile(find(mode.value)||profiles[0]);feedback('已删除接口和密钥。');
+      }catch(e){feedback(failure(e),true)}
+    };
+    $('aiTest').onclick=async()=>{
+      stopTest();const stamp=revision;
+      try{
+        const p=draft();
+        if(!confirm('向 '+new URL(p.endpoint).origin+' 发送一条测试消息？不含书稿，可能收费。'))return;
+        testing=new AbortController();$('aiTest').disabled=true;feedback('正在验证连接…');
+        await request(p,[{role:'system',content:'Return JSON.'},{role:'user',content:'Return {"ok":true}'}],testing);
+        if(stamp===revision)feedback('✓ 连接成功 · '+p.model+(dirty||!editing?' · 请保存后使用':''));
+      }catch(e){if(stamp===revision)feedback(failure(e),true)}
+      finally{if(stamp===revision)stopTest()}
+    };
+    settingsButton.onclick=()=>{selectProfile(find(mode.value)||profiles[0]);settings.showModal();settings.scrollTop=0};
+    $('aiClose').onclick=()=>{if(discard())settings.close()};
+    settings.oncancel=e=>{if(!discard())e.preventDefault()};
+    settings.addEventListener('close',()=>{stopTest();key.value='';settingsButton.focus({preventScroll:true})});
+    try{db=profileStore(window.localStorage,window.sessionStorage);profiles=db.read()}catch{db=null}
+    window.addEventListener('storage',e=>{
+      if(!db||(e.key!==null&&e.key!=='press-apis-v1'))return;
+      const current=mode.value;
+      try{profiles=db.read()}catch{return}
+      renderProfiles(current);
+      if(mode.value!==current||find(current))configure();
+      if(settings.open){
+        selectProfile(find(mode.value)||profiles[0]);
+        feedback('另一页面已修改接口，已重新载入，请核对后再编辑。');
+      }
+    });
+    let initial='rules';
+    try{initial=localStorage.getItem('press-mode')||initial}catch{}
+    renderProfiles(initial);
     function fitInput(){
       input.style.height='auto';
       input.style.height=Math.min(128,Math.max(40,input.scrollHeight))+'px';
     }
     function clear(){
       token++;controller?.abort();controller=null;
-      if(run.disabled&&worker){worker.terminate();worker=null}
+      if(run.disabled&&worker)worker.cancel?.();
       $('aiQuestion').hidden=true;$('aiQuestion').textContent='';
       proposal=null;apply.hidden=cancel.hidden=true;run.disabled=false;$('aiPlan').replaceChildren();status.textContent='';
     }
     function configure(){
-      const m=mode.value;
-      if(previous==='openai'||previous==='custom'){
-        savedConfig.set(previous,{url:endpoint.value,model:model.value,protocol:protocol.value});
-      }
-      const sameProvider=deep()&&['deep','deepPro'].includes(previous);
-      previous=m;
-      clear();$('aiSetupStatus').textContent='';
-      if(!sameProvider)key.value='';
-      worker?.terminate();worker=null;
-      const saved=savedConfig.get(m);
-      $('aiCloud').hidden=['rules','local'].includes(m);
-      $('aiProtocolRow').hidden=m!=='custom';
-      $('aiImportConfig').hidden=$('aiImportHint').hidden=deep();
-      endpoint.readOnly=deep();
-      endpoint.value=deep()?'https://api.deepseek.com/chat/completions':saved?.url||'';
-      endpoint.placeholder=m==='openai'?'https://你的网关/v1/responses':'https://…/v1/chat/completions';
-      model.value=deep()?(m==='deepPro'?'deepseek-v4-pro':'deepseek-flash'):saved?.model||'';
-      protocol.value=m==='openai'?'responses':saved?.protocol||'chat';
-      $('aiKeyLabel').textContent=deep()?'个人 DeepSeek API 密钥':'网关访问令牌（可选）';
+      clear();worker?.terminate();worker=null;
       displayMode();
-      const caption=m==='local'?'加载并解析':m==='rules'?'生成方案':'发送指令';
-      run.title=caption;run.setAttribute('aria-label',caption);
-      $('aiHint').textContent=m==='local'||m==='rules'?'当前使用本地模式。选择服务后，AI 页将同步切换到该模型。':m==='openai'?'填写你自己管理的 Responses 网关。OpenAI 项目密钥只放在服务器；这里只填网关令牌（如需要）。API 单独计费，不使用 ChatGPT 订阅。':'仅向所填地址发送本条指令和数字版式参数，不发送书稿。请使用可信 HTTPS 接口；可能产生 API 费用。令牌不保存。';
+      try{localStorage.setItem('press-mode',mode.value)}catch{}
     }
-    $('aiImportConfig').onclick=()=>$('aiConfigFile').click();
-    $('aiConfigFile').onchange=async()=>{
-      const file=$('aiConfigFile').files?.[0];$('aiConfigFile').value='';if(!file)return;
-      const stamp=token;
-      try{
-        if(file.size>4096)throw Error('配置文件须小于 4 KB。');
-        const d=importApi(await file.text());
-        if(stamp!==token)return;
-        if(mode.value==='openai'&&d.protocol!=='responses')throw Error('OpenAI 网关模式仅接受 Responses；其他格式请切换到自定义 API。');
-        if(mode.value!=='openai'&&mode.value!=='custom')return;
-        clear();endpoint.value=d.url.href;model.value=d.model;protocol.value=d.protocol;key.value='';displayMode();$('aiSetupStatus').textContent='已导入接口和模型。尚未发起网络请求。';
-      }catch(e){if(stamp===token)$('aiSetupStatus').textContent=e.message}
-    };
-    function preview(plan){
+    function preview(plan,traditional=false){
       const changes=[];
       for(const [k,v] of Object.entries(plan)){
         if(k==='tool')continue;
         const el=$(k),check=el.type==='checkbox';
-        const opt=choices[k]&&Array.from(el.options).find(o=>k==='font'?o.text.includes(v)&&(v==='文楷'||o.text.includes(el.selectedOptions[0].text.includes('繁體')?'繁體':'简体')):o.text.split('（')[0]===v);
+        // The displayed text can be translated even when the model emits Simplified Chinese.
+        const opt=choices[k]&&Array.from(el.options).find(o=>{
+          if(k==='font')return o.value.includes(v)&&(v==='文楷'||o.value.includes(el.value.includes('繁體')?'繁體':'简体'));
+          return (o.firstChild?._o||o.text).split('（')[0]===v;
+        });
         if(choices[k]&&!opt)throw Error('当前不支持该版式');
         const value=opt?opt.value:check?v:String(v);
         const before=check?el.checked:el.value;
@@ -193,86 +323,131 @@ window.PressAssistant=(()=>{
         if(w-u('mi')-u('mo')<30||h-u('mt')-u('mb')<40)throw Error('开本与边距组合使版心过小，请减小页边距。');
       }
       if(plan.cols==='双栏'&&!plan.vert&&$('vert').value==='v')throw Error('请先切换至横排，或输入「横排双栏」。');
-      if(!changes.length&&!plan.tool)throw Error('已是这些设置，无需修改。');
+      if(traditional){
+        const font=changes.find(c=>c.k==='font');
+        const before=font?.value||$('font').value;
+        if(before.includes('简体')){
+          const value=before.replace('简体','繁體');
+          if(font){font.value=value;font.desc=$('font').value+' → '+value}
+          else changes.push({k:'font',value,desc:before+' → '+value});
+        }
+        $('aiPlan').append('全书正文及书名、作者等信息转繁体。请校对专名和标点，出版前仍需印前检查。');
+      }
+      if(!traditional&&!changes.length&&!plan.tool)throw Error('已是这些设置，无需修改。');
       for(const {k,desc} of changes){
         const row=document.createElement('div'),b=document.createElement('strong');b.textContent=desc;row.append(labels[k],b);$('aiPlan').append(row);
       }
       if(plan.tool)$('aiPlan').append('打开'+plan.tool+'工具');
-      proposal={changes,tool:plan.tool,stamp:app.current()};
+      proposal={changes,traditional,tool:plan.tool,stamp:app.current()};
       status.textContent='请核对识别结果。只会执行下列操作，版式调整作用于全书。';
-      apply.textContent=changes.length?'应用方案':'打开工具';apply.hidden=cancel.hidden=false;
+      apply.textContent=traditional?'确认转换并应用':changes.length?'应用方案':'打开工具';apply.hidden=cancel.hidden=false;
     }
     async function cloud(msg){
-      const isDeep=deep(), auth=key.value.trim();
-      const cfg=apiConfig(endpoint.value,model.value,protocol.value,isDeep?'':auth);
-      const {url}=cfg;
-      if(isDeep&&(!auth||url.href!=='https://api.deepseek.com/chat/completions'))throw Error('请填写个人 DeepSeek API 密钥');
+      const profile=find(mode.value);
+      if(!profile)throw Error('请选择已保存的接口。');
+      if(profile.needsKey&&!profile.key)throw Error('接口已保存，当前标签页没有密钥。请到 ☰ → 设置 → AI 接口设置补填。');
+      const {url}=connection(profile);
       if(!confirm('发送当前指令和数字版式参数到 '+url.origin+'？可能产生 API 费用。'))return;
       controller=new AbortController();
-      const ctl=controller,timer=setTimeout(()=>ctl.abort(),45000);
-      try{
-        const r=await fetch(url.href,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:ctl.signal,
-          headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},
-          body:JSON.stringify(requestBody(cfg,msg,isDeep))});
-        if(!r.ok)throw Error('接口返回 '+r.status+'，请核对模型、权限和余额。');
-        const answer=answerText(await r.json(),cfg.protocol);
-        if(typeof answer!=='string'||!answer.trim())throw Error('接口没有返回可用方案，请核对接口格式。');
-        return answer;
-      }finally{clearTimeout(timer)}
+      return request(profile,msg,controller);
     }
     function local(msg){
-      if(!navigator.gpu||!window.Worker)throw Error('浏览器没有可用的 WebGPU，请切回离线指令。');
-      if(!worker){
-        const url=URL.createObjectURL(new Blob(['('+localWorker.toString()+')()'],{type:'text/javascript'}));
-        try{worker=new Worker(url,{type:'module'})}finally{URL.revokeObjectURL(url)}
-      }
+      if(!navigator.gpu||!window.Worker)throw Error('本浏览器未开放 WebGPU。');
+      const reason={gpu:'当前设备不能在后台使用 WebGPU。',library:'无法加载本机运行库，请刷新网站。',weights:'模型资源加载失败，请检查网络和可用显存。',network:'模型下载失败，请检查到 Hugging Face 和 GitHub 的连接。',storage:'本机缓存空间不足。',memory:'GPU 内存不足，请关闭其他标签页。',infer:'本机推理失败，请缩短指令。',timeout:'模型加载超时。'};
+      try{worker??=new Worker('qwen-worker.js?v=1.7.0',{type:'module'})}
+      catch{throw Error('无法启动本机模型，请在 HTTPS 网页中打开。')}
       return new Promise((resolve,reject)=>{
-        const fail=()=>reject(Error('本机模型加载或推理失败，请检查网络、WebGPU 和可用内存，或切回离线指令。'));
-        worker.onerror=fail;
-        worker.onmessage=({data})=>{if(data.failed)fail();else if(data.progress)status.textContent=data.progress;else resolve(data.answer)};
-        worker.postMessage(msg);
+        const job=worker;
+        let timer;
+        function finish(err,result){
+          clearTimeout(timer);job.onerror=job.onmessage=job.cancel=null;
+          if(err){job.terminate();if(worker===job)worker=null;reject(Error(reason[err]||'Qwen3 已停止。'))}
+          else resolve(result);
+        }
+        const reset=()=>{clearTimeout(timer);timer=setTimeout(()=>finish('timeout'),120000)};
+        job.cancel=()=>finish('cancel');
+        job.onerror=()=>finish('library');
+        job.onmessage=({data})=>{
+          if(data.failed)finish(data.failed);
+          else if(data.progress){reset();status.textContent=data.progress}
+          else finish(null,data.answer);
+        };
+        reset();job.postMessage(msg);
       });
     }
     run.onclick=async()=>{
       clear();const text=input.value.trim(),id=token;
       if(!text){input.focus();status.textContent='请先输入排版指令';return}
-      if((deep()&&!key.value.trim())||(['openai','custom'].includes(mode.value)&&(!endpoint.value||!model.value.trim()))){
-        $('aiSetupStatus').textContent=deep()?'填写个人密钥后即可使用。':'请先配置接口地址和模型名。';
-        status.textContent='请先到左上角 ☰ → 设置 → AI 接口设置，'+(deep()?'填写 DeepSeek 密钥。':'配置接口地址和模型。');return;
-      }
       $('aiQuestion').textContent=text;$('aiQuestion').hidden=false;
       run.disabled=true;cancel.hidden=false;status.textContent='正在解析…';
       try{
         const nums=cur(),start=app.current();
-        let plan;
-        if(mode.value==='rules')plan=parse(text,nums);
+        let plan,note='';
+        const localMode=mode.value==='local';
+        const traditional=/(?:转|轉|改|换|換|用|排).{0,5}繁[体體]/.test(text)&&!/(?:不|别|勿|無需|无需|仅|只|不要|保持|取消|第.{0,5}[章頁页])/.test(text);
+        if(traditional){
+          if(!$('txt').value.trim())throw Error('请先导入书稿，再转换繁体。');
+          plan=parse(text+' ',nums,true);
+          note='由本机简繁词库处理，不发送书稿。';
+        }else if(mode.value==='rules')plan=parse(text,nums);
         else{
           const msg=messages(text,nums);
-          const answer=await(mode.value==='local'?local(msg):cloud(msg));
-          if(token!==id)return;
-          if(answer===undefined){clear();return}
+          try{
+            const answer=await(localMode?local(msg):cloud(msg));
+            if(token!==id)return;
+            if(answer===undefined){clear();return}
+            plan=decode(answer);
+          }catch(e){
+            if(token!==id)return;
+            if(!localMode)throw e;
+            note='Qwen3 · '+e.message;
+            try{plan=parse(text,nums)}catch{throw Error(note+' 离线指令也未识别，请简化要求或选用已配置的 API。')}
+            note+=' 已改用离线指令生成本次方案。';
+          }
           if(start.run!==app.current().run||start.IMGS!==app.current().IMGS)throw Error('书稿或版式已变化，请重新生成。');
-          plan=decode(answer);
         }
-        preview(plan);
+        preview(plan,traditional);
+        if(note)status.textContent=note+' '+status.textContent;
       }catch(e){
         if(id!==token)return;
-        clear();status.textContent=e.name==='AbortError'?'请求超时':e instanceof TypeError?'接口不可用，请核对地址及跨域设置。':e.message;
+        clear();status.textContent=failure(e);
       }finally{if(id===token)run.disabled=false}
     };
-    apply.onclick=()=>{
+    apply.onclick=async()=>{
       if(!proposal)return;
-      const {stamp,changes,tool}=proposal,now=app.current();
+      const {stamp,changes,tool,traditional}=proposal,now=app.current();
       if(now.exportBusy||now.run!==stamp.run||now.IMGS!==stamp.IMGS){clear();status.textContent='文稿已变化或正在导出，请重新生成。';return}
+      let converted;
+      if(traditional){
+        const pending=proposal,base=app.U.cap();
+        apply.disabled=true;
+        try{
+          const fn=await app.loadConverter();
+          if(proposal!==pending)return;
+          converted={};
+          for(const k of ['txt','title','author','sub','series','pub','copy']){
+            const parts=[],source=$(k).value;
+            for(let i=0;i<source.length;){
+              const nl=source.indexOf('\n',i+40000),end=nl<0?source.length:nl+1;
+              parts.push(fn(source.slice(i,end)));i=end;
+              if(i<source.length){await new Promise(r=>setTimeout(r,0));if(proposal!==pending)return}
+            }
+            converted[k]=parts.join('');
+          }
+          if(!app.U.same(app.U.cap(),base)||app.current().exportBusy||app.current().run!==stamp.run)throw Error();
+        }catch{if(proposal===pending)status.textContent='词库不可用或书稿有变动，未转换。请重新生成。';return}
+        finally{apply.disabled=false}
+      }
       clear();
-      if(changes.length){
+      if(changes.length||traditional){
         app.U.settle();
+        if(converted)for(const [k,v] of Object.entries(converted))$(k).value=v;
         for(const c of changes)app.setVal(c.k,c.value);
         if(changes.some(c=>c.k==='size'))app.syncSize();
         app.syncOut();app.markPreset();app.sums();app.schedule(true);app.U.settle();
         undoBase=app.U.base;$('aiUndo').hidden=false;
         $('aiQuestion').textContent=input.value;$('aiQuestion').hidden=false;
-        status.textContent='已应用 '+changes.length+' 项版式设置。';
+        status.textContent=(traditional?'繁体转换完成。':'')+'已应用 '+changes.length+' 项版式设置。';
       }
       if(tool==='预览'){if(!changes.length)app.openV();else status.textContent+=' 请点击右上角翻书预览。'}
       else if(tool){app.goSection(...tools[tool]);if(tool==='体检'&&!changes.length)$('scanBook').click()}
@@ -282,23 +457,12 @@ window.PressAssistant=(()=>{
       if(app.U.base!==undoBase||!app.U.same(app.U.cap(),undoBase))return status.textContent='已有其他修改，请按顺序使用顶部撤销。';
       $('undo').click();app.markPreset();status.textContent='已撤销助手设置。';
     };
-    for(const el of [input,key,model,endpoint,protocol])el.oninput=clear;
-    endpoint.addEventListener('input',()=>key.value='');
+    input.oninput=clear;
     cancel.onclick=clear;mode.onchange=configure;
-    model.addEventListener('input',displayMode);
+
     input.addEventListener('input',fitInput);
     $('aiReset').onclick=()=>{clear();input.value='';fitInput();input.focus()};
     input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();run.click()}};
-    const settings=$('aiOptions'),settingsButton=$('aiOpenSettings');
-    const service=$('aiService');
-    for(const group of mode.querySelectorAll('optgroup[data-api]'))service.append(group.cloneNode(true));
-    service.onchange=()=>{
-      if(!service.value||service.value===mode.value)return;
-      mode.value=service.value;
-      configure();
-    };
-    settingsButton.onclick=()=>settings.showModal();
-    settings.addEventListener('close',()=>settingsButton.focus({preventScroll:true}));
     $('aiExamples').onclick=e=>{const b=e.target.closest('button');if(b){clear();input.value=b.textContent;fitInput();input.focus()}};
     const viewport=window.visualViewport;
     if(viewport){
@@ -309,7 +473,7 @@ window.PressAssistant=(()=>{
       input.addEventListener('blur',()=>document.body.classList.remove('aiKeyboard'));
     }
     configure();
-    window.addEventListener('pagehide',()=>{savedConfig.clear();clear();key.value='';worker?.terminate();worker=null});
+    window.addEventListener('pagehide',()=>{stopTest();clear();key.value='';worker?.terminate();worker=null});
   }
-  return {init,parse,validate,decode,messages,apiConfig,importApi,requestBody,answerText};
+  return {init,profileStore,connection,parse,validate,decode,messages,apiConfig,importApi,requestBody,answerText};
 })();

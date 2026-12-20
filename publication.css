@@ -581,7 +581,7 @@ body.writing #editRail{flex:none}
 .aiSettingsHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
 .aiSettingsHead h4{margin:0;font-size:19px}
 #aiOptions label{font-size:14px;display:block}
-#aiOptions :is(input:not([type=file]),select){display:block;margin:5px 0 10px;padding:9px;width:100%;min-height:44px;font-size:16px;color:var(--ink);border:1px solid var(--line);background:var(--field);border-radius:13px}
+#aiOptions :is(input:not([type=file],[type=checkbox]),select){display:block;margin:5px 0 10px;padding:9px;width:100%;min-height:44px;font-size:16px;color:var(--ink);border:1px solid var(--line);background:var(--field);border-radius:13px}
 #aiConfigFile{display:none}
 body.writing #assistant{display:none}
 @media(max-width:390px){
@@ -661,3 +661,26 @@ main .card h3{letter-spacing:.01em}
  #aiQuestion:not([hidden]),#aiPlan:not(:empty){animation:answerIn .24s ease-out}
  @keyframes answerIn{from{opacity:0;transform:translateY(5px)}}
 }
+
+/* Equal hit targets and a common icon baseline, including the AI tab. */
+.dock .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:0;padding-inline:6px}
+.dock .tabs>button[data-t]{display:grid;grid-template-rows:26px 16px;place-content:center;justify-items:center;align-items:center;gap:3px;width:100%;min-width:0;padding:4px 0;line-height:16px;letter-spacing:0}
+.dock .tabs>button[data-t]>svg,.dock .tabs>.dockAi .aiOrb svg{width:22px;height:22px}
+.dock .tabs>.dockAi .aiOrb{width:30px;height:26px;border-radius:10px}
+.dock .tabs>button>.bdg{left:calc(50% + 7px);top:3px}
+#aiOptions[open]{padding:18px 18px 0;overscroll-behavior:contain;scroll-padding-bottom:110px}
+#aiOptions .apiRow{display:flex;gap:10px;align-items:center}
+#aiOptions .apiRow>*{flex:1;min-width:0;margin:0}
+#aiOptions #aiNew{flex:none}
+#aiOptions input:read-only:not([type=checkbox]){color:var(--mut)}
+#aiOptions .apiRemember{display:flex;align-items:center;gap:8px;min-height:36px}
+.apiRemember input{width:18px;height:18px;accent-color:var(--aiAccent)}
+#aiSetupStatus,#aiFeedback{font-size:14px;line-height:1.5;margin:10px 0;overflow-wrap:anywhere}
+#aiFeedback:empty{display:none}
+#aiFeedback:not(:empty){padding:10px 12px;border-radius:12px;background:var(--aiTint);color:var(--aiAccent);font-weight:600}
+#aiFeedback[data-error=true],#aiDelete{color:var(--redink)}
+#aiHint{font-size:13px;line-height:1.55;margin:6px 0 14px}
+#aiEditor .apiFoot{position:sticky;bottom:0;margin:12px -18px 0;padding:8px 18px 16px;background:var(--card);border-top:1px solid var(--edge)}
+#aiEditor #aiSave{flex:1.4}
+#aiOptions button{min-height:42px}
+@media(max-height:490px){#aiEditor .apiFoot{position:static}}
