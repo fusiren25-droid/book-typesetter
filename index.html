@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>图书自动排版</title>
-<meta name="book-typesetter-version" content="1.3.8">
+<meta name="book-typesetter-version" content="1.3.9">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -526,9 +526,9 @@ html{touch-action:manipulation}
 
 #go{justify-content:center;text-align:center}
 </style>
-<link rel="stylesheet" href="publication.css?v=1.3.8">
+<link rel="stylesheet" href="publication.css?v=1.3.9">
 <script src="press-color.js"></script>
-<script src="publication.js?v=1.3.8"></script>
+<script src="publication.js?v=1.3.9"></script>
 </head>
 <body>
 <header class="top">
@@ -871,7 +871,7 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.3.8</p>
+    <p class="ver">版本 1.3.9</p>
   </div>
 </main>
 
@@ -998,6 +998,7 @@ html{touch-action:manipulation}
 
 <script>
 {const mq=matchMedia('(prefers-color-scheme: dark)'),sync=()=>{let ap='dark';try{ap=localStorage.getItem('bt-appear')||'dark'}catch(e){}const d=ap==='auto'?mq.matches:ap==='dark';document.documentElement.dataset.theme=d?'dark':'light';
+  document.querySelectorAll('.lens,.slens').forEach(el=>el._dirty=true);
   for(const m of document.querySelectorAll('meta[name=theme-color]'))m.content=d?'#000000':'#fafafa'};
   window.__appear=sync;sync();try{mq.addEventListener('change',sync)}catch(e){mq.addListener(sync)};addEventListener('pageshow',sync);document.addEventListener('visibilitychange',sync)}
 </script>
@@ -2148,7 +2149,7 @@ async function makePdf(interior=false,fold=false){
     if(vecOk){
       if(!window.CompressionStream||!window.DecompressionStream)throw PressColor.failure('此浏览器缺少矢量导出组件，请更新浏览器。');
       msg('msg2','正在准备字体和色彩…');
-      if(!window.VEC)await load('vec.js?v=1.3.8');
+      if(!window.VEC)await load('vec.js?v=1.3.9');
       color=await PressColor.create(mode,$('printICC').files[0],load);
       pdf=await VEC.make({color,onFallback:ch=>noteGlyph(fallbackGlyphs,ch),pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi:fold?300:phone?125:(+$('dpi').value||220),vert:snap.vert,alive:()=>book===snap&&revision===outputRevision,
         onp:(i,t)=>{fill.style.width=(i/t*100).toFixed(1)+'%';msg('msg2',`正在生成第 ${i} / ${t} 页（矢量字）`)}});
@@ -2383,7 +2384,7 @@ async function makeSpread(){
   try{
     msg('msg4','正在生成矢量封面…');
     if(!cvTouched&&COVER){const a=avgColor(COVER);if(a)$('cvcolor').value=a}
-    if(!window.VEC)await load('vec.js?v=1.3.8');
+    if(!window.VEC)await load('vec.js?v=1.3.9');
     color=await PressColor.create(mode,$('printICC').files[0],load);
     const r=drawSpread(300/72,ops);
     if(!alive())throw Error('changed');
@@ -2484,14 +2485,22 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 橡皮筋：越拉越费劲 */
 const rubber=(d,lim)=>Math.sign(d)*lim*(1-1/(Math.abs(d)/lim*.55+1));
 
-/* 玻璃里看到的东西：把底下的按钮复制一份放进玻璃里，放大一点；玻璃边缘那一圈再叠一层彩色错位的字，
-   所以只有字和图标经过玻璃边缘时才会出现彩边，空白的地方没有颜色 */
+// Only the moving glass contains a magnified, noninteractive copy of its labels.
 function glassBuild(L){const host=L.parentElement;if(!host)return;let v=L._view;
-  if(!v){v=document.createElement('div');v.className='gview';v.setAttribute('aria-hidden','true');v.inert=true;
+  if(!v){v=document.createElement('div');v.setAttribute('translate','no');v.className='gview';v.setAttribute('aria-hidden','true');v.inert=true;
     v.innerHTML='<div class="gw gl-base"><div></div></div>';L.appendChild(v);L._view=v;
-    new MutationObserver(ms=>{if(ms.some(m=>!L.contains(m.target)))L._dirty=true}).observe(host,{attributes:true,subtree:true,attributeFilter:['class','aria-selected'],childList:true});
+    new MutationObserver(ms=>{if(ms.some(m=>!L.contains(m.target)))L._dirty=true}).observe(host,{attributes:true,subtree:true,attributeFilter:['class','aria-selected'],childList:true,characterData:true});
     addEventListener('resize',()=>{L._dirty=true})}
-  const bx=L.offsetLeft,by=L.offsetTop,html=[...host.children].filter(c=>c.tagName==='BUTTON').map(b=>{const c=b.cloneNode(true),os=[b,...b.querySelectorAll('*')],cs=[c,...c.querySelectorAll('*')];
+  const bx=L.offsetLeft,by=L.offsetTop,html=[...host.children].filter(c=>c.tagName==='BUTTON').map(b=>{if(host.classList.contains('seg')){
+      const label=document.createElement('span'),g=getComputedStyle(b);
+      label.textContent=b.textContent;
+      Object.assign(label.style,{position:'absolute',display:'grid',placeItems:'center',textAlign:'center',
+        left:b.offsetLeft+'px',top:b.offsetTop+'px',width:b.offsetWidth+'px',height:b.offsetHeight+'px',
+        color:g.color,fontFamily:g.fontFamily,fontWeight:g.fontWeight,fontSize:g.fontSize,lineHeight:g.lineHeight,
+        letterSpacing:g.letterSpacing,padding:g.padding});
+      return label.outerHTML;
+    }
+    const c=b.cloneNode(true),os=[b,...b.querySelectorAll('*')],cs=[c,...c.querySelectorAll('*')];
     /* 复制品只是“画面”：去掉 id、class、data、aria 等，免得被当成真按钮；颜色和粗细照抄原来的 */
     cs.forEach((x,i)=>{const g=getComputedStyle(os[i]);for(const a of [...x.attributes])if(/^(id|class|role|tabindex|data-|aria-)/.test(a.name))x.removeAttribute(a.name);x.style.color=g.color;if(i===0||x.tagName!=='svg')x.style.fontWeight=g.fontWeight;if(os[i].classList&&os[i].classList.contains('bdg'))x.dataset.rm=1});c.querySelectorAll('[data-rm]').forEach(x=>x.remove());
     c.style.cssText+=`;position:absolute;left:${b.offsetLeft-bx}px;top:${b.offsetTop-by}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px;margin:0;min-height:0;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:center`;return c.outerHTML}).join('');
@@ -2505,7 +2514,7 @@ function glassView(L,S,mag){if(RM)return;const live=S.pop>.02;
   L._view.style.opacity=Math.min(1,S.pop*1.6).toFixed(3)}
 function Spring(el,o){const S={x:0,y:0,vx:0,vy:0,tx:0,ty:0,drag:false,press:0,raf:0,last:0,pop:0,live:false,hold:0};const host=el.parentElement;
   const K=o.k||420,C=o.c||17;
-  const draw=()=>{const v=Math.hypot(S.vx,S.vy),ang=Math.atan2(S.vy,S.vx),st=Math.min(.32,v*(o.squish||.00042));
+  const draw=()=>{const v=Math.hypot(S.vx,S.vy),ang=Math.atan2(S.vy,S.vx),st=Math.min(.19,v*(o.squish||.00042));
     /* 沿运动方向拉长、横向收窄，像一滴水 */
     const pu=Math.min(.16,Math.abs(S.y-S.ty)/75),p=1+S.press*(o.lift||.08),sx=p*(1+S.pop*(o.popx||0))*(1+st*Math.abs(Math.cos(ang))-st*.55*Math.abs(Math.sin(ang)))*(1-pu*.35),sy=p*(1+S.pop*(o.popy||0))*(1+st*Math.abs(Math.sin(ang))-st*.55*Math.abs(Math.cos(ang)))*(1+pu);
     el.style.transform=`translate(${S.x.toFixed(2)}px,${S.y.toFixed(2)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;S.sx=sx;S.sy=sy;o.onDraw&&o.onDraw(S)};
@@ -2518,6 +2527,10 @@ function Spring(el,o){const S={x:0,y:0,vx:0,vy:0,tx:0,ty:0,drag:false,press:0,ra
     S.pop+=(want-S.pop)*Math.min(1,dt*(want>S.pop?16:26));const live=S.pop>.04;
     if(live!==S.live){S.live=live;el.classList.toggle('live',live);host&&host.classList.toggle('glive',live)}
     draw();
+    // A stationary finger does not need a continuous animation loop.
+    if(S.drag&&o.decay&&S.press>.999&&S.pop>.999&&Math.hypot(S.vx,S.vy)<.25){
+      S.raf=0;S.last=0;return;
+    }
     if(S.drag||live||Math.abs(S.x-S.tx)>.05||Math.abs(S.y-S.ty)>.05||Math.abs(S.vx)>.5||Math.abs(S.vy)>.5||S.press>.01||S.pop>.004)S.raf=requestAnimationFrame(tick);
     else{S.x=S.tx;S.y=S.ty;S.vx=S.vy=0;S.press=0;S.pop=0;S.raf=0;S.last=0;draw()}};
   const go=()=>{if(!S.raf){S.last=0;S.raf=requestAnimationFrame(tick)}};
@@ -2538,11 +2551,31 @@ function Elastic(el,o){const S={x:0,y:0,vx:0,vy:0,drag:false,press:0,raf:0,last:
     else{S.x=S.y=S.vx=S.vy=S.press=0;S.raf=0;S.last=0;el.style.transform=''}};
   const go=()=>{if(RM){draw();return}if(!S.raf){S.last=0;S.raf=requestAnimationFrame(tick)}};
   S.grab=()=>{S.drag=true;go()};S.move=(x,y)=>{S.x=x;S.y=y;go()};S.drop=()=>{S.drag=false;go()};return S}
+// The navigation bar and segmented controls share the same motion and optics.
+function liquidSpring(lens){
+  return Spring(lens,{decay:true,k:545,c:31,lift:.022,squish:.000092,popx:.065,popy:.145,
+    onDraw:state=>{
+      const skew=Math.max(-1,Math.min(1,state.vx/1100));
+      lens.style.setProperty('--glint',(50-skew*32).toFixed(1)+'%');
+      glassView(lens,state,.115);
+    }});
+}
+function followGlass(spring,lens,row,x,top,dy){
+  const lo=row[0].offsetLeft-lens.offsetLeft;
+  const hi=row[row.length-1].offsetLeft+row[row.length-1].offsetWidth-lens.offsetWidth-lens.offsetLeft;
+  const raw=x-lens.offsetLeft-lens.offsetWidth/2;
+  const pos=raw<lo?lo+rubber(raw-lo,10):raw>hi?hi+rubber(raw-hi,10):raw;
+  spring.move(pos,top+rubber(dy,7));
+}
+function releaseGlass(spring){
+  spring.vx=Math.max(-520,Math.min(520,spring.vx));
+  spring.vy=0;
+  spring.drop();
+}
 // The lens only draws. Selection always comes from a real tab or release hit test.
 tabGlass=(()=>{
   const lens=$('tabLens');
-  const spring=Spring(lens,{decay:true,k:520,c:30,lift:.035,squish:.00015,popx:.11,popy:.24,
-    onDraw:state=>glassView(lens,state,.15)});
+  const spring=liquidSpring(lens);
   const left=b=>b.offsetLeft-lens.offsetLeft;
   function align(snap=false){
     const active=tabs.find(b=>b.getAttribute('aria-selected')==='true');
@@ -2553,16 +2586,11 @@ tabGlass=(()=>{
   function follow(clientX,dy){
     if(RM)return;
     const rect=tabBar.getBoundingClientRect();
-    const raw=clientX-rect.left-tabBar.clientLeft-lens.offsetLeft-lens.offsetWidth/2;
-    const min=left(tabs[0]),max=left(tabs[tabs.length-1]);
-    const x=raw<min?min+rubber(raw-min,10):raw>max?max+rubber(raw-max,10):raw;
-    spring.move(x,rubber(dy,10));
+    followGlass(spring,lens,tabs,clientX-rect.left-tabBar.clientLeft,0,dy);
   }
   function release(){
     if(RM)return;
-    spring.vx=Math.max(-650,Math.min(650,spring.vx));
-    spring.vy=0;
-    spring.drop();
+    releaseGlass(spring);
     align();
   }
   const resize=()=>{lens._dirty=true;align(true)};
@@ -2580,38 +2608,115 @@ tabGlass=(()=>{
   F.addEventListener('click',e=>{if(justDragged){e.stopImmediatePropagation();e.preventDefault()}},true)}
 
 /* ---------- 分段按钮的玻璃滑块：点哪格就弹过去；按住选中那格可以左右拖，松手停在最近的一格 ---------- */
-function segLens(seg){if(seg._lens||!seg.querySelector('button'))return;const L=document.createElement('span');L.className='slens';L.setAttribute('aria-hidden','true');seg.prepend(L);seg.classList.add('lg');seg._lens=L;
-  const SP=Spring(L,{k:600,c:32,lift:.03,squish:.0001,popx:.1,popy:.3}),btns=()=>[...seg.children].filter(x=>x.tagName==='BUTTON');
-  const place=now=>{const b=seg.querySelector('button.on');if(!b||!seg.offsetWidth){if(!b)L.style.opacity='0';return}
-    const first=L.style.opacity!=='1';L.style.width=b.offsetWidth+'px';L.style.height=b.offsetHeight+'px';SP.to(b.offsetLeft,b.offsetTop,now||first);L.style.opacity='1'};
+function segLens(seg){
+  if(seg._lens||!seg.querySelector('button'))return;
+  const lens=document.createElement('span');
+  lens.className='slens';
+  lens.inert=true;
+  lens.setAttribute('aria-hidden','true');
+  seg.prepend(lens);
+  seg.classList.add('lg');
+  seg._lens=lens;
+  const spring=liquidSpring(lens);
+  const buttons=()=>Array.from(seg.children).filter(b=>b.tagName==='BUTTON'&&!b.disabled&&b.offsetWidth);
+  const active=()=>seg.querySelector(':scope > button.on');
+  let gesture=null,suppress=false;
+  function place(snap=false){
+    if(gesture?.moved)return;
+    const b=active();
+    if(!b||!b.offsetWidth){lens.style.opacity='0';return}
+    const first=lens.style.opacity!=='1';
+    lens.style.width=b.offsetWidth+'px';
+    lens.style.height=b.offsetHeight+'px';
+    spring.to(b.offsetLeft,b.offsetTop,snap||first);
+    lens.style.opacity='1';
+  }
   seg._place=place;
-  new MutationObserver(()=>place()).observe(seg,{attributes:true,subtree:true,attributeFilter:['class']});
-  try{new ResizeObserver(()=>place(true)).observe(seg)}catch(e){}
-  let st=null,just=false;
-  let pick=null;const near=()=>{const cx=SP.x+L.offsetWidth/2;let best=null,bd=1e9;for(const b of btns()){const d=Math.abs(b.offsetLeft+b.offsetWidth/2-cx);if(d<bd){bd=d;best=b}}return best};
-  seg.addEventListener('pointerdown',e=>{if(e.button)return;const on=seg.querySelector('button.on'),b=e.target.closest('button');if(!on||b!==on)return;st={x:e.clientX,y:e.clientY,id:e.pointerId,ox:SP.x,moved:false};SP.grab()});
-  seg.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.moved&&Math.abs(dx)<6)return;
-    if(!st.moved){st.moved=true;try{seg.setPointerCapture(e.pointerId)}catch(_){}}
-    const max=seg.clientWidth-L.offsetWidth-3,raw=st.ox+dx,x=raw<3?3+rubber(raw-3,8):raw>max?max+rubber(raw-max,8):raw;SP.move(x,(seg.querySelector('button.on')||{offsetTop:0}).offsetTop+rubber(dy,5));
-    const n=near();for(const b of btns())b.classList.toggle('hov',b===n&&!b.classList.contains('on'))});
-  const end=e=>{if(!st||e.pointerId!==st.id)return;const moved=st.moved;st=null;SP.drop();for(const b of btns())b.classList.remove('hov');
-    if(moved){const n=near(),on=seg.querySelector('button.on');if(n&&n!==on)pick(n);else place();just=true;setTimeout(()=>just=false,0)}else place()};
-  seg.addEventListener('pointerup',end);seg.addEventListener('pointercancel',end);
-  const HEAVY=/^(themeseg|colseg|vcol|dirseg|mode|presets)$/.test(seg.id);
-  pick=n=>{for(const b of btns())b.classList.toggle('on',b===n);place();const fire=()=>{seg._pass=true;try{n.click()}finally{seg._pass=false}};
-    if(!HEAVY){fire();return}const t0=performance.now(),wait=()=>{if((SP.pop<.02&&Math.abs(SP.x-SP.tx)<.5)||performance.now()-t0>900)setTimeout(fire,30);else requestAnimationFrame(wait)};requestAnimationFrame(wait)};
-  seg.addEventListener('click',e=>{if(seg._pass)return;if(just){e.stopImmediatePropagation();e.preventDefault();return}
-    const b=e.target.closest('button');if(!b||b.classList.contains('on'))return;e.stopImmediatePropagation();pick(b)},true);
-  seg._pick=pick;place(true)}
+  new MutationObserver(changes=>{
+    if(changes.some(m=>m.target.parentElement===seg&&m.target.tagName==='BUTTON'))place();
+  }).observe(seg,{attributes:true,subtree:true,attributeFilter:['class']});
+  if(window.ResizeObserver)new ResizeObserver(()=>{lens._dirty=true;place(true)}).observe(seg);
+  function target(x){
+    const row=buttons();
+    if(!row.length)return null;
+    return row.reduce((best,b)=>Math.abs(x-b.offsetLeft-b.offsetWidth/2)<Math.abs(x-best.offsetLeft-best.offsetWidth/2)?b:best);
+  }
+  seg.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('button');
+    if(e.button||!e.isPrimary||!b||b.disabled||!active())return;
+    suppress=false;
+    gesture={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  });
+  seg.addEventListener('pointermove',e=>{
+    if(gesture?.id!==e.pointerId)return;
+    const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+    if(!gesture.moved){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;
+      if(Math.abs(dy)>=Math.abs(dx)){gesture=null;return}
+      try{seg.setPointerCapture(e.pointerId)}catch{gesture=null;return}
+      gesture.moved=true;
+      if(!RM)spring.grab();
+    }
+    const x=e.clientX-seg.getBoundingClientRect().left-seg.clientLeft;
+    const row=buttons(),next=target(x);
+    if(!next)return;
+    if(!RM)followGlass(spring,lens,row,x,active()?.offsetTop||0,dy);
+    for(const b of row)b.classList.toggle('hov',b===next);
+  });
+  function end(e){
+    if(!gesture||e.pointerId!==gesture.id)return;
+    if(e.type==='lostpointercapture'&&e.target!==seg)return;
+    const moved=gesture.moved;
+    gesture=null;
+    if(!moved)return;
+    if(!RM)releaseGlass(spring);
+    for(const b of buttons())b.classList.remove('hov');
+    const rect=seg.getBoundingClientRect();
+    const valid=e.type==='pointerup'&&e.clientY>=rect.top&&e.clientY<=rect.bottom&&e.clientX>=rect.left&&e.clientX<=rect.right;
+    const next=valid&&target(e.clientX-rect.left-seg.clientLeft);
+    // Native click handlers remain the only writers of the selected value.
+    if(next&&next!==active())next.click();
+    place();
+    suppress=true;
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])seg.addEventListener(type,end);
+  window.addEventListener('blur',()=>{if(gesture)end({type:'blur',pointerId:gesture.id})});
+  seg.addEventListener('click',e=>{
+    if(suppress&&e.detail){e.stopImmediatePropagation();e.preventDefault()}
+    suppress=false;
+  },true);
+  place(true);
+}
 document.querySelectorAll('.seg').forEach(segLens);
 
-/* 顶栏两块玻璃：按住在原地上下左右拉，松手弹回；拉过就不触发里面的按钮 */
-for(const P of document.querySelectorAll('.tpill')){const L=P.classList.contains('tl'),ES=Elastic(P,{travel:L?2.5:5,stretch:L?.1:.08,span:L?260:220,lift:.06,k:640,c:25});let st=null,dragged=false;
-  P.addEventListener('pointerdown',e=>{if(e.button)return;st={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};ES.grab()});
-  addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.moved&&Math.hypot(dx,dy)<6)return;st.moved=true;ES.move(dx,dy)});
-  const end=e=>{if(!st||e.pointerId!==st.id)return;if(st.moved){dragged=true;setTimeout(()=>dragged=false,0)}st=null;ES.drop()};
-  addEventListener('pointerup',end);addEventListener('pointercancel',end);
-  P.addEventListener('click',e=>{if(dragged){e.stopImmediatePropagation();e.preventDefault()}},true)}
+// Action groups stretch as one surface. Only taps invoke an action.
+for(const rail of document.querySelectorAll('.tpill,#menu .sideFoot>div')){
+  const spring=Elastic(rail,{travel:6,stretch:.065,span:220,lift:.035,k:570,c:29});
+  let hold=null,dragged=false;
+  rail.addEventListener('pointerdown',e=>{
+    if(e.button||!e.isPrimary)return;
+    dragged=false;
+    hold={x:e.clientX,y:e.clientY,id:e.pointerId};
+    if(!RM)spring.grab();
+  });
+  addEventListener('pointermove',e=>{
+    if(hold?.id!==e.pointerId)return;
+    const dx=e.clientX-hold.x,dy=e.clientY-hold.y;
+    if(!dragged&&Math.hypot(dx,dy)<8)return;
+    dragged=true;
+    if(!RM)spring.move(dx,dy);
+  });
+  function end(e){
+    if(!hold||(e.type!=='blur'&&hold.id!==e.pointerId))return;
+    hold=null;
+    if(!RM)spring.drop();
+  }
+  for(const type of ['pointerup','pointercancel','blur'])addEventListener(type,end);
+  rail.addEventListener('click',e=>{
+    if(dragged&&e.detail){e.stopImmediatePropagation();e.preventDefault()}
+    dragged=false;
+  },true);
+}
 
 /* ---------- 版面：上下展开，标题行上显示现在的设置 ---------- */
 const THH={plain:'简约：章标题居中，下面一条短线。',lit:'文学：章号小字在上，标题居中，留白多，页眉不加线，适合小说、散文。',biz:'商业：大号数字章号，标题靠左，整条粗线，节标题前有竖条，适合商业、管理类。',classic:'古典：章号两边各一条线，标题下一个小菱形，页眉双线，适合历史、文化类。'};
@@ -2637,7 +2742,7 @@ function sums(){const g=id=>$(id).value,on=id=>$(id).checked;try{exSync()}catch(
   for(let k=0;k<2;k++){const d=box[k],i=d.firstChild,inn=+g('mi')/w*bw,outM=+g('mo')/w*bw;d.style.height=bh+'px';
     Object.assign(i.style,{top:(+g('mt')/h*bh)+'px',bottom:(+g('mb')/h*bh)+'px',left:(k?inn:outM)+'px',right:(k?outM:inn)+'px'})}}
 const ACC=[...document.querySelectorAll('details.acc')],EASE='cubic-bezier(.22,.8,.26,1)';
-function accSet(d,open){const b=d.querySelector('.accb'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function accSet(d,open){const b=d.querySelector('.accb'),reduce=RM||!b.animate;
   if(d._a){d._a.cancel();d._a=null}
   if(open===d.open&&!d._closing)return;
   if(open){d._closing=false;d.open=true;
@@ -3044,7 +3149,7 @@ const I18N_MO=new MutationObserver(ms=>{if(UIL.cur==='zh-Hans'&&!UIL.restoring)r
 I18N_MO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_AT});
 const DOCT=document.title;
 async function setLang(l,quiet){if(l==='zh-Hant'&&!UIL.cc){try{await load(LIB.occ);UIL.cc=window.OpenCC.Converter({from:'cn',to:'tw'})}catch(e){if(!quiet)toast('繁體词库没加载成功，请稍后再试');l='zh-Hans'}}
-  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.3.8';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.3.9';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     const E=window.I18N_EN;UIL.en={d:E.d,s:E.s,rx:E.r.map(([a,b])=>[new RegExp(a),b])}}catch(e){if(!quiet)toast('English 词表没加载成功，请稍后再试');l='zh-Hans'}}
   UIL.cur=l;UIL.cache.clear();try{localStorage.setItem('bt-lang',l)}catch(e){}
   document.documentElement.lang=l==='en'?'en':l==='zh-Hant'?'zh-TW':'zh-CN';i18nTree(document.body);document.title=trText(DOCT);
@@ -3112,7 +3217,7 @@ const closeMenu=()=>{
 // Follow the pointer on the glass shell without catching clicks or tab drags.
 {
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  const shell='.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div';
+  const shell='.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div,.seg.lg';
   function glow(e){
     if(motion.matches)return;
     const el=e.target.closest?.(shell);
@@ -3122,11 +3227,11 @@ const closeMenu=()=>{
     el.style.setProperty('--shine-y',Math.round(e.clientY-box.top)+'px');
   }
   document.addEventListener('pointerdown',glow,{passive:true});
-  document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')glow(e)},{passive:true});
+  document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)glow(e)},{passive:true});
   const pane=$('menu').firstElementChild;
   let swipe;
   pane.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.pointerType!=='touch'||e.target.closest('input,select,label,textarea,.seg'))return;
+    if(!e.isPrimary||e.pointerType!=='touch'||e.target.closest('input,select,label,textarea,.seg,.sideFoot'))return;
     swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
   });
   pane.addEventListener('pointermove',e=>{

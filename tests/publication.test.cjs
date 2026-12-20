@@ -178,3 +178,34 @@ test('页序图排除封面衬页，保留前置页，匹配章首、插图和�
   assert.ok(rows[2].chapter&&rows[2].image&&!rows[2].short);
   assert.ok(rows[3].blank&&rows[4].short);
 });
+test('分段玻璃只在水平拖动后松手选中，取消、越界和纵向滑动不更改选项',()=>{
+  const html=fs.readFileSync('index.html','utf8');
+  const src=html.slice(html.indexOf('function segLens('),html.indexOf("document.querySelectorAll('.seg').forEach(segLens)"));
+  for(const RM of [false,true]){
+    let selected=0,clicks=0;
+    const handlers={},buttons=[0,1,2].map(i=>({
+      tagName:'BUTTON',offsetWidth:100,offsetHeight:40,offsetLeft:i*100,offsetTop:4,
+      closest(){return this},click(){selected=i;clicks++},classList:{toggle(){},remove(){}}
+    }));
+    const seg={children:buttons,querySelector:()=>buttons[selected],classList:{add(){}},
+      getBoundingClientRect:()=>({left:0,right:300,top:0,bottom:48}),clientLeft:0,
+      setPointerCapture(){},prepend(){},addEventListener(k,fn){handlers[k]=fn}};
+    const init=vm.runInNewContext(src+';segLens',{RM,window:{addEventListener(){}},
+      document:{createElement:()=>({style:{},setAttribute(){}})},MutationObserver:class{observe(){}},
+      liquidSpring:()=>({to(){},grab(){}}),followGlass(){},releaseGlass(){}});
+    init(seg);
+    function send(type,x,y=20){
+      handlers[type]({type,target:type==='pointerdown'?buttons[selected]:seg,
+        clientX:x,clientY:y,pointerId:1,isPrimary:true,button:0});
+    }
+    for(const type of ['pointercancel','lostpointercapture']){
+      send('pointerdown',40);send('pointermove',230);send(type,230);
+      assert.equal(clicks,0);
+    }
+    send('pointerdown',40);send('pointermove',50,90);send('pointerup',260);
+    send('pointerdown',40);send('pointermove',210);send('pointerup',240,60);
+    assert.equal(clicks,0);
+    send('pointerdown',40);send('pointermove',250);send('pointermove',130);send('pointerup',140);
+    assert.equal(clicks,1);assert.equal(selected,1);
+  }
+});

@@ -176,20 +176,6 @@ main textarea,main input:is([type=text],[type=number]),#outlineQuery{background:
 main.wrap > [role=tabpanel]{scroll-margin-top:calc(78px + env(safe-area-inset-top))}
 .dock .tabs{position:relative;isolation:isolate}
 #tabLens,#tabLens *{pointer-events:none!important}
-#tabLens{
- background:linear-gradient(155deg,#ffffff52,transparent 65%),var(--soft)!important;
- box-shadow:inset 0 1px 1px #ffffff8c,inset 0 -1px 2px #444aa229,0 2px 6px #23265114!important;
- transition:none!important;
-}
-#tabLens.live{
- background:linear-gradient(150deg,#ffffff7a,#a6aff432 52%,#ffffff42)!important;
- box-shadow:inset 0 1.5px 1px #ffffffd9,inset 0 -1.5px 2px #818bd694,0 4px 14px #2326512b!important;
- -webkit-backdrop-filter:blur(5px) saturate(150%);backdrop-filter:blur(5px) saturate(150%);
-}
-#tabLens .gview{background:var(--gl)}
-:root[data-theme=dark] #tabLens{background:linear-gradient(145deg,#ffffff23,#ffffff12),var(--soft)!important}
-:root[data-theme=dark] #tabLens.live{background:linear-gradient(145deg,#ffffff3d,#ffffff29)!important}
-
 /* Sidebar actions share one piece of glass in Safari and the installed app. */
 .sideFoot>div{
  display:grid;grid-template-columns:minmax(0,1.66fr) repeat(2,minmax(44px,1fr));
@@ -209,10 +195,10 @@ main.wrap > [role=tabpanel]{scroll-margin-top:calc(78px + env(safe-area-inset-to
 /* One fullscreen sampling layer per surface, no second filter inside it.
    The footer sits outside the scrolling content; no sticky gradient rectangle. */
 :root{
- --overlay-wash:#e8e8e89e;
- --menu-wash:linear-gradient(90deg,#fafafae3,#f7f7f7c2 53%,#f6f6f6ab);
- --dialog-face:linear-gradient(165deg,#ffffffdf,#f1f1f1d8);
- --tray-face:linear-gradient(170deg,#ffffffbc,#f1f1f1b5);
+ --overlay-wash:#a1b3ca53;
+ --menu-wash:linear-gradient(90deg,#f8fbffb8,#e7eef880 53%,#e3eaf547);
+ --dialog-face:linear-gradient(165deg,#ffffffbf,#f4f8ff9e);
+ --tray-face:linear-gradient(170deg,#ffffffa6,#dbe6f271);
  --overlap-line:#11111127;
  --surface-ease:cubic-bezier(.21,.76,.26,1);
 }
@@ -306,7 +292,7 @@ body > .guide{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-
 /* Clear, achromatic glass edge. The editor dock still has its sliding lens;
    blurring happens on the shell, not on the moving tab highlight. */
 :root{
- --chrome-face:linear-gradient(165deg,#ffffffe6,#f0f0f0b0);
+ --chrome-face:linear-gradient(165deg,#ffffffa8,#eef6ff61 52%,#dae6f27a);
  --chrome-edge:#15151523;
  --chrome-reflection:#ffffffcd;
 }
@@ -319,13 +305,69 @@ body > .guide{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-
  background:var(--chrome-face);border-color:var(--chrome-edge);
  box-shadow:inset 0 1px 1px var(--chrome-reflection),inset 0 -1px 1px #ffffff10,0 2px 8px #00000013;
 }
-#tabLens,#tabLens.live{
- -webkit-backdrop-filter:none;backdrop-filter:none;
- background:linear-gradient(140deg,#ffffff52,#ffffff13 70%),var(--soft)!important;
- box-shadow:inset 0 1px 1px #ffffff60,inset 0 -1px 1px #00000020!important;
+/* Recessed track, floating selection and a moving highlight share a palette. */
+:root{
+ --rail:linear-gradient(158deg,#ffffff65,#c1d1e03b 56%,#ffffff40),#738ba61f;
+ --rim-lit:#ffffffed;
+ --rim-shade:#475f7b32;
+ --reflection:#ffffffc7;
+ --lens-face:linear-gradient(170deg,#ffffffed,#ffffff92 52%,#f3f9ffb8);
+ --lens-text:#f6faff;
+ --lens-shadow:0 3px 9px #2f466526,0 1px 2px #243b5421;
 }
-:root[data-theme=dark] #tabLens,:root[data-theme=dark] #tabLens.live{
- background:linear-gradient(150deg,#ffffff20,#ffffff0c 75%),var(--soft)!important;
+:root[data-theme=dark],.vbar{
+ --rail:linear-gradient(158deg,#ffffff19,#ffffff08 56%,#ffffff10),#11111559;
+ --rim-lit:#ffffff49;
+ --rim-shade:#00000047;
+ --reflection:#ffffff50;
+ --lens-face:linear-gradient(165deg,#ffffff39,#ffffff13 55%,#ffffff21);
+ --lens-text:#37373a;
+ --lens-shadow:0 3px 9px #0003,0 1px 2px #0002;
+}
+:root[data-theme=light]:not(.opaque) body{
+ background-color:#f3f6fa;
+ background-image:radial-gradient(ellipse at 4% 0%,#cfdef48c,transparent 53%),
+   radial-gradient(ellipse at 95% 22%,#ffead787,transparent 48%),
+   radial-gradient(ellipse at 75% 100%,#d8daef96,transparent 56%);
+ background-attachment:fixed;
+ min-height:100vh;
+}
+:root[data-theme=light] :is(.top .glass,.dock .glass,#menu .sideFoot>div){
+ box-shadow:inset 0 1px 1px var(--rim-lit),inset 0 -1px 1px #748ca323,
+    0 7px 23px #2b466219,0 1px 4px #263b5212;
+}
+.seg.lg,#edmode.lg{
+ border-radius:999px;padding:4px;isolation:isolate;touch-action:pan-y pinch-zoom;
+ background:var(--rail);border:1px solid var(--edge);
+ box-shadow:inset 0 1px 3px var(--rim-shade),0 1px 1px var(--rim-lit);
+}
+main .seg.lg{
+ -webkit-backdrop-filter:blur(18px) saturate(136%);
+ backdrop-filter:blur(18px) saturate(136%);
+}
+main .seg.lg>button.hov,main .seg.lg>button.on,#menu .seg.lg>button.on{color:var(--redink)}
+.seg.lg>.slens,.seg.lg>.slens *{pointer-events:none!important}
+#tabLens,.seg.lg>.slens{
+ border-radius:999px;
+ background:var(--lens-face)!important;
+ box-shadow:inset 0 0 0 1px var(--rim-lit),inset 0 -1.5px 2px var(--rim-shade),var(--lens-shadow)!important;
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+#tabLens{transition:none!important}
+:is(#tabLens,.slens)::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(ellipse 55% 36% at var(--glint,32%) 0%,var(--reflection),transparent),
+   radial-gradient(ellipse 52% 28% at calc(100% - var(--glint,32%)) 100%,var(--reflection),transparent);
+ box-shadow:inset 0 0 0 1px var(--rim-lit);
+}
+#tabLens.live,.seg.lg>.slens.live{
+ box-shadow:inset 0 1px 2px var(--rim-lit),0 5px 14px var(--rim-shade),var(--lens-shadow)!important;
+}
+#tabLens .gview,.seg.lg>.slens .gview{background:var(--lens-text);box-shadow:inset 0 -2px 5px var(--rim-shade)}
+:root.opaque :is(.seg.lg,#edmode.lg){background:var(--field);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root.opaque :is(#tabLens,.slens){background:var(--lens-text)!important}
+@media(prefers-reduced-motion:reduce){
+  #tabLens,.seg.lg>.slens{transition:none!important}
 }
 #menu #sideImport{color:var(--ink);font-weight:500}
 :root.opaque{
@@ -388,14 +430,14 @@ body > .guide{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-
 #goAdvanced{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 2px;font:inherit;font-weight:550;color:var(--redink);text-decoration:none}
 
 /* One moving reflection per surface. Keep the sliding tab lens independent. */
-#menu .sideFoot>div{position:relative}
-:is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div)::after{
+#menu .sideFoot>div{position:relative;touch-action:pan-y pinch-zoom}
+:is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div,.seg.lg)::after{
  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
- background:radial-gradient(95px circle at var(--shine-x,30%) var(--shine-y,0%),#ffffff39,transparent);
+ background:radial-gradient(95px circle at var(--shine-x,30%) var(--shine-y,0%),var(--reflection),transparent);
  box-shadow:inset 0 1px 1px #ffffff45,inset 0 -1px 1px #ffffff12;
- opacity:.32;transition:opacity .3s ease;
+ opacity:.22;transition:opacity .25s ease;mix-blend-mode:soft-light;
 }
-:is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div):active::after{opacity:1}
+:is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div,.seg.lg):active::after{opacity:1}
 #menu>.sheetbox{touch-action:pan-y pinch-zoom}
 #pageMap{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-block:14px}
 #pageMap button{
@@ -414,7 +456,7 @@ body > .guide{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-
 #folio .row button{padding-inline:12px;white-space:nowrap}
 #estimate .two{row-gap:6px}
 @media(hover:hover){
- :is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div):hover::after{opacity:.85}
+ :is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div,.seg.lg):hover::after{opacity:.85}
  #pageMap button:hover,#menu .sideAction:enabled:hover{background:var(--soft)}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -427,6 +469,6 @@ body > .guide{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-
  details[open]>.accb{animation:bt-sheet-content .23s var(--surface-ease)}
 }
 @media(prefers-reduced-motion:reduce){
- :is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div)::after{transition:none}
+ :is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div,.seg.lg)::after{transition:none}
 }
-:root.opaque :is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div)::after{display:none}
+:root.opaque :is(.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div,.seg.lg)::after{display:none}
