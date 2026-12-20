@@ -303,3 +303,44 @@ test('模型提出的改稿拒绝含糊或重叠引文，保留字面内容',()=
  assert.equal(api.rewrite(part.text,api.verifiedEdits(part,d.edits)),'$&\n<书>春天很美。');
  assert.throws(()=>api.modelData('{"edits":['));
 });
+test('自动范围覆盖截图原话、繁体与无关键词追问，问候不送稿',()=>{
+  for(const q of ['我书里的主角是谁？','我書裡的主角是誰？','他后来为什么搬家','她有没有说谎','把上一次说的整理成表'])assert.equal(api.needsBook(q),true);
+  assert.equal(api.needsBook('你是谁？'),false);
+  const part={text:'主角陆遥是一名修书匠。'};
+  for(const local of [true,false]){
+    const msg=api.readerMessages('我书里的主角是谁？',part,local,[]);
+    assert.match(msg.at(-1).content,/陆遥/);
+    assert.match(msg.at(-1).content,/我书里的主角是谁/);
+  }
+});
+test('操作名称受限，不能让模型访问密钥、清空书稿、运行脚本或请求任意链接',()=>{
+  for(const id of ['aiKey','aiSave','clr','reset','revert','fetch','eval','__proto__','constructor']) {
+    assert.throws(()=>api.commandList([id]));
+    assert.throws(()=>api.controlChanges(()=>({}),{[id]:'x'}));
+  }
+  assert.throws(()=>api.commandList(new Array(13).fill('pdf')));
+  assert.equal(api.commandList(['cost','preflight','pdf']).join(),'cost,preflight,pdf');
+  assert.equal(api.directCommands('先印前检查，然后生成 PDF').join(),'preflight,pdf');
+  assert.equal(api.directCommands('不要生成 PDF').length,0);
+  assert.equal(api.directCommands('检查语病').length,0);
+});
+test('工具参数都有对应控件，页面未向模型提供密码字段',()=>{
+  const html=fs.readFileSync('index.html','utf8');
+  for(const key of Object.keys(api.taskSettings)){
+    assert.ok(html.includes('id="'+key+'"'),key);
+    assert.ok(!key.startsWith('ai'));
+  }
+});
+test('成本工具须使用用户给出的印量，不接受无关参数',()=>{
+  const task=api.estimateData('{"reply":"林南星","cost":500}','按500册试算成本');
+  assert.equal(task.steps[0],'cost');assert.equal(task.config.printCopies,500);
+  assert.throws(()=>api.estimateData('{"cost":5000}','按500册试算成本'));
+  assert.throws(()=>api.estimateData('{"cost":-1}','按500册试算成本'));
+});
+test('组合任务由模型决定工具，印量直接读取用户原文',()=>{
+ const d=api.estimateData('{"reply":"林南星","tool":"cost"}','我书里的主角是谁？按500册试算成本。');
+ assert.equal(d.config.printCopies,500);
+ assert.equal(d.steps[0],'cost');
+ assert.equal(d.reply,'林南星');
+ assert.throws(()=>api.estimateData('{"tool":"cost"}','分别印100册和500册'));
+});
