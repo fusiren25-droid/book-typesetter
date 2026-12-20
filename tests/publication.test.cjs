@@ -101,12 +101,12 @@ test('脱机加载嵌入的 Little CMS，并按指定测试配置转换颜色',a
 test('底栏快速切换、取消手势和触摸捕获转移',()=>{
   const html=fs.readFileSync('index.html','utf8');
   const source=html.slice(html.indexOf('const tabBar='),html.indexOf('/* 三步引导'));
-  const handlers={},panels={bookHero:{}},location={hash:''};
+  let reads=0;const handlers={},panels={bookHero:{}},location={hash:''};
   const buttons=['file','copy','ai','text','out'].map((t,i)=>{
     panels['p-'+t]={setAttribute(){},scrollIntoView(){}};
-    return {dataset:{t},classList:{toggle(){},remove(){}},focus(){},getAttribute(k){return this[k]},
+    return {dataset:{t},classList:{add(){},toggle(){},remove(){}},focus(){},getAttribute(k){return this[k]},
       setAttribute(k,v){this[k]=String(v)},addEventListener(k,fn){this[k]=fn},
-      getBoundingClientRect:()=>({left:70*i,right:70*(i+1)})};
+      getBoundingClientRect(){reads++;return {left:70*i,right:70*(i+1)}}};
   });
   const bar={querySelectorAll:()=>buttons,addEventListener(k,fn){handlers[k]=fn},
     getBoundingClientRect:()=>({top:400,bottom:455}),setPointerCapture(){}};
@@ -121,7 +121,7 @@ test('底栏快速切换、取消手势和触摸捕获转移',()=>{
   for(let i=0;i<10;i++)for(const button of buttons){button.click();check(button.dataset.t)}
   buttons[0].click();
   const send=(k,x,y=420)=>handlers[k]({target:{closest:()=>buttons[0]},pointerId:1,isPrimary:true,button:0,clientX:x,clientY:y});
-  send('pointerdown',20);send('pointermove',225);send('pointercancel',225);check('file');
+  send('pointerdown',20);send('pointermove',225);reads=0;for(let i=0;i<120;i++)send('pointermove',20+i*2);assert.equal(reads,0);send('pointercancel',225);check('file');
   send('pointerdown',20);send('pointermove',25,450);send('pointerup',166);check('file');
   send('pointerdown',20);send('pointermove',85);send('lostpointercapture',85);send('pointerup',155);check('ai');
   assert.equal(panels.bookHero.hidden,true);
@@ -185,16 +185,16 @@ test('页序图排除封面衬页，保留前置页，匹配章首、插图和�
 });
 test('分段玻璃只在水平拖动后松手选中，取消、越界和纵向滑动不更改选项',()=>{
   const html=fs.readFileSync('index.html','utf8');
-  const src=html.slice(html.indexOf('function segLens('),html.indexOf("document.querySelectorAll('.seg').forEach(segLens)"));
+  const src=html.slice(html.indexOf('function glassTrack('),html.indexOf('function followGlass('))+html.slice(html.indexOf('function segLens('),html.indexOf("document.querySelectorAll('.seg').forEach(segLens)"));
   for(const RM of [false,true]){
     let selected=0,clicks=0;
     const handlers={},buttons=[0,1,2].map(i=>({
       tagName:'BUTTON',offsetWidth:100,offsetHeight:40,offsetLeft:i*100,offsetTop:4,
-      closest(){return this},click(){selected=i;clicks++},classList:{toggle(){},remove(){}}
+      closest(){return this},click(){selected=i;clicks++},classList:{add(){},toggle(){},remove(){}}
     }));
     const seg={children:buttons,querySelector:()=>buttons[selected],classList:{add(){}},
       getBoundingClientRect:()=>({left:0,right:300,top:0,bottom:48}),clientLeft:0,
-      setPointerCapture(){},prepend(){},addEventListener(k,fn){handlers[k]=fn}};
+      setPointerCapture(){},prepend(lens){lens.parentElement=this;lens.offsetWidth=100;lens.offsetLeft=0},addEventListener(k,fn){handlers[k]=fn}};
     const init=vm.runInNewContext(src+';segLens',{RM,window:{addEventListener(){}},
       document:{createElement:()=>({style:{},setAttribute(){}})},MutationObserver:class{observe(){}},
       liquidSpring:()=>({to(){},grab(){}}),followGlass(){},releaseGlass(){}});

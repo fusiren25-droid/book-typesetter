@@ -34,15 +34,20 @@ test('顶部切换模型，跨服务清空令牌，保留非敏感网关配置',
  const $=id=>nodes[id]??={value:'',selectedOptions:[{text:'离线指令'}],replaceChildren(){},setAttribute(){},addEventListener(){}};
  c.window.addEventListener=()=>{};
  const mode=$('aiEngine');
+ mode.querySelectorAll=()=>[];
  mode.value='rules';
  api.init({$});
  function select(value,text){
    mode.value=value;mode.selectedOptions[0].text=text;mode.onchange();
  }
- select('deep','DeepSeek Flash');
+ assert.ok(html.indexOf('id="aiOpenSettings"')>html.indexOf('id="sideSettings"'));
+ assert.equal($('aiService').value,'');
+ $('aiService').value='deep';$('aiService').onchange();
+ assert.equal(mode.value,'deep');
  assert.equal($('aiModel').value,'deepseek-flash');
  $('aiKey').value='example';
  select('deepPro','DeepSeek Pro');
+ assert.equal($('aiService').value,'deepPro');
  assert.equal($('aiMode').textContent,'DeepSeek Pro');
  assert.equal($('aiModel').value,'deepseek-v4-pro');
  assert.equal($('aiKey').value,'example');

@@ -556,8 +556,11 @@ body.writing #editRail{flex:none}
 #fab .previewCount{display:none}
 @media(min-width:600px){#fab.b{grid-auto-flow:column;gap:6px;padding-inline:10px}#fab .previewCount{display:inline;font-size:11px;color:var(--mut);white-space:nowrap}}
 @media(max-width:350px){.top .tpill.tr #go{padding-inline:8px}.bar1{gap:6px}.dock .tabs{gap:1px}}
-#aiOpenSettings,#aiRun{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--edge);cursor:pointer}
-#aiOpenSettings{color:var(--ink);background:var(--chrome-face)}
+#aiRun{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--edge);cursor:pointer}
+#menu #aiOpenSettings{width:100%;min-height:48px;display:flex;align-items:center;gap:9px;padding:10px 12px;margin:4px 0 12px;border:1px solid var(--aiBorder);background:var(--aiTint);border-radius:16px;color:var(--ink);font-size:16px}
+#aiOpenSettings svg{flex:none;color:var(--aiAccent)}
+#aiOpenSettings .chev{transform:rotate(-45deg)}
+#menu #aiOpenSettings:active{opacity:.72}
 #aiOpenSettings svg,#aiRun svg{width:20px;height:20px}
 #aiInput{display:flex;align-items:center;gap:6px;border-radius:32px;padding:5px 5px 5px 14px;background:var(--chrome-face);border:1px solid var(--overlap-line)}
 #aiInput:focus-within{border-color:var(--mut)}
@@ -597,12 +600,12 @@ main.wrap>#p-ai:not([hidden]){grid-column:1/-1;min-width:0}
 #bookHero[hidden]{display:none!important}
 #assistant{margin:auto;width:min(100%,694px);display:flex;flex-direction:column;min-height:calc(100vh - 192px);min-height:calc(100dvh - 192px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
 .aiHead{display:flex;gap:8px;align-items:center;min-width:0;padding-top:4px}
-.enginePill,#aiReset,#aiOpenSettings,#aiInput,#aiOptions[open]{
+.enginePill,#aiReset,#aiInput,#aiOptions[open]{
  background:var(--chrome-face);border:1px solid var(--edge);
  -webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);
  box-shadow:0 3px 14px #1016410b
 }
-.enginePill{display:flex;gap:8px;align-items:center;position:relative;min-height:44px;min-width:0;max-width:calc(100% - 108px);border-radius:28px;padding:0 16px;color:var(--ink);font-weight:550;font-size:16px}
+.enginePill{display:flex;gap:8px;align-items:center;position:relative;min-height:44px;min-width:0;max-width:calc(100% - 52px);border-radius:28px;padding:0 16px;color:var(--ink);font-weight:550;font-size:16px}
 .enginePill::before{content:"";width:8px;height:8px;flex:none;background:var(--aiAccent);border-radius:50%;box-shadow:0 0 0 4px var(--aiTint)}
 .enginePill svg{flex:none;color:var(--mut)}
 #aiMode{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding-left:3px}
@@ -616,7 +619,7 @@ main.wrap>#p-ai:not([hidden]){grid-column:1/-1;min-width:0}
 #aiContext{font-size:15px;line-height:1.65;margin:9px 0 0;color:var(--mut);overflow-wrap:anywhere}
 #aiExamples{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:26px auto 0}
 #aiExamples button{background:var(--field);color:var(--ink);border:1px solid var(--edge);border-radius:24px;font:inherit;font-size:14px;padding:9px 15px;min-height:42px;cursor:pointer}
-#aiExamples button:active,#aiReset:active,#aiOpenSettings:active{background:var(--aiTint)}
+#aiExamples button:active,#aiReset:active{background:var(--aiTint)}
 #aiQuestion{background:var(--aiTint);color:var(--ink);border-radius:23px 23px 5px 23px;padding:12px 17px;margin:16px 0 18px auto;line-height:1.6;max-width:86%;overflow-wrap:anywhere;white-space:pre-wrap}
 #aiBody:has(#aiQuestion:not([hidden])) #aiWelcome,#aiBody:has(#aiStatus:not(:empty)) #aiWelcome{display:none}
 #aiResult{margin:0 0 24px;line-height:1.6}
@@ -631,8 +634,8 @@ main.wrap>#p-ai:not([hidden]){grid-column:1/-1;min-width:0}
 #aiRun,#aiApply{background:linear-gradient(128deg,#2869d9,#6749cc);color:white;border:none}
 .enginePill:focus-within,#aiInput:focus-within{border-color:var(--aiAccent);box-shadow:0 0 0 3px var(--aiTint)}
 #aiOptions[open]{background:var(--sheet);box-shadow:0 24px 80px #0003}
-#aiSettingsMode{color:var(--aiAccent)}
-:root.opaque :is(#aiInput,#aiReset,#aiOpenSettings,.enginePill,#aiOptions[open]){background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+#aiSettingsMode{color:var(--aiAccent);margin-left:auto;font-size:13px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0;max-width:40%}
+:root.opaque :is(#aiInput,#aiReset,.enginePill,#aiOptions[open]){background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
 .dock .tabs{max-width:530px;border-radius:40px}
 .dock .tabs>.dockAi{color:var(--aiAccent);gap:3px;letter-spacing:.05em}
 .dock .tabs>.dockAi .aiOrb{width:32px;height:28px;background:var(--aiTint);border-color:var(--aiBorder);color:var(--aiAccent)}

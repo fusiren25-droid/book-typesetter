@@ -122,8 +122,9 @@ window.PressAssistant=(()=>{
       const customName=!local&&model.value.trim()&&(!deep()||model.value.trim()!==standard);
       const name=customName?model.value.trim():mode.selectedOptions[0].text;
       $('aiMode').textContent=name;
-      $('aiSettingsMode').textContent=mode.selectedOptions[0].text;
-      $('aiPrivacy').textContent=m==='rules'?'本机规则识别 · 无需联网':m==='local'?'本机推理 · 首次加载需下载模型':'仅发送指令与版式参数 · 调用可能收费';
+      $('aiSettingsMode').textContent=local?'未启用':mode.selectedOptions[0].text;
+      $('aiService').value=local?'':m;
+      $('aiPrivacy').textContent=m==='rules'?'本机规则识别 · 无需联网':m==='local'?'本机推理 · 首次下载需联网和 WebGPU':'仅发送指令与版式参数 · 调用可能收费';
     }
     function fitInput(){
       input.style.height='auto';
@@ -158,7 +159,7 @@ window.PressAssistant=(()=>{
       displayMode();
       const caption=m==='local'?'加载并解析':m==='rules'?'生成方案':'发送指令';
       run.title=caption;run.setAttribute('aria-label',caption);
-      $('aiHint').textContent=m==='local'?'首次使用需下载模型。支持 WebGPU 的设备可在本机处理。':m==='rules'?'默认模式。指令只在本机处理。':m==='openai'?'填写你自己管理的 Responses 网关。OpenAI 项目密钥只放在服务器；这里只填网关令牌（如需要）。API 单独计费，不使用 ChatGPT 订阅。':'仅向所填地址发送本条指令和数字版式参数，不发送书稿。请使用可信 HTTPS 接口；可能产生 API 费用。令牌不保存。';
+      $('aiHint').textContent=m==='local'||m==='rules'?'当前使用本地模式。选择服务后，AI 页将同步切换到该模型。':m==='openai'?'填写你自己管理的 Responses 网关。OpenAI 项目密钥只放在服务器；这里只填网关令牌（如需要）。API 单独计费，不使用 ChatGPT 订阅。':'仅向所填地址发送本条指令和数字版式参数，不发送书稿。请使用可信 HTTPS 接口；可能产生 API 费用。令牌不保存。';
     }
     $('aiImportConfig').onclick=()=>$('aiConfigFile').click();
     $('aiConfigFile').onchange=async()=>{
@@ -237,7 +238,7 @@ window.PressAssistant=(()=>{
       if(!text){input.focus();status.textContent='请先输入排版指令';return}
       if((deep()&&!key.value.trim())||(['openai','custom'].includes(mode.value)&&(!endpoint.value||!model.value.trim()))){
         $('aiSetupStatus').textContent=deep()?'填写个人密钥后即可使用。':'请先配置接口地址和模型名。';
-        settings.showModal();return;
+        status.textContent='请先到左上角 ☰ → 设置 → AI 接口设置，'+(deep()?'填写 DeepSeek 密钥。':'配置接口地址和模型。');return;
       }
       $('aiQuestion').textContent=text;$('aiQuestion').hidden=false;
       run.disabled=true;cancel.hidden=false;status.textContent='正在解析…';
@@ -289,6 +290,13 @@ window.PressAssistant=(()=>{
     $('aiReset').onclick=()=>{clear();input.value='';fitInput();input.focus()};
     input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();run.click()}};
     const settings=$('aiOptions'),settingsButton=$('aiOpenSettings');
+    const service=$('aiService');
+    for(const group of mode.querySelectorAll('optgroup[data-api]'))service.append(group.cloneNode(true));
+    service.onchange=()=>{
+      if(!service.value||service.value===mode.value)return;
+      mode.value=service.value;
+      configure();
+    };
     settingsButton.onclick=()=>settings.showModal();
     settings.addEventListener('close',()=>settingsButton.focus({preventScroll:true}));
     $('aiExamples').onclick=e=>{const b=e.target.closest('button');if(b){clear();input.value=b.textContent;fitInput();input.focus()}};

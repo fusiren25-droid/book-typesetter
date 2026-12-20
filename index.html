@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>图书自动排版</title>
-<meta name="book-typesetter-version" content="1.6.0">
+<meta name="book-typesetter-version" content="1.6.1">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -420,8 +420,8 @@ html{background:var(--bg)}
 .tabs.glive button[aria-selected=true] svg,.tabs.glive button.hov svg{transform:none}
 .seg.glive button.on,.seg.glive button.hov{transform:none}
 /* ---------- 整体动画更顺 ---------- */
-[id^="p-"]:not([hidden]){animation:pin .32s cubic-bezier(.22,1,.36,1)}
-@keyframes pin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+[id^="p-"]:not([hidden]){animation:pin .18s cubic-bezier(.22,1,.36,1)}
+@keyframes pin{from{opacity:.55}to{opacity:1}}
 .sheet:not([hidden]){animation:fadein .22s ease}
 .sheet:not(.drawer):not([hidden]) .sheetbox{animation:sheetin .38s cubic-bezier(.22,1,.36,1)}
 @keyframes fadein{from{background:rgba(20,18,16,0)}}
@@ -526,11 +526,11 @@ html{touch-action:manipulation}
 
 #go{justify-content:center;text-align:center}
 </style>
-<link rel="stylesheet" href="publication.css?v=1.6.0">
-<script src="press-color.js?v=1.6.0"></script>
-<script src="assistant.js?v=1.6.0"></script>
-<script src="studio.js?v=1.6.0"></script>
-<script src="publication.js?v=1.6.0"></script>
+<link rel="stylesheet" href="publication.css?v=1.6.1">
+<script src="press-color.js?v=1.6.1"></script>
+<script src="assistant.js?v=1.6.1"></script>
+<script src="studio.js?v=1.6.1"></script>
+<script src="publication.js?v=1.6.1"></script>
 </head>
 <body>
 <header class="top">
@@ -558,12 +558,11 @@ html{touch-action:manipulation}
         <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
         <select id="aiEngine" aria-label="切换助手模型">
           <optgroup label="本地处理"><option value="rules">离线指令</option><option value="local">Qwen3 · 本机</option></optgroup>
-          <optgroup label="DeepSeek API"><option value="deep">DeepSeek Flash</option><option value="deepPro">DeepSeek Pro</option></optgroup>
-          <optgroup label="自备接口"><option value="openai">OpenAI 网关</option><option value="custom">自定义 API</option></optgroup>
+          <optgroup data-api label="DeepSeek API"><option value="deep">DeepSeek Flash</option><option value="deepPro">DeepSeek Pro</option></optgroup>
+          <optgroup data-api label="自备接口"><option value="openai">OpenAI 网关</option><option value="custom">自定义 API</option></optgroup>
         </select>
       </label>
       <button type="button" id="aiReset" aria-label="新指令" title="新指令"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M12 4H8a5 5 0 0 0-5 5v7a5 5 0 0 0 5 5h7a5 5 0 0 0 5-5v-4M17.6 3.4a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg></button>
-      <button type="button" id="aiOpenSettings" title="助手设置" aria-label="助手设置" aria-haspopup="dialog" aria-controls="aiOptions"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h5m4 0h7M4 17h10m4 0h2"/><circle cx="11" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg></button>
     </header>
     <div id="aiBody">
       <div id="aiWelcome">
@@ -587,21 +586,7 @@ html{touch-action:manipulation}
         <p id="aiPrivacy"></p>
         <div id="aiInput"><textarea id="aiText" rows="1" maxlength="360" aria-label="排版指令" placeholder="输入排版要求…" autocomplete="off"></textarea><button type="button" id="aiRun" title="生成方案" aria-label="生成方案"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div>
       </div>
-      <dialog id="aiOptions" aria-labelledby="aiSettingsTitle">
-        <header class="aiSettingsHead"><h4 id="aiSettingsTitle">助手设置</h4><form method="dialog"><button type="submit" class="b" aria-label="关闭助手设置" autofocus>完成</button></form></header>
-        <strong id="aiSettingsMode"></strong>
-        <p id="aiHint" class="sub"></p>
-        <div id="aiCloud" hidden>
-          <label>HTTPS 接口地址<input id="aiEndpoint" type="url" maxlength="300" autocomplete="off" inputmode="url"></label>
-          <label id="aiProtocolRow" hidden>接口格式<select id="aiProtocol"><option value="chat">Chat Completions</option><option value="responses">Responses</option></select></label>
-          <label>模型名<input id="aiModel" maxlength="100" autocomplete="off"></label>
-          <label><span id="aiKeyLabel">访问令牌（可选）</span><input id="aiKey" type="password" maxlength="512" autocomplete="off" placeholder="不保存到书稿或浏览器存储"></label>
-          <p id="aiImportHint" class="sub">可导入只含 endpoint、model、protocol 的 JSON 配置，不含密钥。</p>
-          <button type="button" class="b" id="aiImportConfig">导入 API 配置</button>
-          <p class="sub" id="aiSetupStatus" role="status"></p>
-          <input id="aiConfigFile" type="file" accept=".json,application/json" hidden>
-        </div>
-      </dialog>
+
     </div>
   </section>
   </div>
@@ -969,7 +954,7 @@ html{touch-action:manipulation}
       <details class="acc" id="acc-chstat"><summary><b>每章字数</b><span>哪章长、哪章短</span><i class="chev" aria-hidden="true"></i></summary><div class="accb"><div id="chstat"></div></div></details>
       </div>
     </section>
-    <p class="ver">版本 1.6.0</p>
+    <p class="ver">版本 1.6.1</p>
   </div>
 </main>
 
@@ -1023,6 +1008,21 @@ html{touch-action:manipulation}
 <div class="lbox" id="lbox" hidden role="dialog" aria-modal="true" aria-label="看大图"><div class="lbsc" id="lbsc"><img id="lbimg" alt=""></div><div class="lbbar glass"><span id="lbt"></span><button class="b" id="lbfit">原大小</button><button class="b" id="lbx">关闭</button></div></div>
 
 
+      <dialog id="aiOptions" aria-labelledby="aiSettingsTitle">
+        <header class="aiSettingsHead"><h4 id="aiSettingsTitle">AI 接口设置</h4><form method="dialog"><button type="submit" class="b" aria-label="关闭AI 接口设置" autofocus>完成</button></form></header>
+        <label>接入服务<select id="aiService"><option value="" disabled>选择 API 服务</option></select></label>
+        <p id="aiHint" class="sub"></p>
+        <div id="aiCloud" hidden>
+          <label>HTTPS 接口地址<input id="aiEndpoint" type="url" maxlength="300" autocomplete="off" inputmode="url"></label>
+          <label id="aiProtocolRow" hidden>接口格式<select id="aiProtocol"><option value="chat">Chat Completions</option><option value="responses">Responses</option></select></label>
+          <label>模型名<input id="aiModel" maxlength="100" autocomplete="off"></label>
+          <label><span id="aiKeyLabel">访问令牌（可选）</span><input id="aiKey" type="password" maxlength="512" autocomplete="off" placeholder="不保存到书稿或浏览器存储"></label>
+          <p id="aiImportHint" class="sub">可导入只含 endpoint、model、protocol 的 JSON 配置，不含密钥。</p>
+          <button type="button" class="b" id="aiImportConfig">导入 API 配置</button>
+          <p class="sub" id="aiSetupStatus" role="status"></p>
+          <input id="aiConfigFile" type="file" accept=".json,application/json" hidden>
+        </div>
+      </dialog>
 <div class="sheet drawer" id="menu" hidden role="dialog" aria-modal="true" aria-label="出版侧边栏"><div class="sheetbox glass">
 <div id="sideScroll">
   <div class="shead"><b>图书排版</b><span id="mver"></span><button class="x" id="menux" aria-label="关闭侧边栏">×</button></div>
@@ -1042,7 +1042,11 @@ html{touch-action:manipulation}
   <div id="sideTools"><div class="strow"><button class="b" id="sideInspect">出版体检</button><button class="b" id="sideArt">矢量设计</button><button class="b" id="sideModel">实体书</button></div><div class="sideFrequent"><button id="sideFind" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h7M4 15h3m11 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm-1 3 4 4"/></svg>查找替换</button><button id="sideProof" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M3 11h9M3 17h5m4 0 3 3 6-8"/></svg>校对书稿</button></div>
   <details class="quietFold" id="sideProduction"><summary><b>版式与送印</b></summary><div class="sideGrid"><button id="sideFont" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 11 4h2l7 16M7 14h10"/></svg>字号间距</button><button id="sideMargin" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5M8 8h8v8H8z"/></svg>页边距</button><button id="sideCover" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h13v16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 4v16M11 9h5"/></svg>封面设计</button><button id="sidePrint" class="sideAction"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>准备送印</button></div></details></div>
   <div class="acc-list">
-  <details id="sideSettings" class="acc"><summary><b>设置</b><span>外观、夜间翻书、提醒</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+  <details id="sideSettings" class="acc"><summary><b>设置</b><span>AI 接口、外观、提醒</span><i class="chev" aria-hidden="true"></i></summary><div class="accb">
+    <button type="button" class="b" id="aiOpenSettings" aria-haspopup="dialog" aria-controls="aiOptions">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h5m4 0h7M4 17h10m4 0h2"/><circle cx="11" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg>
+      AI 接口设置 <span id="aiSettingsMode"></span><i class="chev" aria-hidden="true"></i>
+    </button>
     <div class="sw"><label>降低透明度<input type="checkbox" id="opaque"></label></div><label class="f">界面语言</label><div class="seg" id="lang" translate="no"><button data-v="zh-Hans">简体</button><button data-v="zh-Hant">繁體</button><button data-v="en">English</button></div>
     <label class="f">外观</label><div class="seg" id="appear"><button data-v="auto">跟随系统</button><button data-v="light">浅色</button><button data-v="dark">深色</button></div>
     <div class="sw" style="grid-template-columns:minmax(0,1fr)"><label>夜间翻书（预览变暗）<input id="night" type="checkbox"></label><label>改了很多时提醒备份<input id="bkremind" type="checkbox" checked></label></div>
@@ -1095,7 +1099,7 @@ html{touch-action:manipulation}
 <input id="spread" type="checkbox" checked hidden>
 
 <script>
-{const mq=matchMedia('(prefers-color-scheme: dark)'),sync=()=>{let ap='dark';try{ap=localStorage.getItem('bt-appear')||'dark'}catch(e){}const d=ap==='auto'?mq.matches:ap==='dark';document.documentElement.dataset.theme=d?'dark':'light';
+{const mq=matchMedia('(prefers-color-scheme: dark)'),sync=()=>{let ap='dark';try{ap=localStorage.getItem('bt-appear')||'dark'}catch(e){}const d=ap==='auto'?mq.matches:ap==='dark';const theme=d?'dark':'light';if(document.documentElement.dataset.theme===theme)return;document.documentElement.dataset.theme=theme;
   document.querySelectorAll('.lens,.slens').forEach(el=>el._dirty=true);
   for(const m of document.querySelectorAll('meta[name=theme-color]'))m.content=d?'#000000':'#fafafa'};
   window.__appear=sync;sync();try{mq.addEventListener('change',sync)}catch(e){mq.addListener(sync)};addEventListener('pageshow',sync);document.addEventListener('visibilitychange',sync)}
@@ -1738,12 +1742,15 @@ function capBtns(p,i){if(/^(body|open)$/.test(p.kind)&&p.ln!=null)return`<button
   if(p.kind==='cover'||p.kind==='back')return`<button class="pgact" data-a="cover">换封面</button>`;if(p.kind==='toc')return`<button class="pgact" data-a="toc">目录设置</button>`;return''}
 function fillJump(){
   const picker=$('chapterPick');
-  picker.replaceChildren(new Option('选择章节或在下方填写页码',''));
+  const choices=document.createDocumentFragment();
+  choices.append(new Option('选择章节或在下方填写页码',''));
   for(const c of Publication.chapters(book)){
     const range=c.first+'-'+c.end;
-    picker.add(new Option(c.label+' · '+range,range));
+    choices.append(new Option(c.label+' · '+range,range));
   }
-  updateRange();const opts=[['0','从头开始']];{const ti=book.pages.findIndex(p=>p.kind==='toc');if(ti>-1)opts.push([String(ti),'目录'])}for(const e of book.toc)if(e.lv<2)opts.push([String(book.front+e.p-1),(e.lv===1&&book.toc.some(x=>x.lv===0)?'　':'')+e.s]);
+  picker.replaceChildren(choices);
+  const hasParts=book.toc.some(x=>x.lv===0);
+  updateRange();const opts=[['0','从头开始']];{const ti=book.pages.findIndex(p=>p.kind==='toc');if(ti>-1)opts.push([String(ti),'目录'])}for(const e of book.toc)if(e.lv<2)opts.push([String(book.front+e.p-1),(e.lv===1&&hasParts?'　':'')+e.s]);
   $('jump').innerHTML=opts.map(([v,t],k)=>`<option value="${v}"${k>1||(k===1&&t!=='目录')?' translate="no"':''}>${esc(t)}</option>`).join('')}
 function empty(){$('aiContext').textContent='告诉我你的想法，先看方案再决定。';$('thumb').classList.add('emptyBook');$('thumb').setAttribute('aria-label','打开示例书稿');dropMini(false);const c=$('tcv'),W=112*(devicePixelRatio||1)*1.2,H=W*S.h/S.w;c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.fillStyle='#e9e5df';for(let i=0;i<9;i++)x.fillRect(W*.16,H*(.22+i*.065),W*(i%4===3?.42:.68),Math.max(1,H*.012));
@@ -1780,9 +1787,12 @@ async function renderPages(my){S=readS();const text=$('txt').value;
 function dropMini(on){document.body.classList.toggle('hasDraft',on);$('drop').classList.toggle('mini',on);$('dropt').textContent=on?'添加文件':'导入书稿';$('impsub').hidden=on}
 let tm;const schedule=fast=>{run++;layoutPending=true;invalidateOutput();try{U.touch()}catch(e){}clearTimeout(tm);tm=setTimeout(render,fast===true?90:$('txt').value.length>60000?600:250)};
 for(const id of CTRL){if(['dpi','zoom','spread','pdftxt','pdfprint','pdfvec','pdfdual'].includes(id))continue;const el=$(id);el.addEventListener(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input',()=>{
-  if(id==='size')syncSize();if(id==='pw'||id==='ph')$('size').value='自定义';if(el.type==='range')syncOut();schedule(el.type==='range'||el.type==='checkbox'||el.tagName==='SELECT')})}
+  if(id==='size')syncSize();if(id==='pw'||id==='ph')$('size').value='自定义';if(el.type==='range'&&$(id+'-o'))$(id+'-o').textContent=(+el.value)+' '+el.dataset.u;schedule(el.type==='range'||el.type==='checkbox'||el.tagName==='SELECT')})}
 $('txt').addEventListener('input',e=>{redo=0;schedule(e)});
-$('zoom').addEventListener('input',()=>{preview();persist()});
+let zoomFrame;
+$('zoom').addEventListener('input',()=>{
+  if(!zoomFrame)zoomFrame=requestAnimationFrame(()=>{zoomFrame=0;preview();persist()});
+});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('spread').checked=b.dataset.m==='2';preview();persist()});
 for(const id of ['dpi','pdftxt','pdfprint','pdfvec'])$(id).addEventListener('change',()=>{pdf=null;$('save').hidden=true;persist();if(id==='pdfprint'&&$('pdfprint').checked&&($('dpi').value==='phone'||+$('dpi').value<300)){$('dpi').value='300';msg('msg2','印刷用的 PDF 已把清晰度调到 300 dpi。')}});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(preview,200)});
@@ -1805,11 +1815,12 @@ function showTab(name){
   if(!tabs.some(b=>b.dataset.t===key))return;
   for(const button of tabs){
     const active=button.dataset.t===key;
-    button.setAttribute('aria-selected',String(active));
+    if(button.getAttribute('aria-selected')!==String(active))button.setAttribute('aria-selected',String(active));
     button.tabIndex=active?0:-1;
-    $('p-'+button.dataset.t).hidden=!active;
+    const panel=$('p-'+button.dataset.t);
+    if(panel.hidden !== !active)panel.hidden=!active;
   }
-  $('bookHero').hidden=key==='ai';
+  if($('bookHero').hidden!==(key==='ai'))$('bookHero').hidden=key==='ai';
   tabGlass?.align();
   try{if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)}catch{}
   if(key==='copy')requestAnimationFrame(()=>{
@@ -1843,7 +1854,7 @@ for(const b of tabs){
 {
   let gesture=null;
   function hit(x){
-    return tabs.find(b=>{const r=b.getBoundingClientRect();return x>=r.left&&x<r.right});
+    return gesture.boxes.find(r=>x>=r.left&&x<r.right)?.button;
   }
   function clear(){
     if(gesture?.drag)tabGlass?.release();
@@ -1862,11 +1873,16 @@ for(const b of tabs){
       if(dy>=dx){clear();return}
       try{tabBar.setPointerCapture(e.pointerId)}catch{clear();return}
       gesture.drag=true;
+      gesture.boxes=tabs.map(button=>{const {left,right}=button.getBoundingClientRect();return {button,left,right}});
       tabGlass?.grab();
     }
     tabGlass?.follow(e.clientX,e.clientY-gesture.y);
     const target=hit(e.clientX);
-    for(const b of tabs)b.classList.toggle('hov',b===target);
+    if(target!==gesture.hover){
+      gesture.hover?.classList.remove('hov');
+      target?.classList.add('hov');
+      gesture.hover=target;
+    }
   });
   tabBar.addEventListener('pointerup',e=>{
     if(gesture?.id!==e.pointerId)return;
@@ -1887,7 +1903,13 @@ const PRH={std:'标准：大多数书都合适。',air:'宽松：字大一点、
 function markPreset(){let on='';for(const b of [...$('presets').children].filter(x=>x.tagName==='BUTTON')){const p=PRESET[b.dataset.p],m=Object.entries(p).every(([k,v])=>Math.abs(+$(k).value-v)<1e-6);b.classList.toggle('on',m);if(m)on=b.dataset.p}$('presethint').textContent=on?PRH[on]:'现在用的是自己调过的字号和间距。'}
 for(const b of [...$('presets').children].filter(x=>x.tagName==='BUTTON'))b.addEventListener('click',()=>{for(const[k,v]of Object.entries(PRESET[b.dataset.p]))$(k).value=v;syncOut();markPreset();schedule()});
 for(const id of ['fs','lh','ls','ps','mt','mb','mi','mo'])$(id).addEventListener('input',markPreset);
-document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('.acc'))try{sums()}catch(_){}});document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.acc'))try{sums()}catch(_){}});
+let sumFrame;
+function queueSums(e){
+  if(sumFrame||!e.target.closest?.('.acc'))return;
+  sumFrame=requestAnimationFrame(()=>{sumFrame=0;sums()});
+}
+document.addEventListener('input',queueSums);
+document.addEventListener('change',queueSums);
 markPreset();
 function restoreTab(){
   const name=location.hash.slice(1);
@@ -2323,7 +2345,7 @@ async function makePdf(interior=false,fold=false){
     if(vecOk){
       if(!window.CompressionStream||!window.DecompressionStream)throw PressColor.failure('此浏览器缺少矢量导出组件，请更新浏览器。');
       msg('msg2','正在准备字体和色彩…');
-      if(!window.VEC)await load('vec.js?v=1.6.0');
+      if(!window.VEC)await load('vec.js?v=1.6.1');
       color=await PressColor.create(mode,$('printICC').files[0],load);
       pdf=await VEC.make({vectors:Studio.vectors(),color,onFallback:ch=>noteGlyph(fallbackGlyphs,ch),pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi:fold?300:phone?125:(+$('dpi').value||220),vert:snap.vert,alive:()=>book===snap&&revision===outputRevision,
         onp:(i,t)=>{fill.style.width=(i/t*100).toFixed(1)+'%';msg('msg2',`正在生成第 ${i} / ${t} 页（矢量字）`)}});
@@ -2558,7 +2580,7 @@ async function makeSpread(){
   try{
     msg('msg4','正在生成矢量封面…');
     if(!cvTouched&&COVER){const a=avgColor(COVER);if(a)$('cvcolor').value=a}
-    if(!window.VEC)await load('vec.js?v=1.6.0');
+    if(!window.VEC)await load('vec.js?v=1.6.1');
     color=await PressColor.create(mode,$('printICC').files[0],load);
     const r=drawSpread(300/72,ops);
     if(!alive())throw Error('changed');
@@ -2663,8 +2685,11 @@ const rubber=(d,lim)=>Math.sign(d)*lim*(1-1/(Math.abs(d)/lim*.55+1));
 function glassBuild(L){const host=L.parentElement;if(!host)return;let v=L._view;
   if(!v){v=document.createElement('div');v.setAttribute('translate','no');v.className='gview';v.setAttribute('aria-hidden','true');v.inert=true;
     v.innerHTML='<div class="gw gl-base"><div></div></div>';L.appendChild(v);L._view=v;
-    new MutationObserver(ms=>{if(ms.some(m=>!L.contains(m.target)))L._dirty=true}).observe(host,{attributes:true,subtree:true,attributeFilter:['class','aria-selected'],childList:true,characterData:true});
+    new MutationObserver(ms=>{if(ms.some(m=>!L.contains(m.target)&&!m.target.classList?.contains('bdg')&&
+      (m.type!=='attributes'||m.attributeName==='aria-selected'||
+       (m.target.tagName==='BUTTON'&&/\bon\b/.test(m.oldValue||'')!==m.target.classList.contains('on')))))L._dirty=true}).observe(host,{attributes:true,subtree:true,attributeOldValue:true,attributeFilter:['class','aria-selected'],childList:true,characterData:true});
     addEventListener('resize',()=>{L._dirty=true})}
+  L._w=L.offsetWidth;L._h=L.offsetHeight;
   const bx=L.offsetLeft,by=L.offsetTop,html=[...host.children].filter(c=>c.tagName==='BUTTON').map(b=>{if(host.classList.contains('seg')){
       const label=document.createElement('span'),g=getComputedStyle(b);
       label.textContent=b.textContent;
@@ -2682,7 +2707,7 @@ function glassBuild(L){const host=L.parentElement;if(!host)return;let v=L._view;
 function glassView(L,S,mag){if(RM)return;const live=S.pop>.02;
   if(!live){if(L._on){L._on=false;L.classList.remove('gon')}return}
   if(!L._view||L._dirty)glassBuild(L);if(!L._on){L._on=true;L.classList.add('gon')}
-  const w=L.offsetWidth,h=L.offsetHeight,k=1+mag*S.pop,cx=S.x+w/2,cy=S.y+h/2;
+  const w=L._w,h=L._h,k=1+mag*S.pop,cx=S.x+w/2,cy=S.y+h/2;
   for(const [i,extra] of [[0,1]]){const el=L._view.children[i].firstChild,kx=k*extra/(S.sx||1),ky=k*extra/(S.sy||1);
     el.style.transformOrigin=`${cx}px ${cy}px`;el.style.transform=`translate(${-S.x}px,${-S.y}px) scale(${kx.toFixed(4)},${ky.toFixed(4)})`}
   L._view.style.opacity=Math.min(1,S.pop*1.6).toFixed(3)}
@@ -2694,7 +2719,14 @@ function Spring(el,o){const S={x:0,y:0,vx:0,vy:0,tx:0,ty:0,drag:false,press:0,ra
     el.style.transform=`translate(${S.x.toFixed(2)}px,${S.y.toFixed(2)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;S.sx=sx;S.sy=sy;o.onDraw&&o.onDraw(S)};
   const tick=t=>{const dt=Math.min(.032,(t-(S.last||t))/1000)||.016;S.last=t;
     if(S.drag&&o.decay){const decay=Math.exp(-dt*18);S.vx*=decay;S.vy*=decay}
-    if(!S.drag){const ax=-K*(S.x-S.tx)-C*S.vx,ay=-K*(S.y-S.ty)-C*S.vy;S.vx+=ax*dt;S.vy+=ay*dt;S.x+=S.vx*dt;S.y+=S.vy*dt}
+    if(!S.drag){
+      // Integrate in small steps so a delayed frame cannot kick the lens past its target.
+      const steps=Math.ceil(dt*120),h=dt/steps;
+      for(let i=0;i<steps;i++){
+        S.vx+=(-K*(S.x-S.tx)-C*S.vx)*h;S.vy+=(-K*(S.y-S.ty)-C*S.vy)*h;
+        S.x+=S.vx*h;S.y+=S.vy*h;
+      }
+    }
     S.press+=((S.drag?1:0)-S.press)*Math.min(1,dt*14);
     /* 按住或正在滑：变成透明的液态玻璃、微微鼓起；停稳一小会儿后再慢慢变回扁平 */
     const want=S.drag?1:Math.min(1,Math.hypot(S.x-S.tx,S.y-S.ty)/22+Math.hypot(S.vx,S.vy)/520);
@@ -2721,13 +2753,14 @@ function Elastic(el,o){const S={x:0,y:0,vx:0,vy:0,drag:false,press:0,raf:0,last:
   const tick=t=>{const dt=Math.min(.032,(t-(S.last||t))/1000)||.016;S.last=t;
     if(!S.drag){const ax=-K*S.x-C*S.vx,ay=-K*S.y-C*S.vy;S.vx+=ax*dt;S.vy+=ay*dt;S.x+=S.vx*dt;S.y+=S.vy*dt}
     S.press+=((S.drag?1:0)-S.press)*Math.min(1,dt*16);draw();
+    if(S.drag&&S.press>.999){S.raf=0;S.last=0;return}
     if(S.drag||Math.abs(S.x)>.05||Math.abs(S.y)>.05||Math.abs(S.vx)>.5||Math.abs(S.vy)>.5||S.press>.005)S.raf=requestAnimationFrame(tick);
     else{S.x=S.y=S.vx=S.vy=S.press=0;S.raf=0;S.last=0;el.style.transform=''}};
   const go=()=>{if(RM){draw();return}if(!S.raf){S.last=0;S.raf=requestAnimationFrame(tick)}};
   S.grab=()=>{S.drag=true;go()};S.move=(x,y)=>{S.x=x;S.y=y;go()};S.drop=()=>{S.drag=false;go()};return S}
 // The navigation bar and segmented controls share the same motion and optics.
 function liquidSpring(lens){
-  return Spring(lens,{decay:true,k:545,c:31,lift:.022,squish:.000092,popx:.065,popy:.145,
+  return Spring(lens,{decay:true,k:660,c:39,lift:.022,squish:.000092,popx:.065,popy:.145,
     onDraw:state=>{
       const skew=Math.max(-1,Math.min(1,state.vx/1100));
       // Fade the dark rim with the spring, including interrupted gestures.
@@ -2737,10 +2770,14 @@ function liquidSpring(lens){
       glassView(lens,state,.115);
     }});
 }
-function followGlass(spring,lens,row,x,top,dy){
+function glassTrack(lens,row){
+  const host=lens.parentElement,origin=host.getBoundingClientRect().left+host.clientLeft;
   const lo=row[0].offsetLeft-lens.offsetLeft;
   const hi=row[row.length-1].offsetLeft+row[row.length-1].offsetWidth-lens.offsetWidth-lens.offsetLeft;
-  const raw=x-lens.offsetLeft-lens.offsetWidth/2;
+  return {lo,hi,origin,center:origin+lens.offsetLeft+lens.offsetWidth/2};
+}
+function followGlass(spring,{lo,hi,center},clientX,top,dy){
+  const raw=clientX-center;
   const pos=raw<lo?lo+rubber(raw-lo,10):raw>hi?hi+rubber(raw-hi,10):raw;
   spring.move(pos,top+rubber(dy,7));
 }
@@ -2753,6 +2790,7 @@ function releaseGlass(spring){
 tabGlass=(()=>{
   const lens=$('tabLens');
   const spring=liquidSpring(lens);
+  let track;
   const left=b=>b.offsetLeft-lens.offsetLeft;
   function align(snap=false){
     const active=tabs.find(b=>b.getAttribute('aria-selected')==='true');
@@ -2762,8 +2800,7 @@ tabGlass=(()=>{
   }
   function follow(clientX,dy){
     if(RM)return;
-    const rect=tabBar.getBoundingClientRect();
-    followGlass(spring,lens,tabs,clientX-rect.left-tabBar.clientLeft,0,dy);
+    followGlass(spring,track,clientX,0,dy);
   }
   function release(){
     if(RM)return;
@@ -2774,7 +2811,7 @@ tabGlass=(()=>{
   if(window.ResizeObserver)new ResizeObserver(resize).observe(tabBar);
   addEventListener('resize',resize);
   align(true);
-  return {align,follow,release,grab(){if(!RM)spring.grab()}};
+  return {align,follow,release,grab(){if(!RM){track=glassTrack(lens,tabs);spring.grab()}}};
 })();
 /* ---------- 分段按钮的玻璃滑块：点哪格就弹过去；按住选中那格可以左右拖，松手停在最近的一格 ---------- */
 function segLens(seg){
@@ -2824,13 +2861,19 @@ function segLens(seg){
       if(Math.abs(dy)>=Math.abs(dx)){gesture=null;return}
       try{seg.setPointerCapture(e.pointerId)}catch{gesture=null;return}
       gesture.moved=true;
+      const row=buttons();
+      if(!row.length){gesture=null;return}
+      gesture.track=glassTrack(lens,row);
+      gesture.centers=row.map(b=>({b,x:b.offsetLeft+b.offsetWidth/2}));
+      gesture.top=active()?.offsetTop||0;
       if(!RM)spring.grab();
     }
-    const x=e.clientX-seg.getBoundingClientRect().left-seg.clientLeft;
-    const row=buttons(),next=target(x);
-    if(!next)return;
-    if(!RM)followGlass(spring,lens,row,x,active()?.offsetTop||0,dy);
-    for(const b of row)b.classList.toggle('hov',b===next);
+    const x=e.clientX-gesture.track.origin;
+    const next=gesture.centers.reduce((a,b)=>Math.abs(x-b.x)<Math.abs(x-a.x)?b:a).b;
+    if(!RM)followGlass(spring,gesture.track,e.clientX,gesture.top,dy);
+    if(next!==gesture.hover){
+      gesture.hover?.classList.remove('hov');next.classList.add('hov');gesture.hover=next;
+    }
   });
   function end(e){
     if(!gesture||e.pointerId!==gesture.id)return;
@@ -3218,7 +3261,7 @@ function flashSaved(){const sv=$('saved');sv.innerHTML='<svg viewBox="0 0 24 24"
 /* ---------- 找功能 ---------- */
 const TABN={file:'书稿',copy:'设计',ai:'AI',text:'排版',page:'版式',out:'出版',menu:'菜单'};
 const SYN={'cf-isbn':'ISBN 书号 条形码',cvbar:'条形码 ISBN',pdfprint:'出血 裁切线 印刷',dpi:'清晰度 分辨率 dpi',font:'字体 宋体 黑体 楷体',flap:'勒口 作者简介 内容简介',idx:'索引 关键词',fnpos:'脚注 尾注 注释',cols:'双栏 分栏',colseg:'双栏 分栏 单栏',dropcap:'首字下沉',night:'夜间 暗 护眼',appear:'深色 浅色 外观 夜间模式 暗色',exbak:'备份 恢复 换设备',exdocx:'Word docx 导出',exepub:'电子书 epub kindle',prange:'样章 部分页',dual:'简繁 两版 繁体版',pfgo:'印前检查 印刷',cvgo:'封面 展开图 书脊',cvfile:'封面图 上传封面',bkfile:'封底 上传封底',cp:'版权页',copy:'版权页 CIP',cpadd:'版权页 添加 在版编目 CIP 地址',cpauto:'版权页 自动',size:'开本 尺寸 纸张大小 A5 32开 16开',theme:'风格 主题 模板',orn:'分隔符 花饰',pnfmt:'页码 样式',hdrm:'页眉 内容',hdr:'页眉',pno:'页码',widow:'孤字 孤行',zhtog:'简体 繁体 简繁 转换',vtog:'竖排 横排 直排',toc:'目录',odd:'右页 奇数页',reset:'恢复默认',cvtpl:'文字封面 模板',paper:'纸张 书脊 厚度',cvcolor:'颜色 书脊 底色',cvts:'书名 大小',cvtc:'书名 颜色',exmd:'markdown md',extxt:'txt 纯文本',bkremind:'备份 提醒',insimg:'图片 插图 插入',tidy:'整理',vert:'竖排 横排 方向',dirseg:'竖排 横排 方向'};
-const EXTRA=[{name:'排版助手',kw:'AI 模型 DeepSeek Qwen 指令 助手设置',path:['AI'],act:()=>{showTab('ai');scrollTo({top:0,behavior:'instant'});$('aiText').focus({preventScroll:true})}},{name:'按页改',kw:'页码 改某一页 跳页',path:['文件','书稿'],act:()=>{showTab('file');edMode('page');goEl('file','edmode')}},{name:'查找替换',kw:'搜索 替换 查找',path:['文件','书稿'],act:()=>{showTab('file');edMode('find');goEl('file','edmode')}},
+const EXTRA=[{name:'排版助手',kw:'AI 模型 DeepSeek Qwen 指令',path:['AI'],act:()=>{showTab('ai');scrollTo({top:0,behavior:'instant'});$('aiText').focus({preventScroll:true})}},{name:'按页改',kw:'页码 改某一页 跳页',path:['文件','书稿'],act:()=>{showTab('file');edMode('page');goEl('file','edmode')}},{name:'查找替换',kw:'搜索 替换 查找',path:['文件','书稿'],act:()=>{showTab('file');edMode('find');goEl('file','edmode')}},
   {name:'检查书稿',kw:'错别字 标点 问题 检查',path:['文件','书稿'],act:()=>{showTab('file');edMode('check');goEl('file','edmode')}},{name:'翻书预览',kw:'预览 看书 翻页',path:['右上角'],act:()=>openV()},
   {name:'生成 PDF',kw:'pdf 下载 导出',path:['右上角'],act:()=>openGo()},{name:'我的书架',kw:'书架 以前的书 历史 记录',path:['菜单'],act:()=>openSheet()},{name:'使用说明',kw:'帮助 教程 引导',path:['菜单'],act:()=>guide(0)}];
 function srIndex(){const out=[],seen=new Set(),roots=[...document.querySelectorAll('[id^="p-"]'),$('menu')];
@@ -3322,7 +3365,7 @@ const I18N_MO=new MutationObserver(ms=>{if(UIL.cur==='zh-Hans'&&!UIL.restoring)r
 I18N_MO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_AT});
 const DOCT=document.title;
 async function setLang(l,quiet){if(l==='zh-Hant'&&!UIL.cc){try{await load(LIB.occ);UIL.cc=window.OpenCC.Converter({from:'cn',to:'tw'})}catch(e){if(!quiet)toast('繁體词库没加载成功，请稍后再试');l='zh-Hans'}}
-  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.6.0';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  if(l==='en'&&!UIL.en){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/i18n-en.js?v=1.6.1';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     const E=window.I18N_EN;UIL.en={d:E.d,s:E.s,rx:E.r.map(([a,b])=>[new RegExp(a),b])}}catch(e){if(!quiet)toast('English 词表没加载成功，请稍后再试');l='zh-Hans'}}
   UIL.cur=l;UIL.cache.clear();try{localStorage.setItem('bt-lang',l)}catch(e){}
   document.documentElement.lang=l==='en'?'en':l==='zh-Hant'?'zh-TW':'zh-CN';i18nTree(document.body);document.title=trText(DOCT);
@@ -3391,13 +3434,19 @@ const closeMenu=()=>{
 {
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const shell='.top .glass,.dock .tabs,.dock .fab,#menu .sideFoot>div,.seg.lg';
+  let glowFrame,light;
   function glow(e){
     if(motion.matches)return;
     const el=e.target.closest?.(shell);
     if(!el)return;
-    const box=el.getBoundingClientRect();
-    el.style.setProperty('--shine-x',Math.round(e.clientX-box.left)+'px');
-    el.style.setProperty('--shine-y',Math.round(e.clientY-box.top)+'px');
+    light={el,x:e.clientX,y:e.clientY};
+    if(glowFrame)return;
+    glowFrame=requestAnimationFrame(()=>{
+      glowFrame=0;
+      const {el,x,y}=light,box=el.getBoundingClientRect();
+      el.style.setProperty('--shine-x',Math.round(x-box.left)+'px');
+      el.style.setProperty('--shine-y',Math.round(y-box.top)+'px');
+    });
   }
   document.addEventListener('pointerdown',glow,{passive:true});
   document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)glow(e)},{passive:true});
@@ -3668,6 +3717,7 @@ $('gnext').addEventListener('click',()=>guide(+$('guide').dataset.i+1));$('gskip
 try{if(!localStorage.getItem('bt-guided'))$('m-guide').classList.add('firstGuide')}catch(e){}
 /* 快捷键（电脑） */
 addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey,k=e.key.toLowerCase(),inField=/^(input|textarea|select)$/i.test((document.activeElement||{}).tagName||'');
+  if($('aiOptions').open)return;
   if(e.key==='Escape'){if(!$('menu').hidden){closeMenu();return}$('pmenu').hidden=true;for(const id of ['imsheet','guide','szsheet','gosheet','srsheet','parsheet'])if($(id)&&!$(id).hidden){$(id).hidden=true;document.body.classList.remove('lock')}$('bkban').hidden=true;return}
   if(!mod)return;
   if(k==='z'&&!e.shiftKey&&!inField){e.preventDefault();$('undo').click()}
