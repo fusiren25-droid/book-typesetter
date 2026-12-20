@@ -595,11 +595,11 @@ body.writing #assistant{display:none}
 /* Assistant spans both desktop columns. The conversation and composer share a measure. */
 :root{--aiAccent:#4851ca;--aiTint:#586df512;--aiBorder:#6572df38}
 :root[data-theme=dark]{--aiAccent:#b4b6ff;--aiTint:#8b94ff1c;--aiBorder:#b3baff33}
-main.wrap:has(>#p-ai:not([hidden])){padding-block:10px calc(110px + env(safe-area-inset-bottom))}
+main.wrap:has(>#p-ai:not([hidden])){padding-block:0}
 main.wrap>#p-ai:not([hidden]){grid-column:1/-1;min-width:0}
 #bookHero[hidden]{display:none!important}
-#assistant{margin:auto;width:min(100%,694px);display:flex;flex-direction:column;min-height:calc(100vh - 192px);min-height:calc(100dvh - 192px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
-.aiHead{display:flex;gap:8px;align-items:center;min-width:0;padding-top:4px}
+#assistant{margin:auto;width:min(100%,694px);display:flex;flex-direction:column;height:100%;min-height:0}
+
 .enginePill,#aiReset,#aiInput,#aiOptions[open]{
  background:var(--chrome-face);border:1px solid var(--edge);
  -webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);
@@ -612,7 +612,7 @@ main.wrap>#p-ai:not([hidden]){grid-column:1/-1;min-width:0}
 #aiEngine{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer;font-size:16px}
 #aiReset{margin-left:auto;flex:none;display:grid;place-items:center;border-radius:50%;width:44px;height:44px;color:var(--ink);cursor:pointer}
 #aiReset svg{width:20px;height:20px}
-#aiBody{flex:1;display:flex;flex-direction:column;padding-top:18px}
+#aiBody{flex:1;min-height:0;display:flex;flex-direction:column}
 #aiWelcome{margin:auto;text-align:center;padding-block:clamp(12px,4vh,48px)}
 .aiGlyph{width:62px;height:62px;display:block;margin:0 auto 20px;filter:drop-shadow(0 5px 20px #777bff40)}
 #aiTitle{margin:0;font-family:inherit;font-size:clamp(25px,5vw,34px);font-weight:600;line-height:1.35;letter-spacing:.015em}
@@ -620,17 +620,17 @@ main.wrap>#p-ai:not([hidden]){grid-column:1/-1;min-width:0}
 #aiExamples{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:26px auto 0}
 #aiExamples button{background:var(--field);color:var(--ink);border:1px solid var(--edge);border-radius:24px;font:inherit;font-size:14px;padding:9px 15px;min-height:42px;cursor:pointer}
 #aiExamples button:active,#aiReset:active{background:var(--aiTint)}
-#aiQuestion{background:var(--aiTint);color:var(--ink);border-radius:23px 23px 5px 23px;padding:12px 17px;margin:16px 0 18px auto;line-height:1.6;max-width:86%;overflow-wrap:anywhere;white-space:pre-wrap}
+#aiQuestion,.userBubble{background:var(--aiTint);color:var(--ink);border-radius:23px 23px 5px 23px;padding:12px 17px;margin:16px 0 18px auto;line-height:1.6;max-width:86%;overflow-wrap:anywhere;white-space:pre-wrap}
 #aiBody:has(#aiQuestion:not([hidden])) #aiWelcome,#aiBody:has(#aiStatus:not(:empty)) #aiWelcome{display:none}
 #aiResult{margin:0 0 24px;line-height:1.6}
 #aiStatus{font-size:15px;color:var(--ink)}
 #aiPlan>div{font-size:15px;padding:10px 0;border-top:1px solid var(--line)}
 #aiPlan strong{color:var(--aiAccent)}
 #aiActions .b{border-radius:24px}
-.aiComposer{position:sticky;bottom:calc(100px + env(safe-area-inset-bottom));margin-top:auto;padding-top:14px;z-index:2}
+.aiComposer{flex:none;padding-top:6px;z-index:2}
 #aiPrivacy{font-size:12px;color:var(--mut);text-align:center;margin:0 0 8px;line-height:1.5}
-#aiInput{padding:7px 7px 7px 18px;align-items:flex-end;border-radius:31px;box-shadow:0 8px 24px #10143e10}
-#aiText{flex:1;min-width:0;min-height:44px;height:44px;max-height:128px;resize:none;font:inherit;font-size:16px;line-height:24px;padding:10px 0;box-shadow:none;border:0;background:transparent;border-radius:0;outline:0;color:var(--ink)}
+#aiInput{padding:6px 9px 9px;flex-direction:column;align-items:stretch;gap:0;border-radius:26px;box-shadow:0 8px 24px #10143e10}
+#aiText{flex:none;width:100%;min-width:0;min-height:44px;height:44px;max-height:128px;resize:none;font:inherit;font-size:16px;line-height:24px;padding:10px 8px;box-shadow:none;border:0;background:transparent;border-radius:0;outline:0;color:var(--ink)}
 #aiRun,#aiApply{background:linear-gradient(128deg,#2869d9,#6749cc);color:white;border:none}
 .enginePill:focus-within,#aiInput:focus-within{border-color:var(--aiAccent);box-shadow:0 0 0 3px var(--aiTint)}
 #aiOptions[open]{background:var(--sheet);box-shadow:0 24px 80px #0003}
@@ -651,11 +651,6 @@ main .card h3{letter-spacing:.01em}
  .aiGlyph{width:54px;height:54px;margin-bottom:16px}
 }
 @media(max-height:620px){.aiGlyph{display:none}#aiBody{padding-top:8px}#aiWelcome{padding-block:6px}#aiExamples{margin-top:12px}.aiComposer{position:static}}
-@media(max-width:899px){
- body.aiKeyboard .dock{visibility:hidden;pointer-events:none}
- body.aiKeyboard .aiComposer{bottom:8px}
- body.aiKeyboard #assistant{min-height:calc(100dvh - 110px)}
-}
 @media(prefers-reduced-motion:no-preference){
  .enginePill,#aiInput,#aiExamples button{transition:box-shadow .18s,border-color .18s,background-color .18s}
  #aiQuestion:not([hidden]),#aiPlan:not(:empty){animation:answerIn .24s ease-out}
@@ -695,3 +690,44 @@ main .card h3{letter-spacing:.01em}
 #aiOptions #aiPathHint{font-size:13px;color:var(--mut);user-select:text}
 #aiStatus{line-height:1.7}
 #aiActions{flex-wrap:wrap}
+
+/* Keep the editor controls out of the scrolling conversation. */
+body:has(#p-ai:not([hidden])){overflow:hidden;padding-bottom:0}
+main.wrap>#p-ai:not([hidden]){
+  position:fixed;inset:calc(68px + env(safe-area-inset-top)) 0 calc(96px + env(safe-area-inset-bottom));
+  padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));
+  animation:none;z-index:1;
+}
+#aiTranscript{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:4px 5px 0;display:flex;flex-direction:column;overflow-anchor:none}
+#aiTranscript>*{flex:none}
+#aiHistory:not(:empty)~#aiQuestion{margin-top:0}
+#aiTranscript:has(#aiHistory:not(:empty)) #aiWelcome{display:none}
+#aiQuestion,.userBubble{width:fit-content;max-width:84%;background:color-mix(in srgb,var(--aiAccent) 12%,var(--bg));border-radius:23px;line-height:1.55}
+:root[data-theme=dark] :is(#aiQuestion,.userBubble){background:#083b53;color:#f0f9ff}
+.botBubble,#aiStatus{font-size:16px;line-height:1.7;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.botBubble{margin-bottom:26px}
+.composerTools{display:flex;align-items:center;gap:4px}
+.composerTools #aiReset,.composerTools .enginePill{margin:0;border:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;min-height:40px}
+.composerTools #aiReset{width:40px;height:40px}
+.composerTools .enginePill{padding-inline:8px;max-width:calc(100% - 100px);font-size:15px}
+.composerTools .enginePill:focus-within{box-shadow:0 0 0 2px var(--aiBorder)}
+.composerTools .enginePill::before{display:none}
+.composerTools #aiRun{margin-left:auto}
+#aiPrivacy{margin:5px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.aiKeyboard .dock,body.aiKeyboard .top,body.aiKeyboard #aiPrivacy{display:none!important}
+body.aiKeyboard main.wrap>#p-ai:not([hidden]){
+  top:var(--chat-top,0px);height:var(--chat-height,100dvh);bottom:auto;
+  padding-top:env(safe-area-inset-top);padding-bottom:8px;
+}
+body.aiKeyboard #aiWelcome{display:none}
+body.aiKeyboard #aiText{max-height:min(108px,24dvh)}
+@media (pointer:coarse),(max-width:899px){
+ body:has(#p-ai:not([hidden]) #aiText:focus) .dock{display:none!important}
+}
+#aiDismiss{display:none}
+.aiKeyboard #aiDismiss{display:grid;place-items:center;flex:none;width:40px;height:40px;margin-left:auto;color:var(--mut);border:0;background:transparent}
+.aiKeyboard .composerTools #aiRun{margin-left:0}
+.aiKeyboard .composerTools .enginePill{max-width:calc(100% - 138px)}
+#aiModelHelp{font-size:14px;padding:10px 0;line-height:1.6}
+#aiModelHelp a{color:var(--aiAccent);margin-right:12px}
+#aiModelHelp button{font-size:14px;margin-block:6px}

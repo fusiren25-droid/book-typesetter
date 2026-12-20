@@ -125,3 +125,25 @@ test('CPU 模式的本地运行库可编译，离线清单含匹配的版本',as
    if(ext==='wasm')await WebAssembly.compile(fs.readFileSync(file));
  }
 });
+test('上下文限制为同一接口最近四轮，切换接口后不携带之前的问答',()=>{
+ const m=api.conversation('继续讲','demo');
+ const turns=Array.from({length:6},(_,i)=>({source:'a',text:'Q'+i,reply:'A'+i}));
+ const history=api.withHistory(m,turns,'a');
+ assert.equal(history.length,10);
+ assert.equal(history[1].content,'Q2');
+ assert.equal(history.at(-2).content,'A5');
+ assert.equal(history.at(-1).content,'继续讲');
+ assert.equal(api.withHistory(m,turns,'b').length,2);
+ assert.equal(api.withHistory(m,turns,'a',4).length,4);
+ assert.equal(api.requestBody({model:'demo',protocol:'responses'},history,false,true).input.length,9);
+});
+test('千问只有一个本机选项，输入框和工具栏独立于消息列表',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ const select=html.match(/<select id="aiEngine"[\s\S]*?<\/select>/)[0];
+ assert.equal((select.match(/千问 3/g)||[]).length,1);
+ assert.doesNotMatch(select,/CPU|GPU/);
+ assert.ok(html.indexOf('id="aiTranscript"')<html.indexOf('id="aiHistory"'));
+ assert.ok(html.indexOf('id="aiInput"')<html.indexOf('id="aiEngine"'));
+ const css=fs.readFileSync('publication.css','utf8');
+ assert.match(css,/body\.aiKeyboard \.dock,[^{]+\{display:none!important/);
+});

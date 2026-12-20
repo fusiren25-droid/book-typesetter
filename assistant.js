@@ -80,6 +80,16 @@ window.PressAssistant=(()=>{
     try{const obj=JSON.parse(s);return typeof obj.reply==='string'?obj.reply.trim():''}catch{return ''}
   }
   const cpuUrl='https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf';
+  function withHistory(msg,turns,source,limit=1800){
+    const previous=[];
+    for(const t of turns.slice(-4).reverse()){
+      if(t.source!==source)break;
+      limit-=t.text.length+t.reply.length;
+      if(limit<0)break;
+      previous.unshift({role:'user',content:t.text},{role:'assistant',content:t.reply});
+    }
+    return [msg[0],...previous,msg[1]];
+  }
   function cpuPrompt(msg){
     return msg.map(m=>'<|im_start|>'+m.role+'\n'+m.content.replace(/<\|/g,'＜|')+(m.role==='user'?' /no_think':'')+'<|im_end|>\n').join('')+'<|im_start|>assistant\n<think>\n\n</think>\n\n';
   }
@@ -173,7 +183,7 @@ window.PressAssistant=(()=>{
     return apiConfig(d.endpoint,d.model,d.protocol??'chat');
   }
   function requestBody(cfg,msg,isDeep,chat=false){
-    if(cfg.protocol==='responses')return {model:cfg.model,instructions:msg[0].content,input:msg[1].content,max_output_tokens:640,store:false};
+    if(cfg.protocol==='responses')return {model:cfg.model,instructions:msg[0].content,input:msg.length===2?msg[1].content:msg.slice(1),max_output_tokens:640,store:false};
     return {model:cfg.model,messages:msg,max_tokens:320,temperature:0,
       ...(isDeep?{thinking:{type:'disabled'}}:{}),...(isDeep&&!chat?{response_format:{type:'json_object'}}:{})};
   }
@@ -197,14 +207,14 @@ window.PressAssistant=(()=>{
       $('aiSaved').replaceChildren(...profiles.map(p=>new Option(p.name,p.id)));
       $('aiSaved').hidden=!profiles.length;
       list.replaceChildren(new Option('新接口',''),...profiles.map(p=>new Option(p.name,p.id)));
-      mode.value=(find(id)||id==='local'||id==='cpu')?id:'rules';
+      mode.value=id==='cpu'?'local':(find(id)||id==='local')?id:'rules';
       displayMode();
     }
     function displayMode(){
       const p=find(mode.value);
       $('aiMode').textContent=mode.selectedOptions[0].text;
       $('aiSettingsMode').textContent=profiles.length?'已保存 '+profiles.length+' 个':'未添加';
-      $('aiPrivacy').textContent=p?p.model+' · 仅发送指令和版式参数，可能收费':mode.value==='cpu'?'本机 CPU · 首次下载约 397 MB':mode.value==='local'?'本机 Qwen3 · 首次下载需联网和 WebGPU':'本机规则识别 · 无需联网';
+      $('aiPrivacy').textContent=p?p.model+' · 同一接口最多携带 4 轮问答，调用可能收费':mode.value==='local'?'千问 3 · 本机处理，首次使用需下载模型':'本机规则识别 · 无需联网';
     }
     function stopTest(){
       revision++;testing?.abort();testing=null;$('aiTest').disabled=false;
@@ -323,19 +333,86 @@ window.PressAssistant=(()=>{
     let initial='rules';
     try{initial=localStorage.getItem('press-mode')||initial}catch{}
     renderProfiles(initial);
+    const transcript=$('aiTranscript'),historyBox=$('aiHistory'),question=$('aiQuestion');
+    const turns=[];
+    let activeTurn=null,follow=true,scrollFrame;
+    function scrollEnd(force=false){
+      if(force)follow=true;
+      if(!follow||scrollFrame)return;
+      scrollFrame=requestAnimationFrame(()=>{
+        scrollFrame=0;
+        if(follow)transcript.scrollTop=transcript.scrollHeight;
+      });
+    }
+    transcript.addEventListener('scroll',()=>{
+      follow=transcript.scrollHeight-transcript.scrollTop-transcript.clientHeight<72;
+    },{passive:true});
+    new MutationObserver(()=>scrollEnd()).observe($('aiResult'),{childList:true,subtree:true,characterData:true});
+    function archive(){
+      if(!activeTurn)return;
+      const box=document.createElement('article');
+      const q=document.createElement('div'),a=document.createElement('div');
+      q.className='userBubble';a.className='botBubble';
+      q.textContent=activeTurn.text;
+      const details=Array.from($('aiPlan').childNodes,n=>n.textContent);
+      a.textContent=run.disabled?'已停止生成。':[status.textContent,...details].filter(Boolean).join('\n');
+      if(proposal)a.textContent+='\n此方案未应用。';
+      box.append(q,a);historyBox.append(box);
+      if(activeTurn.reply)turns.push(activeTurn);
+      if(turns.length>8)turns.shift();
+      activeTurn=null;
+    }
+    function showQuestion(){
+      question.textContent=activeTurn?.text||'';
+      question.hidden=!activeTurn;
+      scrollEnd(true);
+    }
+    function restoreDraft(){
+      if(!input.value&&activeTurn){input.value=activeTurn.text;fitInput()}
+    }
+    const viewport=window.visualViewport;
+    const compact=()=>navigator.maxTouchPoints>0||window.matchMedia('(max-width:899px), (pointer:coarse)').matches;
+    let typing=false,keyboardFrame;
+    function sizeChat(){
+      keyboardFrame=0;
+      const on=typing&&compact()&&!$('p-ai').hidden;
+      document.body.classList.toggle('aiKeyboard',on);
+      if(on){
+        const style=$('p-ai').style;
+        style.setProperty('--chat-top',(viewport?.offsetTop||0)+'px');
+        style.setProperty('--chat-height',(viewport?.height||window.innerHeight)+'px');
+      }
+      scrollEnd();
+    }
+    function resizeChat(){
+      if(!keyboardFrame)keyboardFrame=requestAnimationFrame(sizeChat);
+    }
+    input.addEventListener('focus',()=>{typing=true;sizeChat();scrollEnd(true)});
+    input.addEventListener('blur',()=>{typing=false;resizeChat()});
+    viewport?.addEventListener('resize',resizeChat);
+    viewport?.addEventListener('scroll',resizeChat);
+    window.addEventListener('resize',resizeChat);
+    new MutationObserver(()=>{
+      if($('p-ai').hidden){
+        typing=false;input.blur();
+        if(mobile&&!cpuPending)unloadCPU();
+      }
+      sizeChat();
+    }).observe($('p-ai'),{attributes:true,attributeFilter:['hidden']});
+    run.addEventListener('pointerdown',e=>{if(document.activeElement===input)e.preventDefault()});
     function fitInput(){
       input.style.height='auto';
       input.style.height=Math.min(128,Math.max(40,input.scrollHeight))+'px';
     }
     function clear(){
-      $('aiCPU').hidden=true;
+      activeTurn=null;$('aiModelHelp').hidden=true;
       token++;controller?.abort();controller=null;
       if(run.disabled&&worker)worker.cancel?.();
       $('aiQuestion').hidden=true;$('aiQuestion').textContent='';
       proposal=null;apply.hidden=cancel.hidden=true;run.disabled=false;$('aiPlan').replaceChildren();status.textContent='';
     }
     function configure(){
-      $('aiUndo').hidden=true;clear();worker?.terminate();worker=null;unloadCPU();
+      archive();$('aiUndo').hidden=true;clear();worker?.terminate();worker=null;unloadCPU();
       displayMode();
       try{localStorage.setItem('press-mode',mode.value)}catch{}
     }
@@ -381,10 +458,55 @@ window.PressAssistant=(()=>{
       status.textContent='请核对识别结果。只会执行下列操作，版式调整作用于全书。';
       apply.textContent=traditional?'确认转换并应用':changes.length?'应用方案':'打开工具';apply.hidden=cancel.hidden=false;
     }
+    const mobile=navigator.maxTouchPoints>0||/iPhone|iPad|Android/i.test(navigator.userAgent)||navigator.deviceMemory<=4;
+    let preferCPU=mobile||!navigator.gpu;
+    const weightURL=mobile?cpuUrl.replace('Q4_K_M','Q3_K_S'):cpuUrl;
+    const weightSize=mobile?323075776:396705472;
+    const size=Math.round(weightSize/1e6);
+    let localFile;
+    $('aiWeightLink').href=weightURL;
+    $('aiWeightLink').textContent='下载模型 · '+size+' MB';
+    $('aiUseFile').onclick=()=>$('aiWeightFile').click();
+    $('aiWeightFile').onchange=async()=>{
+      const file=$('aiWeightFile').files[0],turn=activeTurn;
+      $('aiWeightFile').value='';
+      if(!file||!turn)return;
+      try{
+        if(file.size!==weightSize||await file.slice(0,4).text()!=='GGUF')throw Error();
+        if(turn!==activeTurn||mode.value!=='local')return;
+        if(input.value&&input.value!==turn.text&&!confirm('用原问题重新尝试？当前草稿将被替换。'))return;
+        localFile=file;preferCPU=true;
+        input.value=turn.text;clear();run.click();
+      }catch{if(turn===activeTurn)status.textContent='请选择上方链接下载的完整 '+size+' MB GGUF 文件。'}
+    };
+    const guard='press-qwen-running';
+    let interrupted=false;
+    try{interrupted=!!sessionStorage.getItem(guard)}catch{}
+    function guardRun(on){
+      try{if(on)sessionStorage.setItem(guard,'1');else sessionStorage.removeItem(guard)}catch{}
+    }
+    async function qwen(msg,chat,id){
+      if(interrupted){
+        if(!confirm('上次千问运行意外中断，可能是内存不足。建议先保存书稿并关闭其他网页。仍要重试吗？'))return;
+        interrupted=false;preferCPU=true;
+      }
+      guardRun(true);
+      try{
+        if(!preferCPU){
+          try{return await local(msg)}catch(e){
+            if(token!==id)return;
+            preferCPU=true;
+            status.textContent='本机加速不可用，正在切换到兼容运行方式…';
+          }
+        }
+        return await cpu(msg,chat);
+      }finally{guardRun(false)}
+    }
     let cpuEngine,cpuPending;
     function unloadCPU(){
       const engine=cpuEngine;
       cpuEngine=null;
+      localFile=null;
       if(engine)engine.exit().catch(()=>{});
     }
     async function cpu(msg,chat){
@@ -394,47 +516,54 @@ window.PressAssistant=(()=>{
       cpuPending=true;
       try{
         if(!instance){
-          if(!confirm('使用本机 CPU 运行千问 3？首次加载或缓存失效时需从 Hugging Face 下载约 397 MB，建议连接 Wi-Fi。'))return;
-          status.textContent='正在启动 CPU 兼容模式…';
+          if(!localFile&&!confirm('在本机运行千问 3？首次加载或缓存失效时需下载约 '+size+' MB，建议连接 Wi-Fi。'))return;
+          status.textContent='正在启动千问 3…';
           const {Wllama}=await import('./vendor/wllama-2.4.0.js');
           if(signal.aborted)return;
           instance=new Wllama({'single-thread/wllama.wasm':'./vendor/wllama-2.4.0.wasm'},{suppressNativeLog:true});
-          await instance.loadModelFromUrl(cpuUrl,{n_threads:1,n_ctx:1536,n_batch:64,signal,
+          const options={n_threads:1,n_ctx:mobile?768:1536,n_batch:mobile?24:64,signal,
             progressCallback:({loaded,total})=>{
-              if(!signal.aborted)status.textContent=loaded>=total&&total>0?'正在载入本机模型…':'正在下载千问 · '+Math.floor(loaded/1e6)+' / 397 MB';
-            }});
+              if(!signal.aborted)status.textContent=loaded>=total&&total>0?'正在载入本机模型…':'正在下载千问 · '+Math.floor(loaded/1e6)+' / '+size+' MB';
+            }};
+          if(localFile)await instance.loadModel([localFile],options);
+          else await instance.loadModelFromUrl(weightURL,options);
           if(signal.aborted){await instance.exit();return}
           cpuEngine=instance;
         }
-        status.textContent='Qwen3 正在本机 CPU 上处理，可能需要几分钟…';
+        status.textContent='千问 3 正在本机处理，可能需要几分钟…';
         return await instance.createCompletion(cpuPrompt(msg),{
-          nPredict:192,sampling:{temp:0},abortSignal:signal,
+          nPredict:mobile?128:192,sampling:{temp:0},abortSignal:signal,
           onNewToken:(_token,_piece,text)=>{
             if(chat&&!signal.aborted&&text&&!text.trimStart().startsWith('<'))status.textContent=text;
           }
         });
       }catch(e){
         if(instance===cpuEngine)cpuEngine=null;
-        if(instance)await instance.exit().catch(()=>{});
+        if(instance)instance.exit().catch(()=>{});
         if(signal.aborted)return;
+        if(!localFile&&/network|download|fetch|HTTP|storage|quota|OPFS|cache|file/i.test(e.message))$('aiModelHelp').hidden=false;
+        localFile=null;
         if(/quota|storage|OPFS/i.test(e.message))throw Error('CPU 模型缓存不可用，请检查设备剩余空间和浏览器存储权限。');
         if(/network|download|fetch|HTTP/i.test(e.message))throw Error('CPU 模型下载失败，请检查到 Hugging Face 的连接。');
         throw Error('无法运行 CPU 模型，请检查浏览器是否支持 WebAssembly 和可用内存。');
-      }finally{cpuPending=false}
+      }finally{
+        cpuPending=false;
+        if(mobile&&$('p-ai').hidden)unloadCPU();
+      }
     }
     async function cloud(msg,chat){
       const profile=find(mode.value);
       if(!profile)throw Error('请选择已保存的接口。');
       if(profile.needsKey&&!profile.key)throw Error('接口已保存，当前标签页没有密钥。请到 ☰ → 设置 → AI 接口设置补填。');
       const {url}=connection(profile);
-      if(!confirm((chat?'仅发送此问题到 ':'发送当前指令和数字版式参数到 ')+url.origin+'？可能产生 API 费用。'))return;
+      if(!confirm((msg.length>2?'发送当前问题和最近 '+((msg.length-2)/2)+' 轮问答到 ':chat?'仅发送此问题到 ':'发送当前指令和数字版式参数到 ')+url.origin+'？可能产生 API 费用。'))return;
       controller=new AbortController();
       return request(profile,msg,controller,chat);
     }
     function local(msg){
       if(!navigator.gpu||!window.Worker)throw Error('本浏览器未开放 WebGPU。');
       const reason={limits:'设备的 WebGPU 计算上限低于模型要求，可改用 CPU。',wasm:'浏览器无法加载 WebAssembly 模块，可尝试 CPU 兼容模式。',shader:'设备无法编译模型着色器，可改用 CPU。',gpu:'当前设备不能在后台使用 WebGPU。',library:'无法加载本机运行库，请刷新网站。',weights:'模型资源加载失败，请检查网络和可用显存。',network:'模型下载失败，请检查到 Hugging Face 和 GitHub 的连接。',storage:'本机缓存空间不足。',memory:'GPU 内存不足，请关闭其他标签页。',infer:'本机推理失败，请缩短指令。',timeout:'模型加载超时。'};
-      try{worker??=new Worker('qwen-worker.js?v=1.7.1',{type:'module'})}
+      try{worker??=new Worker('qwen-worker.js?v=1.8.0',{type:'module'})}
       catch{throw Error('无法启动本机模型，请在 HTTPS 网页中打开。')}
       return new Promise((resolve,reject)=>{
         const job=worker;
@@ -456,41 +585,47 @@ window.PressAssistant=(()=>{
       });
     }
     run.onclick=async()=>{
-      clear();const text=input.value.trim(),id=token;
-      if(!text){input.focus();status.textContent='请先输入问题或排版要求';return}
+      if(run.disabled)return;
+      const text=input.value.trim();
+      if(!text){input.focus();return}
+      archive();clear();
+      const id=token;
+      const source=find(mode.value)?.revision||mode.value;
+      activeTurn={text,source};
+      input.value='';fitInput();showQuestion();
       $('aiUndo').hidden=true;
-      $('aiQuestion').textContent=text;$('aiQuestion').hidden=false;
       run.disabled=true;cancel.hidden=false;status.textContent='正在解析…';
       try{
         const nums=cur(),start=app.current();
         let plan,note='';
-        const localMode=mode.value==='local'||mode.value==='cpu';
-        const chat=isQuestion(text);
+        const localMode=mode.value==='local';
+        const chat=isQuestion(text)||(/^(那|继续|繼續|再说|再說|举个|舉個|还有|還有|详细|詳細|比如|然后|然後)/.test(text)&&turns.at(-1)?.source===source);
         const fallback=chat?offlineAnswer(text):'';
         const traditional=/(?:转|轉|改|换|換|用|排).{0,5}繁[体體]/.test(text)&&!/(?:不|别|勿|無需|无需|仅|只|不要|保持|取消|第.{0,5}[章頁页])/.test(text);
         if(chat&&mode.value==='rules'){
           status.textContent=fallback||'当前使用离线指令。可以切换至千问或已保存的 API 继续提问。';
           cancel.hidden=true;return;
         }
-        if(mode.value==='cpu'&&!chat&&!traditional){
+        if(localMode&&!chat&&!traditional){
           // Avoid running a long prompt for deterministic settings on slow phones.
           try{plan=parse(text,nums)}catch{}
         }
-        if(plan)note='已用本机规则识别。请核对是否涵盖全部要求。';
+        if(plan)note='已用本机规则识别。';
         else if(traditional&&!chat){
           if(!$('txt').value.trim())throw Error('请先导入书稿，再转换繁体。');
           plan=parse(text+' ',nums,true);
           note='由本机简繁词库处理，不发送书稿。';
         }else if(mode.value==='rules')plan=parse(text,nums);
         else{
-          const msg=chat?conversation(text,find(mode.value)?.model||'Qwen3-0.6B'):messages(text,nums);
+          const msg=chat?withHistory(conversation(text,find(mode.value)?.model||'Qwen3-0.6B'),turns,source,localMode?160:1800):messages(text,nums);
           try{
-            const answer=await(mode.value==='cpu'?cpu(msg,chat):localMode?local(msg):cloud(msg,chat));
+            const answer=await(localMode?qwen(msg,chat,id):cloud(msg,chat));
             if(token!==id)return;
-            if(answer===undefined){clear();return}
+            if(answer===undefined){restoreDraft();clear();return}
             const reply=answerOnly(answer);
             if(chat||reply){
               if(!reply&&!fallback)throw Error('模型没有返回文字答复，请换个说法。');
+              activeTurn.reply=reply;
               status.textContent=reply||'模型没有返回文字答复。离线帮助 · '+fallback;
               cancel.hidden=true;return;
             }
@@ -499,7 +634,7 @@ window.PressAssistant=(()=>{
             if(token!==id)return;
             if(!localMode)throw e;
             note='Qwen3 · '+e.message;
-            $('aiCPU').hidden=mode.value!=='local';
+
             if(chat){
               status.textContent=(fallback?'离线帮助 · '+fallback+'\n\n':'')+note;
               cancel.hidden=true;return;
@@ -513,10 +648,8 @@ window.PressAssistant=(()=>{
         if(note)status.textContent=note+' '+status.textContent;
       }catch(e){
         if(id!==token)return;
-        const retry=!$('aiCPU').hidden;
-        clear();$('aiCPU').hidden=!retry;status.textContent=failure(e);
-        $('aiQuestion').textContent=text;$('aiQuestion').hidden=false;
-      }finally{if(id===token)run.disabled=false}
+        cancel.hidden=true;status.textContent=failure(e);restoreDraft();
+      }finally{if(id===token){run.disabled=false;scrollEnd()}}
     };
     apply.onclick=async()=>{
       if(!proposal)return;
@@ -543,7 +676,7 @@ window.PressAssistant=(()=>{
         }catch{if(proposal===pending)status.textContent='词库不可用或书稿有变动，未转换。请重新生成。';return}
         finally{apply.disabled=false}
       }
-      clear();
+      const turn=activeTurn;clear();activeTurn=turn;showQuestion();
       if(changes.length||traditional){
         app.U.settle();
         if(converted)for(const [k,v] of Object.entries(converted))$(k).value=v;
@@ -551,35 +684,36 @@ window.PressAssistant=(()=>{
         if(changes.some(c=>c.k==='size'))app.syncSize();
         app.syncOut();app.markPreset();app.sums();app.schedule(true);app.U.settle();
         undoBase=app.U.base;$('aiUndo').hidden=false;
-        $('aiQuestion').textContent=input.value;$('aiQuestion').hidden=false;
+
         status.textContent=(traditional?'繁体转换完成。':'')+'已应用 '+changes.length+' 项版式设置。';
       }
       if(tool==='预览'){if(!changes.length)app.openV();else status.textContent+=' 请点击右上角翻书预览。'}
       else if(tool){app.goSection(...tools[tool]);if(tool==='体检'&&!changes.length)$('scanBook').click()}
     };
     $('aiUndo').onclick=()=>{
-      clear();$('aiUndo').hidden=true;
+      const turn=activeTurn;clear();activeTurn=turn;showQuestion();$('aiUndo').hidden=true;
       if(app.U.base!==undoBase||!app.U.same(app.U.cap(),undoBase))return status.textContent='已有其他修改，请按顺序使用顶部撤销。';
       $('undo').click();app.markPreset();status.textContent='已撤销助手设置。';
     };
-    $('aiCPU').onclick=()=>{mode.value='cpu';configure();run.click()};
-    input.oninput=clear;
-    cancel.onclick=clear;mode.onchange=configure;
-
+    cancel.onclick=()=>{
+      const turn=activeTurn;
+      restoreDraft();clear();activeTurn=turn;showQuestion();status.textContent='已取消。';
+    };
+    mode.onchange=configure;
     input.addEventListener('input',fitInput);
-    $('aiReset').onclick=()=>{clear();input.value='';fitInput();input.focus()};
-    input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();run.click()}};
-    $('aiExamples').onclick=e=>{const b=e.target.closest('button');if(b){clear();input.value=b.textContent;fitInput();input.focus()}};
-    const viewport=window.visualViewport;
-    if(viewport){
-      const syncKeyboard=()=>document.body.classList.toggle('aiKeyboard',
-        document.activeElement===input && window.innerHeight-viewport.height*viewport.scale>120);
-      viewport.addEventListener('resize',syncKeyboard);
-      input.addEventListener('focus',syncKeyboard);
-      input.addEventListener('blur',()=>document.body.classList.remove('aiKeyboard'));
-    }
+    $('aiReset').onclick=()=>{
+      clear();turns.length=0;historyBox.replaceChildren();$('aiUndo').hidden=true;
+      input.value='';fitInput();input.focus();
+    };
+    input.onkeydown=e=>{
+      if(e.key==='Escape')input.blur();
+      if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!compact()){e.preventDefault();run.click()}
+    };
+    $('aiExamples').onclick=e=>{const b=e.target.closest('button');if(b){input.value=b.textContent;fitInput();input.focus()}};
+    $('aiDismiss').onpointerdown=e=>e.preventDefault();
+    $('aiDismiss').onclick=()=>input.blur();
     configure();
     window.addEventListener('pagehide',()=>{stopTest();clear();unloadCPU();key.value='';worker?.terminate();worker=null});
   }
-  return {init,isQuestion,offlineAnswer,conversation,answerOnly,cpuPrompt,profileStore,connection,parse,validate,decode,messages,apiConfig,importApi,requestBody,answerText};
+  return {init,withHistory,isQuestion,offlineAnswer,conversation,answerOnly,cpuPrompt,profileStore,connection,parse,validate,decode,messages,apiConfig,importApi,requestBody,answerText};
 })();
