@@ -93,6 +93,8 @@ test('脱机加载嵌入的 Little CMS，并按指定测试配置转换颜色',a
     const sep=await ink.create('cmyk',file);
     const out=sep.convert(Uint8Array.of(255,0,0,255,255,255));
     assert.equal(out.length,8);assert.ok(out[1]>out[0]&&out[2]>out[0]);
+    const proof=sep.proof(Uint8Array.of(240,20,10,250,250,250));
+    assert.equal(proof.length,6);assert.ok(proof[0]>proof[1]);
     sep.close();
   }
 });
@@ -221,5 +223,42 @@ test('liquid rim follows spring lift and disappears at rest or with reduced moti
       onDraw({pop,vx:0});
       assert.equal(Number(vars['--lift']),RM?0:pop);
     }
+  }
+});
+
+const studioContext={window:{},Publication:P};
+vm.runInNewContext(fs.readFileSync('studio.js','utf8'),studioContext);
+const studio=studioContext.window.Studio;
+test('锁线按帖补白，双拼胶装裁后依序叠放，双面不漏页',()=>{
+  for(const n of [1,3,4,5,15,16,17,33,123])for(const right of [true,false]){
+    for(const style of ['sewn','glue','saddle']){
+      const pairs=studio.pairs(n,right,style,16);
+      assert.equal(pairs.length%2,0);
+      assert.deepEqual(Array.from(pairs.flat()).filter(i=>i!==null).sort((a,b)=>a-b),Array.from({length:n},(_,i)=>i));
+      if(style==='sewn')assert.equal(pairs.length,Math.ceil(n/16)*8);
+      if(style==='glue')for(let i=0;i<pairs.length;i++)assert.equal(pairs[i][Number(Boolean(i%2)!==right)],i<n?i:null);
+    }
+  }
+});
+test('章节母版优先匹配，基线吸附保持已对齐的行',()=>{
+  const rules=[['*','{书}','{页}'],['序','{章}','']];
+  assert.deepEqual(studio.master(rules,'自序','春',1),['自序','']);
+  assert.deepEqual(studio.master(rules,'一','春',3),['春','3']);
+  assert.equal(studio.snap(19,10,10),20);assert.equal(studio.snap(20,10,10),20);
+});
+test('引用采用重排后的正文页码，重复和缺失目标明确警告',async()=>{
+  let calls=0;
+  const b=await studio.layout('见{{引:A}}第{{页:A}}页\n湖水{{图:A}}',async text=>{
+    calls++;
+    return {text,front:1,pages:[{}, {ops:[]},{ops:[{ln:1}]}]};
+  });
+  assert.equal(calls,2);assert.equal(b.text,'见图1第2页\n湖水图1');
+  const bad=await studio.layout('{{章:B}}{{章:B}}{{引:C}}',async()=>({front:0,pages:[{ops:[{ln:0}]}]}));
+  assert.equal(bad.refIssues.length,2);
+});
+test('离线缓存纳入交付工具与本地依赖',()=>{
+  const worker=fs.readFileSync('sw.js','utf8');
+  for(const path of ['studio.js','press-color.js','vendor/paper-core.min.js','vendor/opentype.min.js','vendor/diff.min.js']){
+    assert.ok(fs.existsSync(path)&&worker.includes(path));
   }
 });

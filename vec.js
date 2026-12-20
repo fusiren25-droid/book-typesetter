@@ -123,10 +123,24 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
   const parts=[],xref=[];let off=0,nid=5;
   const put=x=>{parts.push(x);off+=x.length!==undefined&&typeof x!=='string'?x.length:typeof x==='string'?x.length:x.size};
   const putS=s=>put(s);/* 只放 ASCII */
-  const obj=(id,body)=>{xref[id]=off;putS(`${id} 0 obj\n${body}\nendobj\n`)};
-  const sobj=(id,dict,data)=>{xref[id]=off;putS(`${id} 0 obj\n<< ${dict} /Length ${data.length} >>\nstream\n`);put(data);putS('\nendstream\nendobj\n')};
-  const color=o.color,x1a=color?.x1a;
-  if(x1a&&!pr)throw PressColor.failure('PDF/X 需要裁切框，请开启印刷用。');
+  let leaves=0,invalidObject=false;
+  const obj=(id,body)=>{
+    if(x1a||x4){
+      if(body.includes('/Type /Page ')){
+        leaves++;
+        if(!body.includes('/TrimBox [')||!body.includes('/BleedBox ['))invalidObject=true;
+      }
+      if(body.includes('/Type /Catalog ')&&(!body.includes('/DestOutputProfile ')||(x4&&!body.includes('/Metadata '))))invalidObject=true;
+      if(body.includes('/Type /FontDescriptor ')&&!/\/FontFile[23] /.test(body))invalidObject=true;
+    }
+    xref[id]=off;putS(`${id} 0 obj\n${body}\nendobj\n`)};
+  const sobj=(id,dict,data)=>{
+    if((x1a||x4)&&dict.includes('/ColorSpace /DeviceRGB'))invalidObject=true;
+    xref[id]=off;putS(`${id} 0 obj\n<< ${dict} /Length ${data.length} >>\nstream\n`);put(data);putS('\nendstream\nendobj\n')};
+  const color=o.color,x1a=color?.x1a,x4=color?.mode==='x4';
+  if((x1a||x4)&&(!color.profile||!pr||!pr.b||pr.m<pr.b||pages.some(p=>p.spread)))
+    throw PressColor.failure('PDF/X 需有效的印厂配置和出血，不能用于拼版试样。');
+
   putS(x1a?'%PDF-1.3\n':'%PDF-1.6\n');put(new Uint8Array([37,226,227,207,211,10]));
   const RES=4,used={},xobjs={},kids=[];
   const fontRec=async(fs)=>{const key=famOf(fs)+'/'+wtOf(fs);if(!used[key]){const F=await getFont(key);used[key]={F,key,nm:'F'+Object.keys(used).length,id:nid,gids:new Set(),uni:new Map()};nid+=5}return used[key]};
@@ -139,6 +153,28 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
     const key=[c,stroke,solid].join('/');
     if(!paints.has(key))paints.set(key,PressColor.paint(color,col(c),stroke,f,solid));
     return paints.get(key);
+  }
+  function artwork(box,shapes){
+    // Project coordinates have a top-left origin, in a 720 × 360 artboard.
+    const x=t=>f(box.x+m+t*box.w/720),y=t=>f(PH+m-box.y-t*box.h/360);
+    let out='q '+x(0)+' '+y(360)+' '+f(box.w)+' '+f(box.h)+' re W n\n';
+    for(const shape of shapes){
+      if(shape.fill)out+=paint(shape.fill)+'\n';
+      if(shape.stroke)out+=paint(shape.stroke,true)+' '+f(Math.min(24,Math.max(0,+shape.width||1))*box.w/720)+' w\n';
+      for(const {points,closed} of shape.paths){
+        if(!points.length)continue;
+        if(!points.every(pt=>Array.isArray(pt)&&pt.length===6&&pt.every(n=>Number.isFinite(n)&&Math.abs(n)<1e7)))
+          throw PressColor.failure('矢量插图节点无效，请重新插入');
+        out+=x(points[0][0])+' '+y(points[0][1])+' m\n';
+        for(let j=1;j<points.length+Number(closed);j++){
+          const a=points[j-1],b=points[j%points.length];
+          out+=[x(a[4]),y(a[5]),x(b[2]),y(b[3]),x(b[0]),y(b[1])].join(' ')+' c\n';
+        }
+        if(closed)out+='h\n';
+      }
+      out+=shape.fill?(shape.stroke?'B\n':'f\n'):(shape.stroke?'S\n':'n\n');
+    }
+    return out+'Q\n';
   }
   /* 字体里没有的字（极少）：画成一个很清晰的小图贴上去 */
   const fallback=async(fs,ch)=>{const k='G:'+fs.replace(/([\d.]+)px/,'100px')+ch;if(xobjs[k])return xobjs[k];
@@ -184,6 +220,7 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
       else{const gap=us[i]-us[seg.last],adj=-(gap-seg.lw*px/1000)*1000/px;seg.tj+=Math.abs(adj)>.05?f(adj):'';seg.last=i;seg.lw=w}
       seg.tj+=`<${hex}>`}
     flush();return`${paint(color,false,true)}\n`+out};
+  const vectors=o.vectors||{};
   const H={ox:0,oy:0,ux:1,uy:0,sx:1};
   for(let i=0;i<pages.length;i++){if(alive&&!alive())throw new Error('changed');const p=pages[i];let cs='';
     // Clip each half at trim size, preserving vector text, rules and images.
@@ -192,6 +229,7 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
       const panel=panels[side];
       if(!panel)continue;
       if(p.spread)cs+='q 1 0 0 1 '+f(side*PW)+' 0 cm 0 0 '+f(PW)+' '+f(PH)+' re W n\n';
+    if(panel.kind==='pan')cs+='q '+f(m)+' '+f(m)+' '+f(PW)+' '+f(PH)+' re W n\n';
     for(const o of panel.ops){
       if(o.k==='t'){if(!o.s)continue;const ch=[...o.s],ws=ch.map(x=>adv(o.f,x)),tot=ws.reduce((a,b)=>a+b,0);
         if(o.r){/* 竖排里横躺的字：顺时针转 90 度 */let u=-tot/2;const us=ws.map(w=>{const x=u;u+=w;return x});cs+=await run(o.f,o.c,o.s,us,{ox:o.x,oy:o.y,ux:0,uy:1,sx:1})}
@@ -208,6 +246,7 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
         const clip=o.clip,im=await image('cover'+nid,o.img,o.w,o.h);
         cs+=`q ${f(clip.x+m)} ${f(PH+m-clip.y-clip.h)} ${f(clip.w)} ${f(clip.h)} re W n ${f(o.w)} 0 0 ${f(o.h)} ${f(o.x+m)} ${f(PH+m-o.y-o.h)} cm /${im.nm} Do Q\n`;
       }
+      else if(o.k==='img'&&o.id&&Array.isArray(vectors[o.id]))cs+=artwork(o,vectors[o.id]);
       else if(o.k==='img'&&o.id){const im=IMGS[o.id]&&IMGS[o.id].el;
         if(im&&(im.naturalWidth||im.width)){const X=await image('i'+o.id,im,o.w,o.h);cs+=`q ${f(o.w)} 0 0 ${f(o.h)} ${f(o.x+m)} ${f(PH+m-o.y-o.h)} cm /${X.nm} Do Q\n`}
         else throw PressColor.failure('发现无法读取的插图，请重新导入图片。')}
@@ -215,6 +254,7 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
         if(iw&&ih){const s=Math.max((PW+2*bl)/iw,(PH+2*bl)/ih),w=iw*s,h=ih*s,x=(PW-w)/2,y=(PH-h)/2;if(!im._vk)im._vk='p'+(nid+Math.random());const X=await image(im._vk,im,w,h);cs+=`q ${f(w)} 0 0 ${f(h)} ${f(x+m)} ${f(PH+m-y-h)} cm /${X.nm} Do Q\n`}}
       else if(o.k==='lv'||o.k==='dv'){const dot=o.k==='dv';cs+=`${paint(o.c||(dot?'#777':'#222'),true)} ${f(dot?.7:o.w||.5)} w ${dot?'1 J [0.01 2.6] 0 d':'0 J [] 0 d'} ${f(o.x+m)} ${f(PH+m-o.y1)} m ${f(o.x+m)} ${f(PH+m-o.y2)} l S\n`}
       else{const dot=o.k==='d';cs+=`${paint(o.c||'#777',true)} ${f(dot?.7:o.w||.5)} w ${dot?'1 J [0.01 2.6] 0 d':'0 J [] 0 d'} ${f(o.x1+m)} ${f(PH+m-o.y)} m ${f(o.x2+m)} ${f(PH+m-o.y)} l S\n`}}
+      if(panel.kind==='pan')cs+='Q\n';
       if(p.spread)cs+='Q\n';
     }
     if(pr&&pr.marks){/* 裁切线 */const g=bl+1.5*MM,len=m-g-.5*MM;let s=paint('#000',true)+' 0.3 w 0 J [] 0 d\n';
@@ -255,18 +295,42 @@ async function make(o){const {pages,PW,PH,pr,set,adv,IMGS,STACK,hex16,MM,imgDpi,
     sobj(icc,'/N 4 /Alternate /DeviceCMYK /Filter /FlateDecode',await deflateB(color.profile));
     intent=` /OutputIntents [<< /Type /OutputIntent /S /GTS_PDFX /OutputConditionIdentifier (Custom) /Info ${hex16(color.name)} /OutputCondition ${hex16(color.name)} /DestOutputProfile ${icc} 0 R >>]`;
   }
-  if(x1a){
+  if(x1a||x4){
     const now=new Date().toISOString().slice(0,19).replace(/[^0-9]/g,'')+'Z';
     extra=` /GTS_PDFXVersion (PDF/X-1:2001) /GTS_PDFXConformance (PDF/X-1a:2001) /Trapped /False /CreationDate (D:${now}) /ModDate (D:${now})`;
+    if(x4){
+      const stamp=now.replace(/(....)(..)(..)(..)(..)(..)/,'$1-$2-$3T$4:$5:$6');
+      const xml=t=>String(t).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const xmp=`<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+<rdf:Description rdf:about="" xmlns:pdfxid="http://www.npes.org/pdfx/ns/id/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:pdf="http://ns.adobe.com/pdf/1.3/" xmlns:xmp="http://ns.adobe.com/xap/1.0/">
+<pdfxid:GTS_PDFXVersion>PDF/X-4</pdfxid:GTS_PDFXVersion>
+<dc:title><rdf:Alt><rdf:li xml:lang="x-default">${xml(set.title||'图书')}</rdf:li></rdf:Alt></dc:title>
+<dc:creator><rdf:Seq><rdf:li>${xml(set.author||'')}</rdf:li></rdf:Seq></dc:creator>
+<pdf:Producer>Book typesetter, vector</pdf:Producer><pdf:Trapped>False</pdf:Trapped>
+<xmp:CreateDate>${stamp}</xmp:CreateDate><xmp:ModifyDate>${stamp}</xmp:ModifyDate>
+</rdf:Description></rdf:RDF></x:xmpmeta>
+<?xpacket end="w"?>`;
+      const id=nid++;
+      sobj(id,'/Type /Metadata /Subtype /XML',new TextEncoder().encode(xmp));
+      intent+=' /Metadata '+id+' 0 R';
+      extra=' /GTS_PDFXVersion (PDF/X-4) /Trapped /False /CreationDate (D:'+now+') /ModDate (D:'+now+')';
+    }
     const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
     fileID=` /ID [<${id}><${id}>]`;
   }
   obj(1,`<< /Type /Catalog /Pages 2 0 R${intent}${vert?' /ViewerPreferences << /Direction /R2L >>':''} >>`);
   obj(2,`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`);
   obj(3,`<< /Title ${hex16(set.title||'图书')} /Author ${hex16(set.author||'')} /Producer (Book typesetter, vector)${extra} >>`);
+  // Structural checks for our own PDF writer. These do not replace ISO preflight.
+  if(x1a||x4){
+    const invalid=leaves!==pages.length||!leaves||invalidObject||
+      !fileID||!extra.includes('/Trapped /False');
+    if(invalid)throw PressColor.failure('PDF/X 文件结构检查未通过，请核对输出配置。');
+  }
   const size=nid,xo=off;let x=`xref\n0 ${size}\n0000000000 65535 f \n`;for(let i=1;i<size;i++)x+=xref[i]!==undefined?String(xref[i]).padStart(10,'0')+' 00000 n \n':'0000000000 65535 f \n';
   putS(x+`trailer\n<< /Size ${size} /Root 1 0 R /Info 3 0 R${fileID} >>\nstartxref\n${xo}\n%%EOF\n`);
   return new Blob(parts,{type:'application/pdf'})}
 
-window.VEC={make,ok:!!(window.DecompressionStream&&window.CompressionStream),_t:{loadFont,subsetCFF,subsetTTF,getFont}};
+window.VEC={make,fontFor:f=>getFont(famOf(f)+"/"+wtOf(f)),ok:!!(window.DecompressionStream&&window.CompressionStream),_t:{loadFont,subsetCFF,subsetTTF,getFont}};
 })();

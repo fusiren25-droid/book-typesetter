@@ -20,8 +20,9 @@ window.PressColor=(()=>{
     if(!file||file.size>16*1024*1024)throw failure('请在「导出」中选择印厂的 CMYK ICC 文件（最大 16 MB）。');
     const profile=new Uint8Array(await file.arrayBuffer());
     validate(profile,x1a);
-    let cms,mem,src,dst,transform,input,output;
+    let cms,mem,src,dst,transform,reverse,input,output;
     function close(){
+      if(reverse)cms.cmsDeleteTransform(reverse);
       if(transform)cms.cmsDeleteTransform(transform);
       if(src)cms.cmsCloseProfile(src);
       if(dst)cms.cmsCloseProfile(dst);
@@ -40,7 +41,19 @@ window.PressColor=(()=>{
       transform=cms.cmsCreateTransform(src,window.localCMS.TYPE_RGB_8,dst,window.localCMS.TYPE_CMYK_8,1,0x2000);
       if(!transform)throw Error('transform');
       const name=cms.cmsGetProfileInfoASCII(dst,0,'en','US')||file.name;
-      return {mode,x1a,profile,name,channels:4,close,convert(rgb){
+      return {mode,x1a,profile,name,channels:4,close,proof(rgb){
+        reverse ||= cms.cmsCreateTransform(dst,window.localCMS.TYPE_CMYK_8,src,window.localCMS.TYPE_RGB_8,1,0x2000);
+        if(!reverse)throw failure('此 ICC 不支持反向打样');
+        const result=new Uint8Array(rgb.length);
+        for(let i=0;i<rgb.length/3;i+=block){
+          const n=Math.min(block,rgb.length/3-i);
+          cms.HEAPU8.set(rgb.subarray(i*3,(i+n)*3),input);
+          cms._cmsDoTransform(transform,input,output,n);
+          cms._cmsDoTransform(reverse,output,input,n);
+          result.set(cms.HEAPU8.subarray(input,input+n*3),i*3);
+        }
+        return result;
+      },convert(rgb){
         const result=new Uint8Array(rgb.length/3*4);
         for(let i=0;i<rgb.length/3;i+=block){
           const n=Math.min(block,rgb.length/3-i);

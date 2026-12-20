@@ -500,3 +500,47 @@ main .seg.lg>button.hov,main .seg.lg>button.on,#menu .seg.lg>button.on{color:var
  opacity:0;box-shadow:none;
 }
 :root[data-theme=dark] :is(.top .glass,.dock .fab,#menu .sideFoot>div):active::after{opacity:1}
+
+/* Publishing tools share the editor surfaces. Only the active tool expands. */
+main.wrap .studio{padding-block:3px}
+.studio .quietFold[open]{padding-bottom:14px}
+.studio .quietFold>summary{font-size:17px;min-height:50px}
+.studio textarea{min-height:78px;max-height:220px;resize:vertical;line-height:1.55}
+.strow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.strow>*{max-width:100%;min-width:0}
+.strow>:is(input:not([type=color]),select,label){flex:1 1 110px;width:auto}
+.strow label{font-size:14px;color:var(--mut)}
+.strow input[type=color]{width:46px;height:40px;padding:3px;background:var(--field);border:0;border-radius:12px}
+.strow input[type=number]{width:100%}
+.strow .b,.studio .b{flex:0 1 auto;min-height:40px;padding:8px 14px;white-space:normal;border-radius:20px;font-size:15px;font-weight:500}
+.studio :is(.b,textarea,input,select){max-width:100%;overflow-wrap:anywhere}
+#editRail{flex-wrap:nowrap;overflow:auto;scrollbar-width:none;padding:4px;border-radius:25px;background:var(--rail);border:1px solid var(--edge)}
+#editRail .b,#editRail select{flex:none;background:transparent;border:0;padding:6px 10px;min-height:36px;box-shadow:none;width:auto;font-size:14px}
+#editRail :is(.b,select):active{background:var(--lens-face)}
+#editRail select{color:var(--mut)}
+#editRail:has(#txtNote:not([hidden])) :is(#pinTool,select){display:none}
+#changes,#regexOut,#notesList,#findings,#checkResult{overflow-wrap:anywhere;overflow:auto;max-height:45dvh;line-height:1.8;font-size:15px;white-space:pre-wrap}
+.studio :is(#notesList,#findings,#checkResult,#regexOut) .b{margin:4px 5px 4px 0;text-align:left}
+#changes ins{background:#5588ee2b;color:var(--redink)}
+#changes del{background:#ed656525;text-decoration:line-through}
+#changes summary,.studio details details summary{cursor:pointer;padding:8px 0}
+#paths{display:block;width:100%!important;height:auto!important;aspect-ratio:2;touch-action:none;border-radius:14px;background-color:#fcfcfc;
+ background-image:linear-gradient(90deg,transparent 49.85%,#5d88d063 50%,transparent 50.15%),linear-gradient(0deg,transparent 49.75%,#5d88d063 50%,transparent 50.25%),linear-gradient(#8993ad25 1px,transparent 1px),linear-gradient(90deg,#8993ad25 1px,transparent 1px);
+ background-size:100% 100%,100% 100%,calc(100% / 60) calc(100% / 30),calc(100% / 60) calc(100% / 30)}
+#stage{perspective:950px;overflow:hidden;display:grid;place-items:center;padding:40px 0;border-radius:18px;background:var(--rail)}
+#volume{width:80%;display:flex;position:relative;transform-style:preserve-3d;transform:rotateY(-12deg);background:var(--tint);box-shadow:0 var(--depth) 0 #c9c5bf,0 calc(var(--depth) + 10px) 26px #10152244}
+#volume canvas{width:50%;display:block;mix-blend-mode:multiply;transform-origin:right center}
+#volume #leafR{transform-origin:left center}
+#volume::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(47% - var(--bind)/2),#190f074a 49.8%,#190f0775 50%,#190f072e 50.4%,transparent calc(53% + var(--bind)/2))}
+#volume::before{content:"";position:absolute;inset:0;transform:translateZ(calc(-1 * var(--depth)));background:#81766c}
+body.writing{overflow:hidden}
+body.writing #edall{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(16px,calc((100vw - 760px)/2)) max(14px,env(safe-area-inset-bottom))}
+body.writing #txt{min-height:0;flex:1;resize:none}
+body.writing :is(.dock,.top,#revOpen,#pinTool,#editRail select){display:none}
+body.writing #editRail{flex:none}
+@media(prefers-reduced-motion:no-preference){#volume{transition:transform .12s ease-out}}
+#volume.closedBook{width:48%;box-shadow:none;background:none}
+#volume.closedBook::after{height:100%;width:var(--depth);left:100%;background:repeating-linear-gradient(90deg,#d8d2c4 0 1px,#fffdf6 1px 2px);transform-origin:left;transform:rotateY(90deg)}
+#volume.closedBook #leafR,#volume.closedBook #leafL{width:100%;mix-blend-mode:normal;transform-origin:center;backface-visibility:hidden}
+#volume.closedBook #leafL{position:absolute;inset:0;transform:translateZ(calc(-1 * var(--depth))) rotateY(180deg)}
+#volume.closedBook #spineFace{position:absolute;left:0;top:0;height:100%;width:var(--depth);transform-origin:left;transform:translateZ(calc(-1 * var(--depth))) rotateY(-90deg);mix-blend-mode:normal}
